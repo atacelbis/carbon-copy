@@ -29,5 +29,6 @@ window.addEventListener('resize',fit);fit()
 LETTERING_JS
 SCORE_JS
 GAME_JS
+MACHINES_JS
 RENDER_JS
 </script></html>

@@ -39,6 +39,15 @@ function floor(f,locked=false) {
 }
 function collectHere() {
  go('record');key('e')
+ if(mode==='film'){
+  key('e');check(mode==='film','wrong frame');key('d');key('m');key('m');key('d');key('e')
+ }
+ if(mode==='reader'){
+  key('e');check(mode==='reader'&&error,'wrong card accepted')
+  const card={20:4,30:20,40:30,49:40,50:49}[room.f]
+  for(let i=0;i<cards().indexOf(card);i++)key('d')
+  key('m');key('m');key('e')
+ }
  if(mode==='code'){
   const answer={4:'629',12:'417',30:'311',39:'213'}[room.index]
   for(const k of '000')key(k)
@@ -106,7 +115,7 @@ def run(p):
       for(let f=21;f<=50;f++)visit(f)
       for(let i=0;i<4;i++)transmit(i)
       key('m')
-      for(const n of [103,53,14,19]){
+      for(const n of [103,53,14,20]){
        check(listIds().length===n,'book count '+n)
        key('s');key('w');key('d')
       }

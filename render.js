@@ -44,6 +44,17 @@ function hero(u,v,t,phase){
  else if(action?.type==='coffee')frame('coffee',still?4:[0,1,2,3,4,4,5,5,5,5,5,5,6,7,7,0][tick],u,v,flip)
  else tile(face+'1',u,v,t,flip)
 }
+function clockHands(u,v,mirror,punch,t){
+ const cx=u+(mirror?-11:10),cy=v-(punch?50:56)
+ for(let dy=-5;dy<=5;dy++){
+  const h=dy===-5||dy===5?2:4
+  box(cx-h,cy+dy,2*h+1,1,cream)
+ }
+ const minute=clockTime()
+ for(const [angle,len,c] of [[minute/720,3,ink],[minute/60,5,ink],[(still?0:Math.floor(t/1000))/60,5,rust]]){
+  for(let j=0;j<=len;j++)box(cx+Math.round(Math.sin(angle*6.283)*j*.85),cy-Math.round(Math.cos(angle*6.283)*j),1,1,c)
+ }
+}
 function showRoom(t){
  if(move&&t-move.start>=pace)move=null
  if(action&&t-action.start>=1440)action=null
@@ -69,7 +80,9 @@ function showRoom(t){
    const prev=panels[n]??0,limit=close?7:0
    phase=panels[n]=still?limit:prev+Math.sign(limit-prev)
   }
-  tile((n==='door'||world.extra.includes(n))?n:'wall_'+n,u,v,t,!!d,phase)
+  const open=room.id>100&&point('passage')&&has(room.index)&&point('record')[0]===a&&point('record')[1]===b
+  tile(open?'wall_open':(n==='door'||world.extra.includes(n))?n:'wall_'+n,u,v,t,!!d,phase)
+  if(n==='clock'||n==='clockin')clockHands(u,v,d,n==='clockin',t)
   if(n==='lift'){
    const X=u+(d?-11:11)
    box(X-7,v-75,15,10,ink);center(X,v-74,num(room.f),gold)
@@ -102,7 +115,22 @@ function showRoom(t){
   if(action?.type==='punch'&&a===action.a&&b===action.b)
    frame('punch',still?7:Math.min(7,Math.floor((t-action.start)/90)),u,v,n.endsWith('_L'))
   else tile(n,u,v,t,false,a+b)
+  if(n==='phone'&&[112,119,139].includes(room.id)&&!has(room.index)&&point('record')[0]===a&&point('record')[1]===b){
+   const dt=t-changed,cycle=dt%6100
+   if(!still&&(cycle<365||cycle>505&&cycle<865)){
+    for(const side of [-1,1]){
+     const offset=side*(9+Math.floor(dt/80)%2)
+     box(u+offset,v-33,1,4,gold)
+     box(u+offset-side,v-34,1,1,gold);box(u+offset-side,v-29,1,1,gold)
+    }
+   }
+  }
   ctx.globalAlpha=1
+ }
+ if(room.id>=100){
+  const [u,v]=xy(...give),label=room.id>=200?'BACK':'HALL'
+  box(u-40,v+10,34,12,mint);center(u-23,v+12,label,ink)
+  rectHit(u-43,v+7,40,19,()=>approach(give[0],give[1],true))
  }
  for(const [a,b,k] of room.points){
   if(k==='passage'||k==='exit')continue
@@ -112,7 +140,9 @@ function showRoom(t){
    const high=name?(bounds[name]||[0,-39])[1]:-65
    const height=Math.max(30,v+high-10)
    const secret=point('passage')&&has(room.index)
-   marker(u+(name?0:-11),height,secret?red:has(room.index)?mint:gold)
+   const mx=u+(name?0:-11)
+   marker(mx,height,secret?red:has(room.index)?mint:gold)
+   rectHit(mx-9,height-7,19,21,()=>approach(a,b,true))
   }else{
    const label=k==='lift'?'LIFT':num(room.f)
    const X=u+(a===0?-11:11)
@@ -122,11 +152,12 @@ function showRoom(t){
  box(0,0,480,24,steel);box(0,0,43,24,rust)
  center(22,5,num(room.f),cream,2)
  print(53,8,floorName(room.f).toUpperCase(),cream)
+ center(240,8,stamp(),gold)
  right(468,8,room.id<100?'LIFT HALL':room.id>=200?room.name.toUpperCase():world.zones[band(room.f)],mint)
  const taskId=task()[0]
  box(0,303,480,49,steel);rule(0,303,480,slate)
  print(12,311,t<until&&notice?notice:prompt(),gold)
- print(12,327,'NEXT  '+num(taskId%100)+'  '+task()[1],paper)
+ print(12,327,has(50)?'50  Reopen the line or keep exploring.':'NEXT  '+num(taskId%100)+'  '+task()[1],paper)
  button(361,327,'M  Notebook',mint,()=>key('m'))
  button(442,327,'ESC',mint,()=>key('escape'))
 }
@@ -233,7 +264,11 @@ function mapPage(){
   const seen=state.seen.includes(i)
   box(u,v,28,14,r.f===i?rust:seen?pine:'#c5cdbf')
   center(u+14,v+4,seen?num(i):'--',seen?cream:slate)
-  if(seen)rectHit(u,v,28,14,()=>{planRoom=i})
+  if(has(i))box(u+24,v+1,3,3,gold)
+  if(seen)rectHit(u,v,28,14,()=>{
+   const spaces=[i,i+100,i+200].filter(id=>state.seen.includes(id))
+   planRoom=spaces[(spaces.indexOf(planRoom)+1)%spaces.length]
+  })
  }
  const size=Math.floor(154/Math.max(r.w,r.h))
  const ox=221,oy=112
@@ -246,7 +281,7 @@ function mapPage(){
   if(planRoom===room.id&&x===i&&y===j)box(Math.floor(u+size/2)-3,Math.floor(v+size/2)-3,7,7,rust)
  }
  print(221,98,num(r.f)+'  '+r.name,ink)
- print(28,284,'W/S  Visited spaces',rust)
+ print(28,284,'W/S  Browse   Gold  Filed',rust)
  print(221,284,'L Lift  D Door  * Record  Red You',ink)
 }
 function book(){
@@ -255,7 +290,7 @@ function book(){
  ;['MAP','FINDINGS','ITEMS','TASKS'].forEach((s,i)=>{
   const u=25+i*108;box(u,50,105,20,i===tab?rust:slate)
   center(u+52,56,s,cream)
-  rectHit(u,50,105,20,()=>{tab=i;lineIndex=i===3?listIds().length-1:0})
+  rectHit(u,50,105,20,()=>{tab=i;lineIndex=i===3?listIds().indexOf(task()[0]):0})
  })
  const ids=listIds()
  if(tab===0)mapPage()
@@ -273,6 +308,8 @@ function book(){
   })
   right(448,303,ids.length?(lineIndex+1)+' / '+ids.length:'',slate)
  }
+ button(274,324,'↑',rust,()=>key('w'))
+ button(308,324,'↓',rust,()=>key('s'))
  rule(25,314,429,sky)
  print(28,324,'A D   Tabs     W S   Browse     E   Read',ink)
  right(450,324,num(state.found.length)+' / 53',rust)
@@ -300,6 +337,8 @@ function draw(){
  else if(mode==='ride')ride(t)
  else if(mode==='book')book()
  else if(mode==='note')note()
+ else if(mode==='reader')cardReader()
+ else if(mode==='film')microfilm()
  else if(mode==='code')pin()
  else if(mode==='decision')decision()
  else if(mode==='ending'){
@@ -363,6 +402,12 @@ function approach(tx,ty,useIt){
   }
  }
 }
+canvas.addEventListener('wheel',e=>{
+ if(mode==='book'||mode==='lift'){
+  e.preventDefault()
+  key((e.deltaY>0)===(mode==='book')?'s':'w')
+ }
+},{passive:false})
 canvas.addEventListener('click',e=>{
  if(!ready)return
  audioOn()
@@ -394,7 +439,8 @@ function tick(){
    return
   }
  }
- if(mode==='play'||mode==='ride')draw()
+ if(mode==='play'){ambience();draw()}
+ else if(mode==='ride')draw()
 }
 Promise.all(Object.keys(images).map(async n=>{
  const img=new Image();img.src='data:image/png;base64,'+images[n]

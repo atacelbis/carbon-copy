@@ -45,7 +45,7 @@ for name,tile in a.assets.items():
 wire={p.stem:encode(p) for p in sorted(Path('wire').glob('*.mp3'))}
 assert set(map(int,wire))==set(world.c.voices)
 html=Path('game.template').read_text()
-for tag,name in [('LETTERING','lettering'),('SCORE','score'),('GAME','night'),('RENDER','render')]:
+for tag,name in [('LETTERING','lettering'),('SCORE','score'),('GAME','night'),('MACHINES','machines'),('RENDER','render')]:
  html=html.replace(tag+'_JS',Path(name+'.js').read_text())
 for tag,data in [('WORLD',game),('IMAGE',images),('BOUNDS',bounds),('TRACKS',list(motion.frames)),('WIRE',wire)]:
  html=html.replace(tag+'_JSON',json.dumps(data,separators=(',',':')))

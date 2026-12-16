@@ -41,11 +41,15 @@ def wall(kind,f):
     p(1,71-4*i,24,3,12);p(1,71-4*i,24,1,14)
    for x in (5,20):p(x,72,1,55,7)
    p(22,70,1,58,2);p(21,13,3,4,13)
- elif kind=='walnut':
+ elif kind in ('walnut','portrait'):
   p(0,72,25,68,41)
   for i in range(0,25,5):
    p(i,72,1,68,40);p(i+1,72,1,68,42)
   p(0,7,25,1,56);p(0,69,25,1,56)
+  if kind=='portrait':
+   p(4,56,18,27,40);p(5,55,16,25,56);p(6,54,14,23,13)
+   p(7,53,12,21,5);p(10,51,6,9,44);p(9,52,8,4,3)
+   p(8,40,10,8,1);p(11,42,4,5,12);p(12,40,2,6,18)
  elif kind=='lockers':
   for x in (0,12):
    p(x,71,12,67,4);p(x+1,70,11,65,28)
@@ -129,9 +133,9 @@ def item(kind,f):
   top(4,5,0,17,11,14);top(4,5,0,17,2,19)
   for i in range(6):top(6+i*2,8+(i*3)%6,0,1,2,1)
 
-static=['pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
+static=['portrait','pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
 moving=['lift','tube','water','fan','film','scope']
-walls=['lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
+walls=['portrait','lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
 def make():
  sheet=Image.new('RGBA',(400,108*(len(static)+len(moving))))
  for j,n in enumerate(static+moving):
@@ -140,7 +144,7 @@ def make():
    (wall if n in walls else item)(n,f)
    sheet.alpha_composite(a.im,(50*f,108*j))
  sheet.save('plaza.png')
- a.canvas(395,401,0);a.text(14,11,'MERIDIAN PLAZA',14,2);a.text(256,14,'1958  /  EXTENSION KIT',21)
+ a.canvas(395,520,0);a.text(14,11,'MERIDIAN PLAZA',14,2);a.text(256,14,'1958  /  EXTENSION KIT',21)
  for i,n in enumerate(moving+static):
   x=35+(i%7)*54;y=127+120*(i//7)
   a.im.alpha_composite(a.assets['floor_petrol'],(x-25,y-93))

@@ -10,12 +10,20 @@ const dirs={w:[0,-1],d:[1,0],s:[0,1],a:[-1,0]}
 const pressed=new Set()
 let ready=false,mode='title',choice=0,muted=!!read('cc-silent'),saved=read(slot),state,room,x,y
 let face='front',flip=false,move=null,stride=0,action=null,notice='',until=0
+let selected=0,filmPos=0
 let page=0,backTo='play',bookFrom='play',tab=0,lineIndex=0,planRoom=1
 let floorPick=1,flight=0,depart=0,code='',digit=0,error='',ending=0
 let slots=[],travel=[],changed=0
 const has=n=>state.found.includes(n)
 const level=()=>[4,20,30,40,49].filter(has).length
 const access=f=>f===50?has(49):band(f)<=level()
+// Narrative time advances only when a lead is resolved. It never runs out.
+function clockTime(){
+ const times=[1397,1401,1408,1429,1463,1481,1493,1514,1540,1552,1570,1585,1612,1650,1679,1705,1733,1760,1783,1794,1799]
+ let i=world.route.findIndex(([id])=>!has(id))
+ return times[i<0?times.length-1:i]%1440
+}
+function stamp(){const t=clockTime();return num(Math.floor(t/60))+'.'+num(t%60)}
 const task=()=>world.route.find(([id])=>!has(id))||world.route.at(-1)
 const pace=158
 function save(){
@@ -65,7 +73,11 @@ function focus(){
 }
 function prompt(){
  const [t]=focus()
- if(!t)return room.id<100?'Follow the green door to '+floorName(room.f)+'.':'Find the gold marker. Return at the floor arrow.'
+ if(!t){
+  if(room.id<100)return 'Enter '+floorName(room.f)+' through the green door.'
+  if(has(room.index))return 'Filed. Return to the exit arrow.'+(point('passage')?' Red marks a passage.':'')
+  return 'Find the gold marker. Return at the floor arrow.'
+ }
  const text={lift:'Call the lift',office:'Enter '+floorName(room.f),exit:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
  record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],reader:'Punch a blank card',desk:'Take a sip of coffee'}
  return 'E  /  '+(text[t]||'Inspect '+t)
@@ -92,11 +104,46 @@ function investigate(){
    inform('Missing evidence / '+num(missing%100)+' '+(missing>100?world.annex[missing%100]:floorName(missing)))
    tone(140,.19);return
   }
-  if(lock[1]){
-   page=id;digit=0;code='';error='';mode='code';return
-  }
+ }
+ if(world.readers[id]){
+  mode='reader';selected=0;error='';return
+ }
+ if(id===26){mode='film';filmPos=0;error='';return}
+ validate(id)
+}
+function validate(id){
+ if(world.locks[id]?.[1]){
+  page=id;digit=0;code='';error='';mode='code';return
  }
  collect(id)
+}
+const cards=()=>[2,4,20,30,40,49,133].filter(has)
+function feed(c){
+ const ids=cards()
+ if(c==='escape'){mode='play';return}
+ if(dirs[c]){
+  selected=(selected+('ds'.includes(c)?1:ids.length-1))%ids.length
+  error='';tone(164,.08);return
+ }
+ if(c==='e'){
+  if(ids[selected]!==world.readers[room.index][0]){
+   error='Card returned. Authority not recognised.';tone(128,.32);return
+  }
+  for(let i=0;i<7;i++)tone(i%2?196:131,.04,.032,'square',i*.05)
+  validate(room.index)
+ }
+}
+function wind(c){
+ if(c==='escape')mode='play'
+ if(dirs[c]){
+  const n=world.film.length
+  filmPos=(filmPos+('ds'.includes(c)?1:n-1))%n
+  error='';tone(190,.12,.045,'triangle')
+ }
+ if(c==='e'){
+  if(world.film[filmPos][0]===88)collect(26)
+  else{error='Unchanged. Find the altered connection.';tone(110,.18)}
+ }
 }
 function deskAction(t,a,b){
  if(t==='desk'||t==='reader'){
@@ -113,10 +160,13 @@ function use(){
  if(t==='lift'){
   const next=task()[0]%100
   floorPick=access(next)?next:room.f
-  mode='lift';beat=0;nextBeat=0;chime()
+  mode='lift';nextBeat=0;chime()
  }else if(t==='office'){tone(248);enter(100+room.f)}
  else if(t==='exit'){
-  if(room.id>=200)enter(100+room.f)
+  if(room.id>=200){
+   const office=world.rooms[100+room.f],[a,b]=office.points[1]
+   enter(office.id,[a+1,b])
+  }
   else{
    const [u,v]=world.rooms[room.f].points[1]
    enter(room.f,u===0?[1,v]:[u,1])
@@ -166,10 +216,10 @@ function listIds(){
  return world.route.filter(([id])=>id===task()[0]||has(id)).map(([id])=>id)
 }
 function bookKey(c){
- if(c==='m'||c==='escape'){mode=bookFrom;if(mode==='code')page=room.index;return}
+ if(c==='m'||c==='escape'){mode=bookFrom;page=room.index;return}
  if(c==='a'||c==='d'){
   tab=(tab+(c==='d'?1:3))%4
-  lineIndex=tab===3?listIds().length-1:0
+  lineIndex=tab===3?listIds().indexOf(task()[0]):0
   planRoom=room.id
   return
  }
@@ -206,7 +256,7 @@ function press(c){
  if(!ready)return
  audioOn()
  if(c==='q'){toggleSound();return}
- if(c==='m'&&['play','code','lift','decision'].includes(mode)){openBook();return}
+ if(c==='m'&&['play','code','lift','decision','reader','film'].includes(mode)){openBook();return}
  switch(mode){
  case 'title':
   if(c==='e')begin(!!saved)
@@ -234,6 +284,8 @@ function press(c){
   break
  case 'ride':if(c==='e')arrive();break
  case 'code':inputCode(c);break
+ case 'reader':feed(c);break
+ case 'film':wind(c);break
  case 'book':bookKey(c);break
  case 'note':
   if(c==='e'||c==='escape')noteClose()

@@ -27,19 +27,38 @@ def compile_room(key):
  objects={}
  points=[]
  if corridor:
-  w,h=cell(10,4)
   title='Lift hall'
-  start=cell(2,1)
-  points=[[*cell(2,0),'lift'],[*cell(8,0),'office']]
-  objects[cell(2,0)]='lift'
-  objects[cell(8,0)]='door'
-  objects[cell(0,2)]=['plant','water','tube','lockers','pillar'][floor%5]
-  objects[cell(5,0)]=['blinds','pillar','sky','tube','clockin'][floor%5]
-  objects[cell(4,3)]=['plant','chair','chair_blue','plant','chair'][floor%5]
-  objects[cell(9,3)]=['water','plant','pillar','plant','chair_blue'][floor%5]
-  if floor%3:objects[cell(1,3)]='chair_blue'
-  if floor%4==0:objects[cell(6,3)]='counter'
-  if floor==1:objects[cell(0,2)]='counter'
+  if floor in (6,9,14,19,22,25,29,33,36,38,42,45,47,49,50):
+   # An elbow around the firm's service core, or a glazed waiting area.
+   w,h=cell(8,6)
+   car,door=cell(0,4),cell(6,0)
+   start=cell(1,4)
+   objects={cell(0,1):'plant',cell(3,0):'clockin',cell(4,5):'chair',cell(6,5):'chair_blue',
+            cell(7,3):'plant',cell(2,0):'sky',cell(1,0):'sky'}
+   if floor in (6,14,25,33,38,45,49):
+    for i in (1,2,3):
+     for j in (1,2):objects[cell(i,j)]='files' if tier<3 else 'bank'
+    objects[cell(4,1)]='water'
+   else:
+    for i in (2,3,4):objects[cell(i,2)]='counter' if i==3 else 'board'
+    objects[cell(4,1)]='chair_blue'
+    objects[cell(1,2)]='fan' if tier<4 else 'plant'
+  else:
+   w,h=cell(10,4)
+   reverse=floor%5 in (0,3)
+   car,door=cell(2,0),cell(8,0)
+   if reverse:car,door=door,car
+   start=cell(8 if reverse else 2,1)
+   objects[cell(0,2)]=['plant','water','tube','lockers','pillar'][floor%5]
+   objects[cell(5,0)]=['blinds','pillar','sky','tube','clockin'][floor%5]
+   objects[cell(4,3)]=['plant','chair','chair_blue','plant','chair'][floor%5]
+   objects[cell(9,3)]=['water','plant','plant','plant','chair_blue'][floor%5]
+   if floor%3:objects[cell(1,3)]='chair_blue'
+   if floor%4==0:objects[cell(6,3)]='counter'
+   if floor==1:objects[cell(0,2)]='counter'
+  points=[[*car,'lift'],[*door,'office']]
+  objects[car]='lift'
+  objects[door]='door'
  else:
   w,h=(6,5) if annex else (8,7)
   title=c.annex[floor] if annex else name
@@ -91,6 +110,12 @@ def compile_room(key):
      objects[x+1,y-1]='divider_red' if i else 'divider'
    if tier==4:objects.update({(5,2):'board',(5,3):'chair',(0,5):'plant',(5,5):'chair_blue'})
    if floor==12:objects.update({(i,0):'phone' for i in range(1,7)})
+  if floor==43 and not annex:
+   # The photograph hangs on the concealed panel itself.
+   feature=(0,3)
+   main='portrait'
+  if floor==17 and not annex:
+   for y in (1,2,4,5):objects[0,y]='sky'
   objects[feature]=main
   points.append([*feature,'record'])
   if floor in c.annex and not annex:
@@ -109,14 +134,18 @@ def compile_room(key):
  walls=[]
  for d,count in enumerate((w,h)):
   for i in range(count):
-   if i==0 and d:continue
+   if i==0 and d:
+    walls.append([0,0,'transom',1]);continue
    x,y=((0,i) if d else (i,0))
    n=wall(floor,i,rng)
    if not corridor and (floor in (30,50) or annex):n='signal'+str(i%3) if i>=3 else 'vent'
    if floor==50 and d:n='sky'
+   if floor==43 and d and not corridor:n='walnut'
+   if floor==17 and d and not corridor:n='sky'
    if corridor and ((d==1)==flip):n=['transom','lockers','vent','sky','walnut'][tier]
    if (x,y) in objects and objects[x,y] in fittings.walls+['door','vent']:
     n=objects.pop((x,y))
+   if (x,y)==start and n in ('pillar','lockers'):n='transom'
    if i==0 and n in ('pillar','sky'):n='transom'
    walls.append([x,y,n,d])
  # Decorative wall elements outside an edge are replaced by free-standing equivalents.
@@ -125,6 +154,9 @@ def compile_room(key):
  occupied=set(objects)|{(x,y) for x,y,n,d in walls if n in ('door','lift','tube','lockers','clockin','pillar')}
  occupied.update((x,y) for x,y,t in points if t!='exit')
  assert start not in occupied,(key,start)
+ if corridor:
+  a,b=points[1][:2]
+  assert (1,b) not in occupied if a==0 else (a,1) not in occupied
  reachable={start}
  queue=deque([start])
  while queue:
@@ -142,5 +174,5 @@ def compile_room(key):
 def compile_all():
  rooms={i:compile_room(i) for i in [*range(1,51),*range(101,151),217,233,243]}
  return dict(rooms=rooms,names=FLOORS,zones=ZONES,entries=c.entries,route=c.route,locks=c.locks,items=c.items,
-             annex=c.annex,endings=c.endings,extra=fittings.static+fittings.moving,animated=fittings.moving)
+             annex=c.annex,endings=c.endings,readers=c.readers,film=c.film,extra=fittings.static+fittings.moving,animated=fittings.moving)
 if __name__=='__main__':print(len(compile_all()['rooms']))

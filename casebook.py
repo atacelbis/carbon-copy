@@ -40,10 +40,10 @@ Someone has circled the last three letters and written “we ought to do this mo
 She asks me to bring the real roll to the morning hearing. I write down every word."""),
 13:('files','Vesting clause',"""On the tenth anniversary of the charter, at 06.00 on 17 October, the pension trust becomes the property of its members. If all founding members leave voluntarily, the balance reverts to Meridian.
 
-The cabinet is warm on one side."""),
+A ferryman’s ticket has been stapled to the file as proof of resignation."""),
 14:('log','Nell’s address book',"""Vale — If you hear my voice on an extension, hang up. They've made a little library of us.
 
-On 12 the red telephone still reaches the ferry. Dial 417. Find the crooked blind in Adjustments on 17. I hid the duplicate roll behind it. Take both accounts to the registry on 20.   N."""),
+On 12 the red telephone still reaches the ferry. Dial 417. Find the crooked blind in Adjustments on 17. I hid the duplicate roll behind it. Bring both counts and the vesting clause from 13 to Registry on 20.   N."""),
 15:('desk','The new typing test',"""Type the following until the page is full.
 
 I accept the terms of my departure.
@@ -70,7 +70,7 @@ A punched blue card falls into the tray. Spool 12 has been recalled to the Tape 
 
 “An absence forecast is an estimate. It must never be sent to Dispatch as an instruction. Please strike the connection from the drawings.”
 
-After the click of the stop key the tape runs for another minute. A man asks for the drawings to be photographed on 26."""),
+After the click of the stop key the tape runs for another minute. Someone whispers, “Microfilm on 26. See frame 88. The ink was still wet.”"""),
 23:('fan','Test bench 8',"""A strip of paper flutters against the wire guard. Four verbs in a child's block capitals.
 
 GUESS   /   REQUEST   /   REQUIRE   /   REPORT
@@ -144,18 +144,30 @@ The receiver is still warm. I have one transmission before the six o'clock run."
 # One lead per step. Loose investigation within a clearance band is allowed.
 route=[
  (1,'Read the lobby register.'),(2,'Pull your time card.'),(6,'Play the dispatch spool.'),(4,'Punch the route for a red pass.'),
- (14,'Find Nell’s address book.'),(12,'Call the ferry office.'),(17,'Examine the blind.'),(117,'Retrieve the duplicate roll.'),
+ (14,'Find Nell’s address book.'),(12,'Call the ferry office.'),(13,'Check the vesting clause.'),(17,'Examine the blind.'),(117,'Retrieve the duplicate roll.'),
  (20,'Submit the two counts.'),(22,'Play spool 12.'),(26,'Study the amended drawing.'),(30,'Run the blue deck.'),
  (36,'Find the original refusal.'),(39,'Open a line to the hearing.'),(40,'Appeal with the original.'),
  (45,'Play the chairman’s dictation.'),(48,'Read tomorrow’s minutes.'),(49,'Punch a witness card.'),(50,'Enter the president’s suite.')]
 # Each machine checks the physical evidence, even if the code is guessed.
 locks={
  4:([2,6],'629','Pier / bus / bay'),12:([14],'417','Ferry office extension'),117:([17],None,''),
- 20:([12,117],None,''),30:([22,26],'311','People actually transported'),
+ 20:([12,13,117],None,''),30:([22,26],'311','People actually transported'),
  39:([36],'213','Founding membership in reverse'),40:([36,39],None,''),
  49:([45,48],None,''),50:([49],None,'')}
 items={2:'Time card + blank',4:'Red / Personnel',12:'Ferry tally',117:'Duplicate roll',20:'Blue / Machines',22:'Spool 12',26:'Amended drawing',30:'Brass / Control',36:'Signed refusal',39:'Open wire',40:'White / Directors',49:'Witness card',133:'Black test card',143:'Privacy stencil'}
 annex={17:'Duplicate Room',33:'Test Gallery',43:'Nurses Archive'}
+readers={
+ 20:(4,'REGISTRY','Personnel authority required. Compare the roll with the ferry tally.'),
+ 30:(20,'ARITHMETIC','Data Processing deck required. Validate the number transported.'),
+ 40:(30,'CONTROLLER','Control authority required. Submit the original refusal to the open line.'),
+ 49:(40,'MASTER PUNCH','Executive authority required. Cut a card in the name of the witness.'),
+ 50:(49,'PRESIDENT','State your capacity at the hearing. Only a witness may submit an original.')}
+film=[
+ (86,'WEATHER','Rain observations were used to predict the number of absences.'),
+ (87,'PAYROLL','The payroll clerk was only to receive an estimate of tomorrow’s attendance.'),
+ (88,'DISPATCH','Someone has added a second line. This connection never went through my office.'),
+ (89,'CHARTER','A second drawing. The pension trust now reports to the machine.'),
+ (90,'CHAIRMAN','There is a master switch beside his desk. Both wires run to the same terminal.')]
 voices={6:('rms',"Pier six. Bus two. Bay nine. Tell them to keep the little half of the ticket. They will need it for the ride home."),
  12:('slt',"This is Ada at the ferry. Your people are here in the rain. Three hundred and eleven. I counted twice. My husband is down there. He thinks he's on a fire drill."),
  22:('awb',"An absence forecast is an estimate. It must never be sent to dispatch as an instruction. Please strike the connection from the drawings."),

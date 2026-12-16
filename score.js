@@ -43,3 +43,16 @@ function toggleSound(){
  if(muted){hush();if(ac)ac.suspend()}else{audioOn();tone(660);if(mode==='note')speak(page)}
  draw()
 }
+
+// The single unclaimed extension in each phone room rings twice, then waits.
+let lastRing=-1
+function ambience(){
+ if(!ac||muted||![112,119,139].includes(room.id)||has(room.index))return
+ const dt=performance.now()-changed
+ const interval=changed+Math.floor(dt/6100)*6100
+ if(lastRing===interval||dt%6100>100)return
+ lastRing=interval
+ for(const f of [932,1201])for(const delay of [0,.50]){
+  for(let i=0;i<6;i++)tone(f,.097,.034,'sine',delay+i*.055)
+ }
+}
