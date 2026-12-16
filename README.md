@@ -19,11 +19,11 @@ Explore four linked rooms, recover three records in any order and consult the gr
 
 ## Inside the lab
 
-The room studies use extra lighting. The playable prototype uses the same modules with simpler lighting and immediate transitions.
+The gallery and playable rooms share the same static light bands. Each pool steps through three successively lighter tones. Watch for the red beacon reflected on the signal board in Arithmetic.
 
 ### 01 · Punch Office
 
-![Dr Vale in the Punch Office with a red telephone and blue floor stripes](view0.png)
+![Dr Vale in the Punch Office with a red telephone and green carpet](view0.png)
 
 ### 02 · Tape Vault
 
@@ -37,6 +37,14 @@ The room studies use extra lighting. The playable prototype uses the same module
 
 [Open the control room at full size](view3.png)
 
+## Proportions and colour
+
+![Dr Vale at the same pixel scale as a doorway, tape cabinet, paired screen and signal bay](proportions.png)
+
+The upright modules use a 1∶3 width-to-height ratio measured on each face before isometric projection. A wall bay measures 25 × 75 pixels, a door or machine face 20 × 60, and each half of a divider 12 × 36. The horizontal work surfaces and floor grid keep their own proportions.
+
+The offices pair green carpet with bone-white partitions and petrol glass. The computer rooms use red enamel, dark instrument panels and ivory controls. The fictional 1958 lab borrows visual cues from the later IBM System/360 and the office interiors of *Severance*.
+
 ## Modular pixel art
 
 ![Catalogue of walls, equipment, furniture, character sprites and control panels](catalogue.png)
@@ -48,9 +56,9 @@ Each module occupies one cell or one edge. The control desk joins two gauge unit
 | Measurement | Native pixels |
 | --- | --- |
 | Floor diamond | 50 × 25 |
-| Sprite canvas | 50 × 90, anchored at (25, 75) |
-| Dr Vale at rest | 19 × 41 |
-| Room canvas | 440 × 270, grid origin at (206, 78) |
+| Sprite canvas | 50 × 108, anchored at (25, 93) |
+| Dr Vale at rest | 16 × 48 |
+| Room canvas | 440 × 288, grid origin at (206, 96) |
 
 For cell `(x, y)`, offset the origin by `(25 * (x - y), floor(25 * (x + y) / 2))`. Round once per cell so the vertical steps alternate between 12 and 13 pixels. Draw in ascending order of `x + y`. Use nearest-neighbour filtering at integer scales. The `_L` suffix marks a mirrored sprite.
 
@@ -63,4 +71,4 @@ python -m pip install Pillow
 python build.py
 ```
 
-Edit `art.py` for sprites and layouts or `game.template` for gameplay. The build regenerates the PNGs, room plan and offline HTML, checks tile seams and reachability, and writes `Carbon-Copy-50.zip` in the parent directory.
+Edit `art.py` for sprites and layouts or `game.template` for gameplay. The build regenerates the PNGs, room plan and offline HTML, checks sprite dimensions, the palette, tile seams and reachability, and writes `Carbon-Copy-50.zip` in the parent directory.

@@ -2,21 +2,34 @@ import art as a
 from pathlib import Path
 from base64 import b64encode
 import json, zipfile
-assert all(tile.size==(50,90) for tile in a.assets.values())
+assert all(tile.size==(50,108) for tile in a.assets.values())
 for name,tile in a.assets.items():
  if name.startswith('floor_'):
-  assert tile.getbbox()==(0,63,50,88)
-assert a.assets['front1'].getbbox()==(15,34,34,75)
+  assert tile.getbbox()==(0,81,50,106)
+for pose in ('front','back'):
+ for frame in range(3):
+  for suffix in ('','_L'):
+   assert a.assets[f'{pose}{frame}{suffix}'].getbbox()==(17,45,33,93)
+for name,tile in a.assets.items():
+ assert all(rgb[:3] in a.P for _,rgb in tile.getcolors(64) if rgb[3]),name
+for k in range(len(a.rooms)):
+ with a.Image.open(f'view{k}.png') as view:
+  assert view.getcolors(40) is not None, 'Room exceeds flat palette budget'
 # Check both grid phases for pinholes between adjacent diamonds.
 for shift in (0,1):
  patch=a.Image.new('RGBA',(200,180))
  for i in range(-3,4):
   for j in range(-3,4):
-   patch.alpha_composite(a.assets['floor_ivory'],(75+25*(i-j),15+(25*(i+j+shift))//2))
+   patch.alpha_composite(a.assets['floor_ivory'],(75+25*(i-j),-3+(25*(i+j+shift))//2))
  assert patch.crop((50,65,150,115)).getchannel('A').getextrema()==(255,255)
 paths=[Path('tiles',name+'.png') for name in a.assets]+list(Path().glob('room?.png'))
 images={p.stem:b64encode(p.read_bytes()).decode() for p in paths}
-html=Path('game.template').read_text().replace('ROOM_JSON',json.dumps(a.data)).replace('IMAGE_JSON',json.dumps(images))
+bounds={}
+for room in a.data:
+ for _,_,name in room['objects']:
+  l,t,r,b=a.assets[name].getbbox()
+  bounds[name]=[l-25,t-93,r-25,b-93]
+html=Path('game.template').read_text().replace('ROOM_JSON',json.dumps(a.data)).replace('IMAGE_JSON',json.dumps(images)).replace('BOUNDS_JSON',json.dumps(bounds))
 Path('Carbon-Copy.html').write_text(html)
 for k,r in enumerate(a.data):
  blocked={(x,y) for x,y,n in r['objects'] if n!='paper'}
@@ -28,5 +41,5 @@ for k,r in enumerate(a.data):
  assert any(n==('console' if k==3 else 'paper') and any(abs(x-i)+abs(y-j)<=1 for i,j in reachable) for x,y,n in r['objects'])
  print(r['name'],len(reachable),'connected')
 with zipfile.ZipFile('../Carbon-Copy-50.zip','w',zipfile.ZIP_DEFLATED) as z:
- for path in paths+list(Path().glob('view?.png'))+list(Path().glob('*.py'))+[Path(n) for n in ['game.template','Carbon-Copy.html','plan.json','catalogue.png','README.md']]:
+ for path in paths+list(Path().glob('view?.png'))+list(Path().glob('*.py'))+[Path(n) for n in ['game.template','Carbon-Copy.html','plan.json','catalogue.png','proportions.png','README.md']]:
   z.write(path)

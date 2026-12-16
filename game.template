@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Carbon Copy / Meridian Research Laboratories</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10151d;color:#e7d9ba;font:15px/1.45 monospace;display:grid;place-items:center;min-height:100dvh}main{width:min(95vw,1320px,122vh);padding:12px 0}header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{letter-spacing:.1em;border-bottom:1px solid #46505b;padding:8px 0}strong{color:#e28d66}canvas{display:block;width:100%;image-rendering:pixelated}#note{border-left:4px solid #b74b3e;background:#202935;padding:10px 16px;min-height:4.5em;margin:0 0 12px;white-space:pre-line}button{font:inherit;background:#303947;color:#e7d9ba;border:0;padding:.5em .7em;cursor:pointer}button:hover,button:focus{background:#375e71}small{color:#a4ada8}footer{font-size:13px}
+*{box-sizing:border-box}body{margin:0;background:#101c23;color:#e2e5d4;font:15px/1.45 monospace;display:grid;place-items:center;min-height:100dvh}main{width:min(95vw,1320px,116vh);padding:12px 0}header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{letter-spacing:.1em;border-bottom:1px solid #536e71;padding:8px 0}strong{color:#fa5042}canvas{display:block;width:100%;image-rendering:pixelated}#note{border-left:4px solid #d53232;background:#21343c;padding:10px 16px;min-height:4.5em;margin:0 0 12px;white-space:pre-line}button{font:inherit;background:#293f45;color:#e2e5d4;border:0;padding:.5em .7em;cursor:pointer}button:hover,button:focus{background:#24594f}small{color:#9eb2a9}footer{font-size:13px}
 </style>
-<main><header><b>CARBON COPY &nbsp; / &nbsp; <strong>MRL 1958</strong></b><span id="where"></span><span id="score"></span></header><canvas width="440" height="270" aria-label="Isometric exploration of Meridian Laboratories"></canvas><p id="note" aria-live="polite"></p><footer><div><button data-k="w">W ↗</button> <button data-k="a">A ↖</button> <button data-k="s">S ↙</button> <button data-k="d">D ↘</button></div><div><button data-k="e">E Inspect</button> <button data-k="m">M Map</button></div><small>Walk into an exit to cross.</small></footer></main>
+<main><header><b>CARBON COPY &nbsp; / &nbsp; <strong>MRL 1958</strong></b><span id="where"></span><span id="score"></span></header><canvas width="440" height="288" aria-label="Isometric exploration of Meridian Laboratories"></canvas><p id="note" aria-live="polite"></p><footer><div><button data-k="w">W ↗</button> <button data-k="a">A ↖</button> <button data-k="s">S ↙</button> <button data-k="d">D ↘</button></div><div><button data-k="e">E Inspect</button> <button data-k="m">M Map</button></div><small>Walk into an exit to cross.</small></footer></main>
 <script>
 const rooms=ROOM_JSON, images=IMAGE_JSON, ctx=document.querySelector('canvas').getContext('2d'), ui=id=>document.getElementById(id)
 let k=0, x=3,y=3,seen=new Set([0]),found=new Set(),map=false,decision=false,end='',face='front',step=1,ready=false,flip=false
@@ -20,15 +20,16 @@ function hint(){
  for(const dir in rooms[k].links)if(doors[dir][0]===x&&doors[dir][1]===y)return msg('Exit  /  '+({E:'D ↘',W:'A ↖',S:'S ↙',N:'W ↗'})[dir]+'   '+(seen.has(rooms[k].links[dir])?rooms[rooms[k].links[dir]].name:'Unsurveyed passage'))
  msg(ambient[k])
 }
-const xy=(a,b)=>[206+(a-b)*25,78+Math.floor((a+b)*25/2)]
+const bounds=BOUNDS_JSON
+const xy=(a,b)=>[206+(a-b)*25,96+Math.floor((a+b)*25/2)]
 function draw(){
  ui('where').textContent=map?'SURVEY   /   '+seen.size+' OF 4':'0'+(k+1)+'   '+rooms[k].name
  ui('score').textContent=found.size+' / 3 RECORDS'
  ctx.imageSmoothingEnabled=false
  if(map){
-  ctx.fillStyle='#10151d';ctx.fillRect(0,0,440,270)
+  ctx.fillStyle='#101c23';ctx.fillRect(0,0,440,288)
   const pos=[[220,46],[327,130],[113,130],[220,214]]
-  ctx.strokeStyle='#6995a2';ctx.lineWidth=2
+  ctx.strokeStyle='#67939a';ctx.lineWidth=2
   for(let i of seen)for(let j of Object.values(rooms[i].links)){
    let [u,v]=pos[i],[a,b]=pos[j],r=seen.has(j)?1:.55
    ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(u+(a-u)*r,v+(b-v)*r);ctx.stroke()
@@ -36,8 +37,8 @@ function draw(){
   ctx.textAlign='center';ctx.font='11px monospace'
   for(let i of seen){
    let [u,v]=pos[i]
-   ctx.fillStyle=i===k?'#b74b3e':'#2a4553';ctx.fillRect(u-56,v-19,112,38)
-   ctx.fillStyle='#f6ebcc';ctx.fillText(rooms[i].name,u,v-1)
+   ctx.fillStyle=i===k?'#d53232':'#285060';ctx.fillRect(u-56,v-19,112,38)
+   ctx.fillStyle='#f4f3db';ctx.fillText(rooms[i].name,u,v-1)
    ctx.fillText(i===k?'YOU':found.has(i)?'FILED':'0'+(i+1),u,v+12)
   }
   return
@@ -45,15 +46,19 @@ function draw(){
  ctx.drawImage(images['room'+k],0,0)
  const objs=rooms[k].objects.concat([[x,y,face+step]]).sort((a,b)=>a[0]+a[1]-b[0]-b[1])
  let [sx,sy]=xy(x,y)
- ctx.fillStyle='#171e2899';ctx.fillRect(sx-8,sy-2,17,4)
+ ctx.fillStyle='#21343c';ctx.fillRect(sx-9,sy-1,18,3);ctx.fillRect(sx-6,sy-2,12,5)
  for(let [a,b,n] of objs){
   let [u,v]=xy(a,b)
   const person=n===face+step
-  if(!person&&a+b>x+y&&Math.abs(u-sx)<28&&v-sy<51&&n!='paper')ctx.globalAlpha=.28
-  ctx.drawImage(images[n+(person&&flip?'_L':'')],u-25,v-75)
+  if(!person&&a+b>x+y&&n!=='paper'){
+   const [left,top,right,bottom]=bounds[n]
+   // A brush against a sleeve or shoe should leave the cabinet solid.
+   if(u+left<sx+5&&u+right>sx-5&&v+top<sy-3&&v+bottom>sy-48)ctx.globalAlpha=.28
+  }
+  ctx.drawImage(images[n+(person&&flip?'_L':'')],u-25,v-93)
   ctx.globalAlpha=1
   if(n==='paper'&&k<3&&!found.has(k)){
-   ctx.fillStyle='#ffd889';ctx.fillRect(u-1,v-13,3,3);ctx.fillRect(u,v-9,1,1)
+   ctx.fillStyle='#ffe9a4';ctx.fillRect(u-1,v-13,3,3);ctx.fillRect(u,v-9,1,1)
   }
  }
 }
