@@ -1,0 +1,151 @@
+"""Plaza furnishing kit. Units, including the entire lift, fit one grid cell."""
+import math
+from PIL import Image
+import art as a
+from art import canvas, face, top, block, oval, dot, line, rect, origin
+
+def wall(kind,f):
+ def p(x,z,w,h,c):face(x,2,z,w,h,c)
+ block(0,0,0,25,2,75,5,12,3)
+ if kind=='lift':
+  p(0,75,25,75,2);p(1,74,23,73,56)
+  p(2,65,21,65,0);p(3,63,19,61,42)
+  p(5,63,15,56,44);p(5,62,15,3,14)
+  for x in (7,12,17):p(x,56,1,49,43)
+  p(3,26,19,2,40);p(3,27,19,1,22);p(3,7,19,6,40)
+  gap=[0,1,2,4,6,8,9,10][f]
+  for i in range(20):
+   if 10-gap<=i<10+gap:continue
+   p(2+i,63,1,62,7 if i<10 else 6)
+   if (i+gap if i<10 else i-gap) in [1,2,6,13,14,18]:p(2+i,63,1,62,11)
+   if i==9-gap:p(2+i,63,1,62,3)
+  p(0,2,25,2,3);p(1,2,23,1,22)
+  p(4,73,17,7,1)
+  for j in range(5):p(6+j*3,71,2,3,23 if j==2 else 6)
+  p(23,34,2,6,1);p(23,33,2,2,38)
+  return
+ if kind=='pillar':
+  block(0,0,0,8,7,75,7,5,3);face(1,7,75,2,75,11)
+  return
+ if kind in ('sky','blinds'):
+  p(0,74,25,70,2);p(2,73,23,67,27)
+  for y,c in [(66,28),(53,29),(45,11),(40,44)]:p(2,y,23,8,c)
+  for x in range(2,25,6):
+   height=23+(x*7)%19
+   p(x,height,5,height-6,25 if x%4 else 26)
+   for h in range(10,height-2,4):
+    if (x+h)%3:p(x+1,h,2,1,22 if h%6 else 7)
+  p(13,73,1,68,2);p(1,29,24,2,3)
+  if kind=='blinds':
+   for i in range(14):
+    p(1,71-4*i,24,3,12);p(1,71-4*i,24,1,14)
+   for x in (5,20):p(x,72,1,55,7)
+   p(22,70,1,58,2);p(21,13,3,4,13)
+ elif kind=='walnut':
+  p(0,72,25,68,41)
+  for i in range(0,25,5):
+   p(i,72,1,68,40);p(i+1,72,1,68,42)
+  p(0,7,25,1,56);p(0,69,25,1,56)
+ elif kind=='lockers':
+  for x in (0,12):
+   p(x,71,12,67,4);p(x+1,70,11,65,28)
+   for j in range(3):p(x+3,63-j*2,7,1,4)
+   p(x+3,53,7,3,13);p(x+2,32,2,6,2);p(x+2,30,2,2,22)
+ elif kind=='clockin':
+  p(5,55,16,33,3);p(6,54,14,27,6);p(6,30,14,2,1)
+  oval(28,36,15,15,1);oval(29,37,13,13,14)
+  line(35,43,35,38,1);line(35,43,39,44,1);dot(35,43,19)
+  p(8,34,10,6,14);p(8,34,10,1,19)
+ elif kind=='tube':
+  p(3,74,5,74,4);p(4,74,2,74,11)
+  p(16,74,6,74,25);p(17,74,4,74,29)
+  p(17,67-f*6,4,10,19);p(17,65-f*6,4,6,13)
+  for z in (60,30,12):p(15,z,8,2,3)
+  block(1,2,20,13,7,18,13,6,4);face(3,9,36,9,10,1);face(4,9,23,7,1,20)
+ p(0,75,25,3,2);p(0,4,25,4,2);p(0,5,25,1,6)
+ block(0,0,74,25,6,1,4,2,2);top(1,1,75,23,4,13)
+
+def item(kind,f):
+ if kind in ('counter','log','lunch','crossword','photo','fan','film','scope','board','radio'):
+  block(3,3,0,19,12,17,43,42,41)
+  face(4,15,15,17,12,41);face(4,15,4,17,1,56)
+  block(1,1,17,23,16,3,44,43,40)
+  if kind=='board':
+   block(0,1,17,25,17,3,42,41,40);top(6,6,20,12,8,13);top(7,7,20,10,1,1)
+  if kind in ('log','counter','crossword','photo'):
+   top(4,6,20,13,9,14);top(4,6,20,12,1,18)
+   for j in range(3):top(5,8+j*2,20,6+j,1,5)
+  if kind=='log':
+   block(17,4,20,4,5,4,3,2,1);face(17,7,32,1,10,2)
+  if kind=='counter':
+   oval(26,64,10,5,2);oval(27,60,8,7,56);rect(30,58,2,3,23)
+  if kind=='photo':
+   face(12,4,34,10,14,40);face(13,4,33,8,11,13)
+   face(15,4,31,4,4,43);face(14,4,27,6,5,5)
+  if kind=='crossword':
+   for i in range(5):
+    for j in range(4):top(5+i*2,7+j*2,20,2,2,1 if (i*2+j)%5==0 else 13)
+   top(19,4,20,1,11,19)
+  if kind=='lunch':
+   block(3,4,20,10,8,6,29,27,26);block(5,4,26,6,2,2,2,4,1)
+   top(14,8,20,8,7,13);block(15,9,20,5,4,3,58,56,42)
+   oval(26,60,6,7,19);dot(28,59,34)
+  if kind=='fan':
+   block(8,5,20,9,7,2,4,2,1);rect(24,50,4,19,5)
+   oval(14,36,24,23,2);oval(15,37,22,21,7)
+   for j in range(3):
+    q=(j/3+f/8)*math.tau
+    for r in range(2,10):
+     x=round(25+(.92*r)*math.cos(q+r*.045));y=round(47+.85*r*math.sin(q+r*.045))
+     oval(x-1,y-2,4,5,26)
+   for x in range(19,35,4):line(x,40,x,54,5)
+   oval(23,45,6,5,2)
+  if kind in ('film','scope'):
+   block(3,2,20,19,10,17,13,11,6);face(4,12,36,17,14,1)
+   face(6,12,34,13,10,34 if kind=='scope' else 30)
+   for i in range(12):
+    if kind=='scope':face(7+i,12,29+round(math.sin((i+f*2)*.8)*3),1,2,38)
+    else:
+     for z in range(3):face(7+i,12,33-z*3,1,1,3 if (i+f+z)%7 else 30)
+   for j in range(6):top(6+j*2,14,20,1,2,2)
+   if kind=='film':
+    for x in (20,32):oval(x,44,10,10,3);oval(x+3,47,4,4,13)
+  if kind=='radio':
+   block(4,3,20,16,11,6,2,5,3);face(5,14,25,12,2,1)
+   for x in [17,27]:
+    oval(x,60,10,6,13);oval(x+3,61,4,4,4)
+   face(18,14,24,2,2,20)
+ if kind=='water':
+  block(6,6,0,13,12,30,14,12,7);face(8,18,24,9,11,3)
+  for x,c in [(9,19),(14,27)]:face(x,18,24,2,4,c)
+  oval(17,39,16,22,26);oval(18,40,14,20,29);rect(19,46,11,10,28)
+  for i in (0,3):oval(21+i,54-(f+i)%8,2,2,13)
+  rect(19,43,2,9,30)
+ if kind=='coat':
+  a.im.alpha_composite(a.assets['chair_blue'])
+  face(4,7,22,14,14,18);face(6,7,22,11,12,19);face(6,7,21,1,13,20)
+  face(3,7,21,4,19,18);face(15,7,20,3,16,18)
+ if kind=='card':
+  top(4,5,0,17,11,14);top(4,5,0,17,2,19)
+  for i in range(6):top(6+i*2,8+(i*3)%6,0,1,2,1)
+
+static=['pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
+moving=['lift','tube','water','fan','film','scope']
+walls=['lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
+def make():
+ sheet=Image.new('RGBA',(400,108*(len(static)+len(moving))))
+ for j,n in enumerate(static+moving):
+  for f in range(8 if n in moving else 1):
+   canvas()
+   (wall if n in walls else item)(n,f)
+   sheet.alpha_composite(a.im,(50*f,108*j))
+ sheet.save('plaza.png')
+ a.canvas(395,401,0);a.text(14,11,'MERIDIAN PLAZA',14,2);a.text(256,14,'1958  /  EXTENSION KIT',21)
+ for i,n in enumerate(moving+static):
+  x=35+(i%7)*54;y=127+120*(i//7)
+  a.im.alpha_composite(a.assets['floor_petrol'],(x-25,y-93))
+  j=(static+moving).index(n)
+  a.im.alpha_composite(sheet.crop((0,j*108,50,j*108+108)),(x-25,y-93))
+  a.text(x-len(n)*2,y+17,n.upper(),13)
+ a.scaled('furnishings')
+if __name__=='__main__':make()
