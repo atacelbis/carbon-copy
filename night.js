@@ -1,0 +1,255 @@
+// The investigation is a set of physical records. No completed entry is consumed.
+const slot='meridian-1958-v1'
+let durable=true
+function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{durable=false}}
+const num=n=>String(n).padStart(2,'0')
+const band=f=>Math.floor((f-1)/10)
+const floorName=f=>world.names[f-1]
+const dirs={w:[0,-1],d:[1,0],s:[0,1],a:[-1,0]}
+const pressed=new Set()
+let ready=false,mode='title',choice=0,muted=!!read('cc-silent'),saved=read(slot),state,room,x,y
+let face='front',flip=false,move=null,stride=0,action=null,notice='',until=0
+let page=0,backTo='play',bookFrom='play',tab=0,lineIndex=0,planRoom=1
+let floorPick=1,flight=0,depart=0,code='',digit=0,error='',ending=0
+let slots=[],travel=[],changed=0
+const has=n=>state.found.includes(n)
+const level=()=>[4,20,30,40,49].filter(has).length
+const access=f=>f===50?has(49):band(f)<=level()
+const task=()=>world.route.find(([id])=>!has(id))||world.route.at(-1)
+const pace=158
+function save(){
+ saved={...state,id:room.id,x,y}
+ store(slot,saved)
+}
+function near(a,b){return Math.abs(a-x)+Math.abs(b-y)<=1}
+function point(kind){return room.points.find(p=>p[2]===kind)}
+function enter(id,where){
+ room=world.rooms[id];[x,y]=where||room.start
+ if(!state.seen.includes(id))state.seen.push(id)
+ face=id>100?'back':'front';flip=false;action=move=null;travel=[];notice=''
+ changed=performance.now();mode='play';pressed.clear();panels={};save()
+}
+function begin(resume){
+ state=resume?saved:{seen:[],found:[],ends:[]}
+ enter(resume?saved.id:1,resume?[saved.x,saved.y]:null)
+ if(!resume)mode='intro'
+}
+function inform(s){notice=s;until=performance.now()+3300;document.getElementById('read').textContent=s}
+function station(){
+ return room.objs.find(([a,b,n])=>near(a,b)&&/^(reader|desk|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
+}
+const asides={water:'A single bubble rises. Someone left two paper cups nested together.',
+ coat:'A streetcar transfer falls out of the pocket. No return fare.',
+ fan:'A thread tied to the cage turns in the draught.',
+ lunch:'The apple is still white where someone bit it.',
+ photo:'The glass is clean except for one small thumbprint.',
+ crossword:'Every answer across is a name. None of them fit down.',
+ phone:'A click on the line. Someone else is listening.',
+ scope:'The trace jumps each time I breathe.',
+ plant:'A little white label asks for water on Thursdays.',
+ printer:'It prints the same sentence with a different name each time.',
+ tape:'I can hear my own footsteps, a few seconds late.',
+ log:'The signatures stop halfway down the page.',
+ board:'Each blotter has a groove worn into it by the same hand.'}
+function focus(){
+ const p=room.points.find(([a,b,t])=>near(a,b)&&t!=='passage'&&(t!=='exit'||a===x&&b===y))
+ if(p){
+  let t=p[2]
+  if(t==='record'&&point('passage')&&has(room.index))t='passage'
+  return [t,...p.slice(0,2)]
+ }
+ const s=station()
+ if(s)return [s[2].replace('_L',''),s[0],s[1]]
+ return []
+}
+function prompt(){
+ const [t]=focus()
+ if(!t)return room.id<100?'Follow the green door to '+floorName(room.f)+'.':'Find the gold marker. Return at the floor arrow.'
+ const text={lift:'Call the lift',office:'Enter '+floorName(room.f),exit:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
+ record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],reader:'Punch a blank card',desk:'Take a sip of coffee'}
+ return 'E  /  '+(text[t]||'Inspect '+t)
+}
+function showNote(id,from){
+ page=id;backTo=from;mode='note';pressed.clear()
+ speak(id)
+ document.getElementById('read').textContent=world.entries[id].slice(1).join('. ')
+}
+function collect(id){
+ if(!has(id)){
+  state.found.push(id);save()
+  tone(614,.12);tone(821,.16,.06,'sine',.095)
+ }
+ showNote(id,'play')
+}
+function investigate(){
+ const id=room.index
+ if(has(id)){showNote(id,'play');return}
+ const lock=world.locks[id]
+ if(lock){
+  const missing=lock[0].find(i=>!has(i))
+  if(missing){
+   inform('Missing evidence / '+num(missing%100)+' '+(missing>100?world.annex[missing%100]:floorName(missing)))
+   tone(140,.19);return
+  }
+  if(lock[1]){
+   page=id;digit=0;code='';error='';mode='code';return
+  }
+ }
+ collect(id)
+}
+function deskAction(t,a,b){
+ if(t==='desk'||t==='reader'){
+  const coffee=t==='desk'
+  action={type:coffee?'coffee':'punch',a,b,start:performance.now()}
+  if(coffee){face='front';flip=a-b<x-y}
+  inform(coffee?'The rim is still warm. There is lipstick on the other side.':'The punch cuts my employee number into a blank card.')
+  if(!coffee)for(let i=0;i<6;i++)tone(131+i%2*43,.055,.045,'square',i*.095)
+ }else inform(asides[t]||'The room has been left in a hurry.')
+}
+function use(){
+ const [t,a,b]=focus()
+ move=null;travel=[];notice=''
+ if(t==='lift'){
+  const next=task()[0]%100
+  floorPick=access(next)?next:room.f
+  mode='lift';beat=0;nextBeat=0;chime()
+ }else if(t==='office'){tone(248);enter(100+room.f)}
+ else if(t==='exit'){
+  if(room.id>=200)enter(100+room.f)
+  else{
+   const [u,v]=world.rooms[room.f].points[1]
+   enter(room.f,u===0?[1,v]:[u,1])
+  }
+ }else if(t==='passage'){tone(103,.65,.12);enter(200+room.f)}
+ else if(t==='record')investigate()
+ else if(t)deskAction(t,a,b)
+ else inform(prompt())
+}
+function passable(a,b){
+ return a>=0&&b>=0&&a<room.w&&b<room.h&&!room.blocked.some(([u,v])=>a===u&&b===v)
+}
+function walk(c){
+ const [dx,dy]=dirs[c],a=x+dx,b=y+dy
+ face=dx+dy<0?'back':'front';flip=dx-dy<0;action=null;notice=''
+ if(!passable(a,b)){
+  if(room.id>=100&&x===3&&y===room.h-1&&dy===1)use()
+  else if(room.points.some(([u,v,t])=>u===a&&v===b&&['office','lift'].includes(t)))use()
+  return
+ }
+ const [u,v]=xy(x,y)
+ stride=4-stride;move=still?null:{u,v,start:performance.now()}
+ x=a;y=b;tone(stride?103:94,.065,.035,'triangle')
+ save()
+}
+function selectLift(){
+ if(!access(floorPick)){inform('Clearance required');tone(120,.25);return}
+ if(floorPick===room.f){mode='play';return}
+ depart=performance.now();flight=1600+Math.abs(room.f-floorPick)*64
+ mode='ride';tone(88,1,.07,'triangle')
+}
+function arrive(){enter(floorPick);chime()}
+function noteClose(){
+ hush()
+ if(backTo==='book'){mode='book';return}
+ if(page===50){mode='decision';choice=0;return}
+ mode='play'
+ if(point('passage')&&has(page))inform('E  /  A narrow opening leads to '+world.annex[room.f]+'.')
+}
+function openBook(){
+ bookFrom=mode;mode='book';tab=0;planRoom=room.id;lineIndex=0;pressed.clear()
+}
+function listIds(){
+ if(tab===0)return state.seen
+ if(tab===1)return [...state.found].reverse()
+ if(tab===2)return state.found.filter(i=>world.items[i])
+ return world.route.filter(([id])=>id===task()[0]||has(id)).map(([id])=>id)
+}
+function bookKey(c){
+ if(c==='m'||c==='escape'){mode=bookFrom;if(mode==='code')page=room.index;return}
+ if(c==='a'||c==='d'){
+  tab=(tab+(c==='d'?1:3))%4
+  lineIndex=tab===3?listIds().length-1:0
+  planRoom=room.id
+  return
+ }
+ const ids=listIds()
+ if(!ids.length)return
+ const delta=c==='w'?-1:c==='s'?1:0
+ if(tab===0){
+  planRoom=ids[(ids.indexOf(planRoom)+delta+ids.length)%ids.length]
+ }else{
+  lineIndex=(lineIndex+delta+ids.length)%ids.length
+  if(c==='e'&&has(ids[lineIndex]))showNote(ids[lineIndex],'book')
+ }
+}
+function inputCode(c){
+ if(c==='escape'){mode='play';return}
+ if(c==='a'||c==='Backspace'){code=code.slice(0,-1);error='';return}
+ if(c==='w'||c==='s'||c==='d'){digit=(digit+(c==='s'?9:1))%10;return}
+ if(c==='e'||/^\d$/.test(c)){
+  const d=c==='e'?digit:Number(c)
+  code+=String(d);digit=0;tone(390+d*42,.15)
+  if(code.length===3){
+   if(code===world.locks[page][1])collect(page)
+   else{error='No match. Check your notebook.';code='';tone(103,.32)}
+  }
+ }
+}
+function finish(i){
+ if(i===2&&!has(143)||i===3&&!has(133)){tone(125);return}
+ ending=i;mode='ending'
+ if(!state.ends.includes(i))state.ends.push(i)
+ save();chime()
+}
+function press(c){
+ if(!ready)return
+ audioOn()
+ if(c==='q'){toggleSound();return}
+ if(c==='m'&&['play','code','lift','decision'].includes(mode)){openBook();return}
+ switch(mode){
+ case 'title':
+  if(c==='e')begin(!!saved)
+  if(c==='n'&&saved)mode='reset'
+  break
+ case 'reset':
+  if(c==='e')begin(false)
+  if(c==='escape')mode='title'
+  break
+ case 'intro':if(c==='e'||c==='escape')mode='play';break
+ case 'play':
+  travel=[]
+  if(c==='e')use()
+  else if(c==='escape'){mode='pause';pressed.clear()}
+  else if(dirs[c])walk(c)
+  break
+ case 'pause':
+  if(c==='e'||c==='escape')mode='play'
+  else if(c==='n')mode='title'
+  break
+ case 'lift':
+  if(c==='escape')mode='play'
+  else if(c==='e')selectLift()
+  else if(dirs[c])floorPick=Math.max(1,Math.min(50,floorPick+({w:1,s:-1,a:-10,d:10})[c]))
+  break
+ case 'ride':if(c==='e')arrive();break
+ case 'code':inputCode(c);break
+ case 'book':bookKey(c);break
+ case 'note':
+  if(c==='e'||c==='escape')noteClose()
+  if(c==='r')speak(page)
+  break
+ case 'decision':
+  if(c==='escape')mode='play'
+  if(c==='w'||c==='s')choice=(choice+(c==='w'?3:1))%4
+  if(c==='e'&&(choice<2||has(choice===2?143:133)))mode='confirm'
+  break
+ case 'confirm':
+  if(c==='escape')mode='decision'
+  if(c==='e')finish(choice)
+  break
+ case 'ending':
+  if(c==='e')mode='play'
+  if(c==='escape')mode='title'
+ }
+}

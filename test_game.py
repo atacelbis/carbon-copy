@@ -1,0 +1,127 @@
+"""Play the shipped HTML through its input handler, with networking disabled."""
+from pathlib import Path
+import shutil
+from playwright.sync_api import sync_playwright
+
+GAME = Path(__file__).with_name('Carbon-Copy.html').read_text(encoding='utf8')
+URL = 'http://meridian.test/'
+# A walker can see the floor grid but never sets the current room or inventory.
+WALKER = """
+function check(ok,msg) {
+ if(!ok)throw Error(msg+' '+JSON.stringify({room:room.id,x,y,mode,page,floorPick,code,notice}))
+}
+function go(kind) {
+ check(mode==='play','expected play before '+kind)
+ const [a,b]=point(kind),q=[[x,y,'']],visited=new Set()
+ for(const [i,j,path] of q){
+  if(visited.has(i*100+j))continue
+  visited.add(i*100+j)
+  if(Math.abs(i-a)+Math.abs(j-b)<=(kind==='exit'?0:1)) {
+   for(const k of path)key(k)
+   check(focus()[0]===kind||kind==='record'&&focus()[0]==='passage','missing '+kind)
+   return
+  }
+  for(const [c,[dx,dy]] of Object.entries(dirs))if(passable(i+dx,j+dy))q.push([i+dx,j+dy,path+c])
+ }
+ check(false,'cannot reach '+kind)
+}
+function floor(f,locked=false) {
+ if(room.id!==f){
+  go('lift');key('e');check(mode==='lift','call lift')
+  while(floorPick<f)key('w')
+  while(floorPick>f)key('s')
+  key('e')
+  if(locked){check(mode==='lift','gate bypass');key('escape');return}
+  check(mode==='ride','depart');key('e');check(room.id===f,'arrival')
+ }
+ go('office');key('e')
+ check(room.id===100+f,'office')
+}
+function collectHere() {
+ go('record');key('e')
+ if(mode==='code'){
+  const answer={4:'629',12:'417',30:'311',39:'213'}[room.index]
+  for(const k of '000')key(k)
+  check(mode==='code'&&error&&code==='','reject incorrect digits')
+  key('1');key('Backspace');key(answer[0]);key('m');key('d');key('e')
+  check(mode==='note','re-read while keypad open')
+  key('e');key('m')
+  check(mode==='code'&&code===answer[0],'restore input')
+  for(const k of answer.slice(1))key(k)
+ }
+ check(mode==='note'&&has(room.index),'record missing')
+ key('e')
+}
+function leave(){
+ const before=room.id
+ go('exit');key('e')
+ check(mode==='play'&&room.id===before-100,'exit')
+}
+function visit(f) {
+ floor(f);collectHere()
+ if(point('passage')) {
+  key('e');check(room.id===f+200,'secret door')
+  collectHere();leave()
+ }
+ if(f!==50)leave()
+}
+function transmit(i) {
+ check(mode==='decision','decision')
+ for(let j=0;j<i;j++)key('s')
+ key('e');check(mode==='confirm','review')
+ key('escape');key('e');key('e')
+ check(mode==='ending'&&state.ends.includes(i),'ending '+i)
+ key('e');key('e');key('e')
+}
+"""
+
+def run(p):
+    browser = p.chromium.launch(executable_path=shutil.which('chromium'))
+    pg = browser.new_page()
+    errors = []
+    pg.on('pageerror', lambda e:errors.append(str(e)))
+    pg.route('**/*', lambda r: r.fulfill(body=GAME,content_type='text/html') if r.request.url==URL else r.abort())
+    pg.goto(URL)
+    pg.wait_for_function('ready', timeout=5000)
+    pg.add_script_tag(content=WALKER)
+    for k in ['Enter','Enter','m','d','d','d','m','e']:
+        pg.keyboard.press(k)
+    pg.wait_for_function("mode==='lift' && ac?.state==='running' && beat>0", timeout=5000)
+    for k in ['ArrowUp','Enter']:
+        pg.keyboard.press(k)
+    pg.wait_for_function("mode==='play' && room.id===2", timeout=5000)
+    pg.evaluate("floor(4);go('record');key('e');check(mode==='play'&&!has(4),'missing evidence');leave();floor(11,true);floor(50,true)")
+    pg.evaluate("visit(1);visit(2);visit(3);floor(6);go('record');key('e')")
+    pg.wait_for_function("voice && voice.currentTime>0", timeout=5000)
+    pg.keyboard.press('r')
+    pg.wait_for_function("voice && voice.currentTime>0", timeout=5000)
+    pg.evaluate("key('e');leave();key('q');visit(4);visit(5)")
+    pg.reload()
+    pg.wait_for_function('ready',timeout=5000)
+    pg.add_script_tag(content=WALKER)
+    pg.keyboard.press('e')
+    assert pg.evaluate('mode==="play" && muted && room.id===5 && state.found.length===6 && access(11)')
+    pg.evaluate("""
+      for(const f of [7,8,9,10,11,14,12,13,15,16,17,18,19,20])visit(f)
+      for(let f=21;f<=50;f++)visit(f)
+      for(let i=0;i<4;i++)transmit(i)
+      key('m')
+      for(const n of [103,53,14,19]){
+       check(listIds().length===n,'book count '+n)
+       key('s');key('w');key('d')
+      }
+      key('m');check(mode==='decision','notebook return')
+    """)
+    print(pg.evaluate('({spaces:state.seen.length,records:state.found.length,endings:state.ends})'))
+    pg.reload()
+    pg.wait_for_function('ready',timeout=5000)
+    assert pg.evaluate('saved.ends.length===4 && saved.found.length===53 && saved.id===150')
+    for k in ['n','Escape','n','e','e']:
+        pg.keyboard.press(k)
+    assert pg.evaluate('room.id===1 && !state.ends.length && !state.found.length && !access(11)')
+    assert not errors,errors[:3]
+    browser.close()
+
+if __name__=='__main__':
+    with sync_playwright() as p:
+        run(p)

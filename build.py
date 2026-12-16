@@ -29,25 +29,28 @@ for shift in (0,1):
   for j in range(-3,4):
    patch.alpha_composite(a.assets['floor_ivory'],(75+25*(i-j),-3+(25*(i+j+shift))//2))
  assert patch.crop((50,65,150,115)).getchannel('A').getextrema()==(255,255)
-paths=[Path('tiles',name+'.png') for name in a.assets]+list(Path().glob('room?.png'))
-paths.append(Path("motion.png"))
-images={p.stem:b64encode(p.read_bytes()).decode() for p in paths}
+import world, tower, fittings
+tower.draw()
+fittings.make()
+game=world.compile_all()
+Path('tower-plan.json').write_text(json.dumps(game['rooms'],indent=1))
+def encode(path):return b64encode(path.read_bytes()).decode('ascii')
+images={p.stem:encode(p) for p in sorted(Path('tiles').glob('*.png'))}
+for name in ['motion','plaza','skyline']:
+ images[name]=encode(Path(name+'.png'))
 bounds={}
-for room in a.data:
- for _,_,name in room['objects']:
-  l,t,r,b=a.assets[name].getbbox()
-  bounds[name]=[l-25,t-93,r-25,b-93]
-html=Path('game.template').read_text().replace('ROOM_JSON',json.dumps(a.data)).replace('IMAGE_JSON',json.dumps(images)).replace('BOUNDS_JSON',json.dumps(bounds)).replace('TRACKS_JSON',json.dumps(list(motion.frames)))
+for name,tile in a.assets.items():
+ l,t,r,b=tile.getbbox()
+ bounds[name]=[l-25,t-93,r-25,b-93]
+wire={p.stem:encode(p) for p in sorted(Path('wire').glob('*.mp3'))}
+assert set(map(int,wire))==set(world.c.voices)
+html=Path('game.template').read_text()
+for tag,name in [('LETTERING','lettering'),('SCORE','score'),('GAME','night'),('RENDER','render')]:
+ html=html.replace(tag+'_JS',Path(name+'.js').read_text())
+for tag,data in [('WORLD',game),('IMAGE',images),('BOUNDS',bounds),('TRACKS',list(motion.frames)),('WIRE',wire)]:
+ html=html.replace(tag+'_JSON',json.dumps(data,separators=(',',':')))
 Path('Carbon-Copy.html').write_text(html)
-for k,r in enumerate(a.data):
- blocked={(x,y) for x,y,n in r['objects'] if n!='paper'}
- reachable={r['start']}
- for _ in range(56):
-  reachable.update({(x+u,y+v) for x,y in reachable for u,v in [(1,0),(0,1),(-1,0),(0,-1)] if 0<=x+u<8 and 0<=y+v<7}-blocked)
- assert not reachable&blocked
- assert all(a.doors[e] in reachable for e in r['links'])
- assert any(n==('console' if k==3 else 'paper') and any(abs(x-i)+abs(y-j)<=1 for i,j in reachable) for x,y,n in r['objects'])
- print(r['name'],len(reachable),'connected')
-with zipfile.ZipFile('../Carbon-Copy-50.zip','w',zipfile.ZIP_DEFLATED) as z:
- for path in paths+[Path('tiles',role+'.png') for role in motion.roles]+list(Path().glob('view?.png'))+list(Path().glob('*.py'))+[Path(n) for n in ['game.template','Carbon-Copy.html','plan.json','catalogue.png','proportions.png','motion.gif','staff.png','README.md']]:
-  z.write(path)
+print('Built',len(game['rooms']),'spaces and',len(game['entries']),'records')
+with zipfile.ZipFile('../Carbon-Copy-Meridian.zip','w',zipfile.ZIP_DEFLATED) as z:
+ for name in ['Carbon-Copy.html','README.md','tower.png','furnishings.png']:
+  z.write(name)

@@ -115,7 +115,7 @@ def compile_room(key):
    if not corridor and (floor in (30,50) or annex):n='signal'+str(i%3) if i>=3 else 'vent'
    if floor==50 and d:n='sky'
    if corridor and ((d==1)==flip):n=['transom','lockers','vent','sky','walnut'][tier]
-   if (x,y) in objects and objects[x,y] in fittings.walls+['door']:
+   if (x,y) in objects and objects[x,y] in fittings.walls+['door','vent']:
     n=objects.pop((x,y))
    if i==0 and n in ('pillar','sky'):n='transom'
    walls.append([x,y,n,d])
