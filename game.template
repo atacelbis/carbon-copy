@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Carbon Copy / Meridian Research Laboratories</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151d;color:#e7d9ba;font:15px/1.45 monospace;display:grid;place-items:center;min-height:100dvh}main{width:min(95vw,1320px,122vh);padding:12px 0}header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{letter-spacing:.1em;border-bottom:1px solid #46505b;padding:8px 0}strong{color:#e28d66}canvas{display:block;width:100%;image-rendering:pixelated}#note{border-left:4px solid #b74b3e;background:#202935;padding:10px 16px;min-height:4.5em;margin:0 0 12px;white-space:pre-line}button{font:inherit;background:#303947;color:#e7d9ba;border:0;padding:.5em .7em;cursor:pointer}button:hover,button:focus{background:#375e71}small{color:#a4ada8}footer{font-size:13px}
+</style>
+<main><header><b>CARBON COPY &nbsp; / &nbsp; <strong>MRL 1958</strong></b><span id="where"></span><span id="score"></span></header><canvas width="440" height="270" aria-label="Isometric exploration of Meridian Laboratories"></canvas><p id="note" aria-live="polite"></p><footer><div><button data-k="w">W ↗</button> <button data-k="a">A ↖</button> <button data-k="s">S ↙</button> <button data-k="d">D ↘</button></div><div><button data-k="e">E Inspect</button> <button data-k="m">M Map</button></div><small>Walk into an exit to cross.</small></footer></main>
+<script>
+const rooms=ROOM_JSON, images=IMAGE_JSON, ctx=document.querySelector('canvas').getContext('2d'), ui=id=>document.getElementById(id)
+let k=0, x=3,y=3,seen=new Set([0]),found=new Set(),map=false,decision=false,end='',face='front',step=1,ready=false,flip=false
+const dirs={w:[0,-1,'N','S'],s:[0,1,'S','N'],a:[-1,0,'W','E'],d:[1,0,'E','W']},doors={E:[7,3],W:[0,3],N:[3,0],S:[3,6]}
+const intro='Dr. Vale, the night staff have vanished. A fresh card lies on the floor. Step beside it and press E.'
+const clues=['TIME CARD  /  Your signature. Clocked out at 06:00 tomorrow. Who has your stamp?', 'REEL 12  /  The machine was asked to forecast staff absences. At 02:10 it began issuing orders to match its forecasts.', 'CARBON  /  The director refused the evacuation order. His signed refusal is here. The official copy says APPROVED.']
+const ambient=['The red telephone rings once. A voice recites your employee number.','The reels are turning in an empty room.','The carbon paper smells of hot wax.','A green trace pulses on the console. The printer is typing your name.']
+const msg=t=>ui('note').textContent=t
+function closeTo(a,b){return Math.abs(x-a)+Math.abs(y-b)<=1}
+function target(){return rooms[k].objects.find(([a,b,n])=>closeTo(a,b)&&n===(k===3?'console':'paper'))}
+function hint(){
+ if(end)return msg(end)
+ if(decision)return msg('The machine asks you to sign.   [A] Transmit the carbon copies.   [D] Accept the official record.')
+ if(target())return msg(k===3?'E  /  Consult the control scope.':'E  /  Read the marked record.')
+ for(const dir in rooms[k].links)if(doors[dir][0]===x&&doors[dir][1]===y)return msg('Exit  /  '+({E:'D ↘',W:'A ↖',S:'S ↙',N:'W ↗'})[dir]+'   '+(seen.has(rooms[k].links[dir])?rooms[rooms[k].links[dir]].name:'Unsurveyed passage'))
+ msg(ambient[k])
+}
+const xy=(a,b)=>[206+(a-b)*25,78+Math.floor((a+b)*25/2)]
+function draw(){
+ ui('where').textContent=map?'SURVEY   /   '+seen.size+' OF 4':'0'+(k+1)+'   '+rooms[k].name
+ ui('score').textContent=found.size+' / 3 RECORDS'
+ ctx.imageSmoothingEnabled=false
+ if(map){
+  ctx.fillStyle='#10151d';ctx.fillRect(0,0,440,270)
+  const pos=[[220,46],[327,130],[113,130],[220,214]]
+  ctx.strokeStyle='#6995a2';ctx.lineWidth=2
+  for(let i of seen)for(let j of Object.values(rooms[i].links)){
+   let [u,v]=pos[i],[a,b]=pos[j],r=seen.has(j)?1:.55
+   ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(u+(a-u)*r,v+(b-v)*r);ctx.stroke()
+  }
+  ctx.textAlign='center';ctx.font='11px monospace'
+  for(let i of seen){
+   let [u,v]=pos[i]
+   ctx.fillStyle=i===k?'#b74b3e':'#2a4553';ctx.fillRect(u-56,v-19,112,38)
+   ctx.fillStyle='#f6ebcc';ctx.fillText(rooms[i].name,u,v-1)
+   ctx.fillText(i===k?'YOU':found.has(i)?'FILED':'0'+(i+1),u,v+12)
+  }
+  return
+ }
+ ctx.drawImage(images['room'+k],0,0)
+ const objs=rooms[k].objects.concat([[x,y,face+step]]).sort((a,b)=>a[0]+a[1]-b[0]-b[1])
+ let [sx,sy]=xy(x,y)
+ ctx.fillStyle='#171e2899';ctx.fillRect(sx-8,sy-2,17,4)
+ for(let [a,b,n] of objs){
+  let [u,v]=xy(a,b)
+  const person=n===face+step
+  if(!person&&a+b>x+y&&Math.abs(u-sx)<28&&v-sy<51&&n!='paper')ctx.globalAlpha=.28
+  ctx.drawImage(images[n+(person&&flip?'_L':'')],u-25,v-75)
+  ctx.globalAlpha=1
+  if(n==='paper'&&k<3&&!found.has(k)){
+   ctx.fillStyle='#ffd889';ctx.fillRect(u-1,v-13,3,3);ctx.fillRect(u,v-9,1,1)
+  }
+ }
+}
+function key(c){
+ if(!ready)return
+ if(c==='m'){map=!map;map?msg('Survey  /  Only visited rooms are drawn. Short lines lead into uncharted corridors. M to return.'):hint();return draw()}
+ if(map||end)return
+ if(decision){
+  if(c==='a'||c==='d'){end=c==='a'?'03:17  /  You send the originals to every floor. A telephone rings. This time someone answers.':'06:00  /  The machine stamps your card. The lift opens onto an empty building.';decision=false;hint()}
+  return
+ }
+ if(c==='e'){
+  if(target()){
+   if(k<3){found.add(k);msg(clues[k])}
+   else if(found.size===3){decision=true;hint()}
+   else msg('SCOPE  /  Incomplete record. Recover the marked papers in the other three rooms.')
+  }else msg('Move onto or beside a marked paper, or next to the green control scope in Arithmetic.')
+ }else if(dirs[c]){
+  let [dx,dy,dir,rev]=dirs[c],a=x+dx,b=y+dy
+  face=dx+dy<0?'back':'front';flip=dx-dy<0
+  let next=rooms[k].links[dir]
+  if(next!==undefined&&x===doors[dir][0]&&y===doors[dir][1]){
+   k=next;seen.add(k);[x,y]=doors[rev]
+  }else if(a>=0&&a<8&&b>=0&&b<7&&!rooms[k].objects.some(([u,v,n])=>n!=='paper'&&u===a&&v===b)){x=a;y=b}
+  step=step===0?2:0;hint()
+ }
+ draw()
+}
+Promise.all(Object.keys(images).map(async n=>{let img=new Image();img.src='data:image/png;base64,'+images[n];await img.decode();images[n]=img})).then(()=>{ready=true;draw();msg(intro)})
+document.addEventListener('keydown',e=>{
+ let c=({ArrowUp:'w',ArrowLeft:'a',ArrowDown:'s',ArrowRight:'d'})[e.key]||e.key.toLowerCase()
+ if(!e.ctrlKey&&!e.metaKey&&['w','a','s','d','e','m'].includes(c)){e.preventDefault();if(!e.repeat||(!decision&&dirs[c]))key(c)}
+})
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>key(b.dataset.k))
+</script></html>
