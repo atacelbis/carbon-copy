@@ -1,0 +1,41 @@
+CARBON COPY
+Meridian Research Laboratories
+16 October 1958     11.17 p.m.
+
+Extract the ZIP, then open Carbon-Copy.html in a current desktop browser.
+The HTML contains the complete game, including music and voice recordings.
+The two PNG files are a floor directory and an illustrated furniture sheet.
+
+Press E to begin. Walk down the carpet to the green door marked 01 on
+the right. Step inside. Inspect the gold mark over the reception desk.
+
+WASD or arrows    Walk on the isometric axes or browse a menu
+E or Enter        Use, read, file, ride or confirm
+M                 Open and close the notebook
+A / D             Switch notebook tabs or change cards
+W / S             Browse notebook entries
+R                 Replay a recorded voice
+Q                 Toggle sound
+Esc               Back or pause
+
+You can click on a doorway or a marked object to walk to it.
+To leave an office, follow the floor arrow or click HALL.
+
+The lift highlights your next lead. Choose another floor with W / S or
+change banks of ten with A / D. E calls the car and confirms your floor.
+A red dash marks a floor above your clearance. You can revisit any floor
+already unlocked. There is no real-time deadline.
+
+Type a three-digit code on the keyboard, click numbers or use W / S to
+select a digit and E to enter it. A or Backspace erases one digit.
+M opens your records at a machine without losing your place.
+
+The game saves automatically when local browser storage is available.
+Keep the same file location, browser and profile to continue. Private
+browsing and clearing site data can remove your progress. Esc opens a
+pause screen with the storage status. N returns to the title from there.
+
+After an ending, press E to return to the last decision with your notes.
+To begin again choose N at the title and confirm with E.
+
+https://github.com/atacelbis/carbon-copy

@@ -36,7 +36,7 @@ game=world.compile_all()
 Path('tower-plan.json').write_text(json.dumps(game['rooms'],indent=1))
 def encode(path):return b64encode(path.read_bytes()).decode('ascii')
 images={p.stem:encode(p) for p in sorted(Path('tiles').glob('*.png'))}
-for name in ['motion','plaza','skyline']:
+for name in ['motion','plaza','skyline','dawn']:
  images[name]=encode(Path(name+'.png'))
 bounds={}
 for name,tile in a.assets.items():
@@ -44,13 +44,19 @@ for name,tile in a.assets.items():
  bounds[name]=[l-25,t-93,r-25,b-93]
 wire={p.stem:encode(p) for p in sorted(Path('wire').glob('*.mp3'))}
 assert set(map(int,wire))==set(world.c.voices)
-html=Path('game.template').read_text()
+html=Path('game.template').read_text(encoding='utf8')
 for tag,name in [('LETTERING','lettering'),('SCORE','score'),('GAME','night'),('MACHINES','machines'),('RENDER','render')]:
- html=html.replace(tag+'_JS',Path(name+'.js').read_text())
+ html=html.replace(tag+'_JS',Path(name+'.js').read_text(encoding='utf8'))
 for tag,data in [('WORLD',game),('IMAGE',images),('BOUNDS',bounds),('TRACKS',list(motion.frames)),('WIRE',wire)]:
  html=html.replace(tag+'_JSON',json.dumps(data,separators=(',',':')))
-Path('Carbon-Copy.html').write_text(html)
+Path('Carbon-Copy.html').write_text(html,encoding='utf8')
 print('Built',len(game['rooms']),'spaces and',len(game['entries']),'records')
-with zipfile.ZipFile('../Carbon-Copy-Meridian.zip','w',zipfile.ZIP_DEFLATED) as z:
- for name in ['Carbon-Copy.html','README.md','tower.png','furnishings.png']:
-  z.write(name)
+# Keep the smaller download reproducible and independent of the source gallery.
+release=Path('downloads/Carbon-Copy-Meridian.zip')
+release.parent.mkdir(exist_ok=True)
+with zipfile.ZipFile(release,'w') as z:
+ for name in ['Carbon-Copy.html','PLAY.txt','tower.png','furnishings.png']:
+  info=zipfile.ZipInfo(name,(1980,1,1,0,0,0))
+  info.create_system=3
+  info.external_attr=0o100644<<16
+  z.writestr(info,Path(name).read_bytes(),compress_type=zipfile.ZIP_DEFLATED)

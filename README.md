@@ -1,88 +1,80 @@
 # Carbon Copy
 
-**Meridian Research Laboratories, 1958.** The night shift has vanished. Dr Vale finds a time card stamped with tomorrow’s departure.
+**[Download the playable ZIP](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/Carbon-Copy-Meridian.zip)** · [Single HTML file](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/Carbon-Copy.html) · [Controls](PLAY.txt) · [Floor directory](tower.png)
 
-![Arithmetic, with its ivory instrument bank and wall of indicator lights](view3.png)
+*16 October 1958, 11.17 p.m.* Dr E. Vale comes up from the soundproof laboratory under River Street. The night shift has disappeared. The time office has already stamped Vale’s departure for six tomorrow morning.
 
-## Play offline
+![Meridian Plaza and the Carbon Copy title screen](gallery/start.png)
 
-[Download Carbon-Copy.html](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/Carbon-Copy.html) and open it in a desktop browser. The entire game fits in that file. You can also choose **Code → Download ZIP**, extract it and open `Carbon-Copy.html`.
+## Begin the night shift
 
-Explore four linked rooms, recover three records in any order and consult the green scope in Arithmetic. There are two endings. Reloading starts a new game.
+Extract the ZIP and open **Carbon-Copy.html** in a current desktop browser. The game, bitmap type, music and recorded voices all run offline from this one file.
 
-| Control | Action |
+Press **E** to begin. Go right along the carpet to the green door marked **01**. Inside, inspect the gold mark above the reception desk. The notebook keeps a copy of everything you read. The clock advances as you resolve leads, so you can take your time.
+
+| Keys | Action |
 | --- | --- |
-| WASD or arrow keys | Move along the two isometric axes. Walk through an open doorway or past a floor arrow to change rooms. |
-| E | Inspect a record on or next to your tile, or consult the scope. |
-| M | Show the rooms you’ve visited and the passages leading out. |
-| A or D | Choose an ending when prompted. |
+| WASD or arrows | Walk on the two isometric axes. You can also click a door or a marked object to walk to it. |
+| E or Enter | Inspect, file a document, operate a machine or confirm a choice. |
+| M | Open or close the notebook. A and D change tabs. W and S browse. E reopens an entry. |
+| Number keys | Enter a code. A or Backspace erases a digit. You can consult your notebook mid-code. |
+| R | Replay the current recording. |
+| Q | Toggle sound. The written record carries the clues if you play silently. |
+| Esc | Back or pause. N from pause returns to the title. |
 
-## Inside the lab
+The game saves progress in your browser when local storage is available. Use the same file path and browser profile to continue. Private sessions, storage restrictions or clearing site data can remove the save. The pause screen reports a failed save. Starting a new game from the title asks for confirmation.
 
-Soft green carpet, cool blue floors and warm enamel cabinets mark the departments. Narrow highlights and contact shadows give the panels depth. The night shift is empty, but the reels and printer are still running.
+## One building, five departments
 
-### Motion and personnel
+The lift occupies **one tile**. It suggests the next lead. Use W and S to select another floor, A and D to jump ten floors and E to ride. A red dash marks a restricted floor. Press E during transit to skip the ride.
 
-![Walking, punching a card, drinking coffee, opening a door, spinning reels and feeding a line printer](motion.gif)
-
-Stand beside the card punch or a desk with a cup and press **E**. In the Punch Office the card punch is on the left beside the filing drawers, and the cup is on the lamp desk at right. Green indicators mark passage doors that slide open as you approach. Coffee and blank cards are optional. Neither changes the record count. The game respects the browser’s reduced motion preference at startup.
-
-![Day shift personnel with Dr Vale, a keypunch operator, a technician and a records clerk](staff.png)
-
-The three day-shift staff are character studies. Only Dr Vale is present in the playable rooms.
-
-[Animation atlas](motion.png) · [Motion source](motion.py)
-
-The atlas uses eight frames per row. The rows are walking toward the camera, walking away, punch, coffee, door, tape and printer. Mirror the walk cycles for the opposite directions. Each frame uses the same anchor as the still tiles.
-
-### 01 · Punch Office
-
-![Dr Vale in the Punch Office with a red telephone and green carpet](view0.png)
-
-### 02 · Tape Vault
-
-![Rows of reel-to-reel units in the Tape Vault](view1.png)
-
-### 03 · Personnel
-
-![Personnel office with filing cabinets and glazed partitions](view2.png)
-
-### 04 · Arithmetic
-
-[Open the control room at full size](view3.png)
-
-## Proportions and colour
-
-![Dr Vale at the same pixel scale as a doorway, tape cabinet, paired screen and signal bay](proportions.png)
-
-The upright modules use a 1∶3 width-to-height ratio measured on each face before isometric projection. A wall bay measures 25 × 75 pixels, a door or machine face 20 × 60, and each half of a divider 12 × 36. The horizontal work surfaces and floor grid keep their own proportions.
-
-The offices pair green carpet with bone-white partitions and petrol glass. The computer rooms use red enamel, dark instrument panels and ivory controls. The fictional 1958 lab borrows visual cues from the later IBM System/360 and the office interiors of *Severance*.
-
-## Modular pixel art
-
-![Catalogue of walls, equipment, furniture, character sprites and control panels](catalogue.png)
-
-[Browse all 87 still sprites](tiles/) · [Room layouts](plan.json) · [Art generator](art.py) · [Game source](game.template)
-
-Each module occupies one cell or one edge. The control desk joins two gauge units to a central scope. The signal panels and transom walls include a strip of the fluorescent ceiling.
-
-| Measurement | Native pixels |
+| Floors | Department |
 | --- | --- |
-| Floor diamond | 50 × 25 |
-| Sprite canvas | 50 × 108, anchored at (25, 93) |
-| Dr Vale at rest | 16 × 51 |
-| Room canvas | 440 × 288, grid origin at (206, 96) |
+| 01–10 | General Offices |
+| 11–20 | Personnel |
+| 21–30 | Data Processing |
+| 31–40 | Control |
+| 41–50 | Executive |
 
-For cell `(x, y)`, offset the origin by `(25 * (x - y), floor(25 * (x + y) / 2))`. Round once per cell so the vertical steps alternate between 12 and 13 pixels. Draw in ascending order of `x + y`. Use nearest-neighbour filtering at integer scales. The `_L` suffix marks a mirrored sprite.
+![The Tape Vault in the playable build](gallery/vault.png)
 
-## Rebuild
+Fifty lift halls connect to fifty department rooms. The tower reuses modular room families, with three hidden spaces beyond the directory. Search for 53 records, including outside telephone calls and dictation. Follow the 20 main leads or explore the offices in any order your clearance permits. Some detours change the last decision.
 
-With Python 3 and Pillow, run these commands from the project folder.
+[See the lift panel](gallery/car.png) · [Field book](gallery/map.png) · [Punched card reader](gallery/deck.png) · [Arithmetic](gallery/mainframe.png)
+
+The notebook maps visited rooms and lists findings, inventory and tasks. On the map, click a visited floor repeatedly to switch between its known spaces. The four endings share a final checkpoint. Press E after an ending to return with your notebook and look for another outcome.
+
+## Art and sound
+
+Every floor uses 50 × 25 pixel diamonds. A wall bay is 25 × 75 before projection. Dr Vale stands 51 pixels tall. The custom 5 × 7 bitmap alphabet, Meridian 5, draws the English game interface and documents on the same 480 × 352 canvas. The game respects the browser's reduced-motion preference.
+
+![Walking, punching cards, drinking coffee, sliding doors, tape reels and the printer](motion.gif)
+
+The palette pairs petrol glass, ivory partitions and green carpet with red enamel cabinets. The fictional 1958 lab borrows from mid-century glass towers and the later IBM System/360. The tower has a separate dawn illustration. The lift plays an original looping electric-piano and vibraphone score, *Please Remain Seated*. The five fictional wire recordings are synthetic excerpts made with FFmpeg's Flite filter and the CMU rms, slt and awb voices. Vale’s written notes include additional observations.
+
+[Base tile catalogue](catalogue.png) · [Meridian furniture](furnishings.png) · [Sprite proportions](proportions.png) · [Day shift character studies](staff.png) · [Animation atlas](motion.png)
+
+The four original room studies survive in the tower as the [Punch Office](view0.png), [Tape Vault](view1.png), [Personnel](view2.png) and [Arithmetic](view3.png). These early illustrations differ from the playable rooms.
+
+## Build and test
+
+Run from the repository root with Python 3.11 or newer. The bundled recordings are ready to use.
 
 ```sh
 python -m pip install Pillow
 python build.py
+python -m pip install playwright
+python -m playwright install chromium
+python test_game.py
 ```
 
-Edit `art.py` for sprites and layouts, `motion.py` for the animation strips and staff, or `game.template` for gameplay. The build regenerates the PNGs, room plan and offline HTML, checks sprite dimensions, the palette, tile seams and reachability, and writes `Carbon-Copy-50.zip` in the parent directory.
+The build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk.
+
+| Source | Contents |
+| --- | --- |
+| [tower.py](tower.py), [world.py](world.py) | Exterior, departments, room layouts and reachability checks |
+| [art.py](art.py), [fittings.py](fittings.py), [motion.py](motion.py) | Pixel drawings, furniture, character poses and animations |
+| [night.js](night.js), [machines.js](machines.js) | Investigation, travel, saves, puzzles and decisions |
+| [game.template](game.template), [render.js](render.js), [lettering.js](lettering.js) | Offline shell, rendering, controls and bitmap type |
+| [score.js](score.js), [record.py](record.py) | Web Audio score and optional recording regeneration using FFmpeg with Flite |
+| [casebook.py](casebook.py) | Story, exhibits, puzzle answers and endings. Contains spoilers. |

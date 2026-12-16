@@ -36,7 +36,7 @@ function speak(id){
  hush()
  if(muted||!wire[id])return
  tone(830,.14);tone(455,.13,.05,'sine',.12)
- voice=new Audio('data:audio/mpeg;base64,'+wire[id]);voice.play().catch(()=>{})
+ voice=new Audio('data:audio/mpeg;base64,'+wire[id]);voice.onended=draw;voice.onplaying=draw;voice.play().catch(()=>{})
 }
 function toggleSound(){
  muted=!muted;store('cc-silent',muted)

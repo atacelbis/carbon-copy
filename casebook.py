@@ -150,7 +150,7 @@ route=[
  (45,'Play the chairman’s dictation.'),(48,'Read tomorrow’s minutes.'),(49,'Punch a witness card.'),(50,'Enter the president’s suite.')]
 # Each machine checks the physical evidence, even if the code is guessed.
 locks={
- 4:([2,6],'629','Pier / bus / bay'),12:([14],'417','Ferry office extension'),117:([17],None,''),
+ 4:([1,2,6],'629','Pier / bus / bay'),12:([14],'417','Ferry office extension'),117:([17],None,''),
  20:([12,13,117],None,''),30:([22,26],'311','People actually transported'),
  39:([36],'213','Founding membership in reverse'),40:([36,39],None,''),
  49:([45,48],None,''),50:([49],None,'')}

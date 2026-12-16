@@ -62,7 +62,12 @@ function showRoom(t){
   const [u,v]=xy(i,j)
   if(i===room.w-1||j===room.h-1)tile('floor_slate',u,v+8,t)
   let material=room.floor
-  if(room.id<100&&(room.w>room.h?j:i)===1)material=room.f>40?'ivory':'petrol'
+  if(room.id<100){
+   const [la,lb]=room.points[0],[da,db]=room.points[1]
+   const runner=la===0&&da===0?i===1:lb===0&&db===0?j===1:
+    la===0?i===da&&j<=lb||j===lb&&i<=da:j===db&&i<=la||i===la&&j<=db
+   if(runner)material=room.f>40?'ivory':'petrol'
+  }
   if(room.id>=200)material='cold'
   tile('floor_'+material,u,v,t)
  }
@@ -213,7 +218,7 @@ function ride(t){
  const n=Math.round(room.f+(floorPick-room.f)*p)
  box(0,0,480,352,ink)
  ctx.drawImage(images.skyline,268,0,212,352,268,0,212,352)
- const yy=51+(50-(still?floorPick:n))*5
+ const yy=49+(50-(still?floorPick:n))*5
  box(268,yy,212,1,gold);box(261,yy-3,7,7,red)
  print(23,54,'MERIDIAN    /   NO. 1',gold)
  print(19,85,num(n),cream,8)
@@ -224,6 +229,31 @@ function ride(t){
  button(23,305,'E   Skip ride',gold,()=>key('e'))
  if(p>=1)arrive()
 }
+function tapeDeck(){
+ const time=voice?.currentTime||0,progress=voice?.duration?time/voice.duration:0
+ box(253,236,173,53,ink)
+ box(255,238,169,49,steel)
+ for(const cx of [278,320]){
+  for(let i=-16;i<=16;i++){
+   const r=Math.round(Math.sqrt(256-i*i))
+   box(cx-r,262+i,2*r+1,1,paper)
+   if(Math.abs(i)<13){
+    const core=Math.round(Math.sqrt(169-i*i))
+    box(cx-core,262+i,2*core+1,1,slate)
+   }
+  }
+  for(let i=0;i<3;i++){
+   const a=i*2.0944+(still?0:time*3)
+   box(cx+Math.round(Math.cos(a)*8)-2,260+Math.round(Math.sin(a)*8),5,5,ink)
+  }
+  box(cx-2,260,5,5,paper)
+ }
+ rule(276,278,47,paper)
+ print(350,249,'WIRE / '+num(page),paper)
+ box(350,265,58,2,slate);box(350,265,Math.round(58*progress),2,gold)
+ print(350,273,muted?'MUTED':voice&&!voice.paused?'PLAY':'STOP',mint)
+ box(410,248,5,7,voice&&!voice.paused?red:ink)
+}
 function note(){
  box(30,19,420,314,paper);box(30,19,7,314,rust)
  for(let j=0;j<14;j++)box(42,30+j*22,4,4,slate)
@@ -233,7 +263,16 @@ function note(){
  print(59,63,name,ink,name.length>30?1:2);rule(59,88,368,sky)
  paragraph(59,103,body,60,ink,13)
  if(world.items[page])print(59,261,'+   '+world.items[page],pine)
- if(wire[page])button(59,280,'R   Replay audio',rust,()=>key('r'))
+ if(wire[page]){
+  button(59,280,muted?'Q   Enable audio':'R   Replay audio',rust,()=>key(muted?'q':'r'))
+  tapeDeck()
+ }else{
+  const found=state.found.indexOf(page)+1
+  box(315,250,111,31,slate);box(316,251,109,29,paper)
+  center(370,256,'EXHIBIT '+num(found),slate)
+  rule(321,267,99,slate)
+  center(370,271,'E. VALE / M.R.L.',slate)
+ }
  rule(59,297,368,sky)
  button(59,310,'E   '+(backTo==='book'?'Back to notebook':page===50?'Choose transmission':'File in notebook'),rust,()=>key('e'))
  right(426,310,num(page%100)+' / '+floorName(page%100),slate)
@@ -247,7 +286,7 @@ function pin(){
   box(161+i*57,118,45,47,ink)
   print(174+i*57,131,code[i]||((i===code.length)?String(digit):'-'),code[i]?cream:gold,3)
  }
- center(240,183,error||'Type three digits or use the keys below.',error?red:mint)
+ center(240,183,error||'Type three digits or use the keys below.',error?gold:mint)
  for(let i=0;i<10;i++){
   box(70+34*i,207,30,24,digit===i?gold:slate)
   center(85+i*34,216,''+i,digit===i?ink:cream)
@@ -308,8 +347,8 @@ function book(){
   })
   right(448,303,ids.length?(lineIndex+1)+' / '+ids.length:'',slate)
  }
- button(274,324,'↑',rust,()=>key('w'))
- button(308,324,'↓',rust,()=>key('s'))
+ button(291,324,'↑',rust,()=>key('w'))
+ button(328,324,'↓',rust,()=>key('s'))
  rule(25,314,429,sky)
  print(28,324,'A D   Tabs     W S   Browse     E   Read',ink)
  right(450,324,num(state.found.length)+' / 53',rust)
@@ -342,7 +381,7 @@ function draw(){
  else if(mode==='code')pin()
  else if(mode==='decision')decision()
  else if(mode==='ending'){
-  ctx.drawImage(images.skyline,0,0);box(10,12,287,326,ink)
+  ctx.drawImage(images.dawn,0,0);box(10,12,280,326,ink)
   print(27,32,'DAWN    /    17 OCTOBER 1958',gold)
   print(27,59,world.endings[ending][1],cream,2)
   paragraph(27,98,world.endings[ending][2],41,paper,13)
@@ -355,7 +394,7 @@ function draw(){
    slots=[];ctx.globalAlpha=.65;box(0,0,480,352,ink);ctx.globalAlpha=1
   }
   if(mode==='confirm')modal(world.endings[choice][0],'The machine offers no receipt. The hearing clerk will act on the next instruction.\n\nSend this instruction?','E    Confirm transmission')
-  if(mode==='intro')modal('16 OCTOBER 1958',"I'm Dr E. Vale. I came up from the laboratory to find 312 empty desks. The night porter left his hat on the bell.\n\nWASD / arrows to walk. E to use a nearby object. Follow the green door, then look for a gold mark. M opens my notebook. Q toggles sound.",'E    Enter Meridian')
+  if(mode==='intro')modal('16 OCTOBER 1958',"I'm Dr E. Vale. I came up from the soundproof laboratory under River Street to find 312 empty desks. The night porter left his hat on the bell.\n\nWASD / arrows to walk. E to use a nearby object. Follow the green door, then look for a gold mark. M opens my notebook. Q toggles sound.",'E    Enter Meridian')
   if(mode==='reset')modal('New investigation','Replace the current notebook and ending history on this device?','E    Start over')
   if(mode==='pause'){
    modal('After hours','WASD / arrows    Walk or browse\nE    Inspect or confirm      M    Field book\nQ    Sound '+(muted?'off':'on')+'\n\n'+(durable?'Your progress saves in this browser.':'Storage unavailable. Keep this tab open.'),'E    Resume')
@@ -440,7 +479,7 @@ function tick(){
   }
  }
  if(mode==='play'){ambience();draw()}
- else if(mode==='ride')draw()
+ else if(mode==='ride'||mode==='note'&&voice&&!voice.paused)draw()
 }
 Promise.all(Object.keys(images).map(async n=>{
  const img=new Image();img.src='data:image/png;base64,'+images[n]

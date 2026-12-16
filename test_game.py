@@ -124,10 +124,32 @@ def run(p):
     print(pg.evaluate('({spaces:state.seen.length,records:state.found.length,endings:state.ends})'))
     pg.reload()
     pg.wait_for_function('ready',timeout=5000)
+    pg.add_script_tag(content=WALKER)
     assert pg.evaluate('saved.ends.length===4 && saved.found.length===53 && saved.id===150')
     for k in ['n','Escape','n','e','e']:
         pg.keyboard.press(k)
     assert pg.evaluate('room.id===1 && !state.ends.length && !state.found.length && !access(11)')
+    # A player who clicks on the door and then the marker should get the same
+    # document as one using the keyboard. Exercise real-time walking here.
+    def click(u,v):
+        r=pg.locator("canvas").bounding_box()
+        pg.mouse.click(r['x']+u*r['width']/480, r['y']+v*r['height']/352)
+    click(374,164)
+    pg.wait_for_function("room.id===101", timeout=5000)
+    click(253,125)
+    pg.wait_for_function("mode==='note' && has(1)", timeout=5000)
+    click(106,314)
+    click(128,239)
+    pg.wait_for_function("room.id===1", timeout=5000)
+    pg.evaluate("""
+     for(const f of [2,6,4,14,12,13,17,20,22,26,30,36,39,40,45,48,49,50])visit(f)
+     check(state.found.length===20 && mode==='decision','direct story')
+     key('s');key('s');key('e')
+     check(mode==='decision','stencil branch locked')
+     key('s');key('e');check(mode==='decision','test card branch locked')
+     key('escape');leave();visit(43);visit(50);transmit(2)
+    """)
+    print('Direct route, optional backtracking and mouse pathfinding passed')
     assert not errors,errors[:3]
     browser.close()
 
