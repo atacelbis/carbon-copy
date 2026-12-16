@@ -4,12 +4,14 @@ import math, json, os
 from pathlib import Path
 os.chdir(Path(__file__).parent)
 # Ink, steel, bone, enamel red, petrol and carpet green.
-pal="""101c23 13232b 21343c 293f45 364f56 536e71 76928f 9eb2a9
-21343c 536e71 76928f aebfb3 c4cdbd e2e5d4 f4f3db ffffee
-572633 80212b a2252d d53232 fa5042 ff9180 f5cd91 ffe9a4
-13232b 21343c 254653 2e5865 497280 92bab5 ccdbcc e2e5d4
-13232b 1c433f 24594f 306b59 3d7a63 558f73 bff3bf ffffee
-21343c 21343c 536e71 b58a69 c4cdbd e6bc8c e6bc8c f4f3db""".split()
+pal="""1b2c34 20323a 304650 415963 526f76 769290 92aaa4 b0c0b7
+384951 577475 89958d bcc8bb d0d7c6 e5e7d5 f5f1d9 fffbe8
+733e42 974043 b64242 d9564e ed7465 f7957c eeb982 f6dc9a
+27414a 324d59 416270 527d88 7198a0 9fbfbb cfddd0 e4eadb
+203c40 315951 417566 518573 629681 89b49a caf1be fffbe8
+513736 77483c 976251 bf8866 d6ae81 efc599 f2ce9f f4ead3
+a4b7a8 527a70 c3d2be 6d8584 95aca9 364e56 608671 385e67
+bc8a46 dca35a f2c87a 8c6552 cda175 455765 668794 aec5c5""".split()
 P=[tuple(bytes.fromhex(x)) for x in pal]
 def color(c):return P[c] if isinstance(c,int) else c
 def canvas(w=50,h=108,bg=None):
@@ -64,7 +66,8 @@ def floor():
    r=max(24-x,x-25)
    y=81+r//2
    rect(x,y,1,94+(24-r)//2-y,c)
-   if n in ('mist','cold','ivory'):dot(x,y,11 if n=='ivory' else (6 if n=='mist' else 4))
+   if n in ('mist','cold','ivory'):dot(x,y,11 if n=='ivory' else (6 if n=='mist' else 51))
+   if n=='petrol' and x%6==2:dot(x,y,49)
   put('floor_'+n)
 
 def wall(n):
@@ -75,6 +78,8 @@ def wall(n):
  f(0,h,1,h,5)
  f(0,h,WALL,3,3)
  f(0,4,WALL,4,2)
+ f(1,72,24,4,7);f(1,68,24,2,11)
+ f(1,66,1,60,13);f(1,6,24,2,11)
  if n in ('glass','transom'):
   sill=24 if n=='glass' else 54
   f(0,72,25,72-sill,1)
@@ -84,7 +89,8 @@ def wall(n):
   if n=='glass':
    for i in range(2,25):f(i,50-i//2,1,4,26)
    f(12,71,1,45,1)
-  else:f(2,52,23,48,13)
+  else:
+   f(2,52,23,48,13);f(2,52,23,4,11);f(2,48,2,44,12);f(2,6,23,2,12)
  if n in ('door','locked','open'):
   z=panel_height(DOOR)
   f(1,z+2,24,z+2,1)
@@ -92,7 +98,7 @@ def wall(n):
    f(3,z,DOOR,z,0);f(3,2,DOOR,2,38)
   else:
    f(3,z,DOOR,z,33);f(5,52,16,19,1);f(6,51,14,17,25)
-   f(6,50,14,3,27);f(5,26,2,9,2);f(5,25,5,2,14)
+   f(3,z,20,3,32);f(3,57,1,54,35);f(5,33,16,1,35);f(6,50,14,3,27);f(5,26,2,9,2);f(5,25,5,2,14)
   f(6,69,14,5,2);f(7,68,12,3,20 if n=='locked' else 38)
  if n=='vent':
   f(4,63,17,12,6)
@@ -102,7 +108,7 @@ def wall(n):
   oval(28,29,14,17,1);oval(29,30,12,15,14)
   line(35,37,35,32,1);line(35,37,39,39,1);dot(35,37,19)
  if n.startswith('id'):
-  f(0,72,25,68,19)
+  f(0,72,25,68,19);f(0,72,25,4,18);f(1,68,1,62,20);f(0,6,25,2,18)
   for i in range(5,20):
    for j,row in enumerate(glyph[abc.index(n[-1])]):
     if int(row)&(4>>((i-5)//5)):f(i,60-j*6,1,6,14)
@@ -136,15 +142,22 @@ def cabinet(n):
  h=panel_height(MACHINE)
  enamel=n in ('tape','core','cpu')
  block(2,3,0,MACHINE,14,h,13,19 if enamel else 12,18 if enamel else 5)
+ # Recessed kick plate, rolled enamel edge and narrow side return.
+ f(2,57,1,51,20 if enamel else 14)
+ f(2,6,20,2,18 if enamel else 7)
+ face(22,3,54,2,50,17 if enamel else 4,True)
+ face(22,5,54,12,2,17 if enamel else 4,True)
+ face(22,6,50,1,39,19 if enamel else 6,True)
  f(2,4,20,4,1);face(22,3,4,14,4,1,True)
  f(2,60,20,6,13);f(4,58,6,2,2)
  face(22,3,60,14,6,7,True)
- f(19,58,1,2,19)
+ f(19,58,1,2,19);f(2,55,20,1,7);top(3,4,60,18,1,14)
  if n=='tape':
   f(2,54,20,29,1);f(3,53,18,26,2)
   for x in (3,12):
    u,v=origin(x,17,49)
    oval(u,v,9,10,13);oval(u+2,v+2,5,6,2);rect(u+4,v+4,2,2,13)
+   dot(u+4,v+1,2);dot(u+6,v+7,2);dot(u+1,v+6,2)
    f(x+1,39,1,9,7);f(x+7,40,1,9,7)
   f(4,31,15,1,7);f(4,23,12,2,1);f(18,23,2,2,38)
   f(6,38,12,4,1);f(7,37,4,1,6);f(14,37,3,1,6)
@@ -180,12 +193,15 @@ def object_tile(n):
   for x in (0,12):
    face(x,3,h-1,11,h-3,27 if n=='divider' else 19)
    face(x,3,h-1,11,9,29)
+   face(x,3,h-10,11,2,26 if n=='divider' else 18)
+   face(x,3,h-12,1,21,28 if n=='divider' else 20)
+   face(x,3,4,11,2,26 if n=='divider' else 18)
   for x in [1,23]:block(x,0,0,1,5,2,5,3,2)
  if n in ('desk','phone','reader','printer'):
   for x in [3,21]:
    for y in [4,15]:deskleg(x,y,14)
-  block(1,2,13,23,15,2,44,42,41)
-  block(2,3,4,8,13,9,9,42,8);face(3,16,10,6,1,11);face(2,16,8,8,1,41)
+  block(1,2,13,23,15,2,12,6,5);top(2,15,15,21,1,13)
+  block(2,3,4,8,13,9,9,5,8);face(3,16,10,6,1,11);face(2,16,8,8,1,41)
   if n=='phone':
    block(4,5,15,9,8,4,20,18,17);oval(21,68,7,4,1);oval(23,69,3,2,13)
    block(3,5,19,11,3,2,19,18,17)
@@ -196,6 +212,9 @@ def object_tile(n):
    block(15,7,15,6,8,4,4,2,1);top(16,10,19,4,3,6);face(16,15,18,4,1,14)
    face(15,8,25,6,6,14);face(16,8,22,4,1,10)
    block(4,4,15,2,2,10,6,3,1);block(1,3,25,10,5,3,35,33,32);face(2,8,25,8,1,23)
+   # A diner cup at the near corner.
+   oval(15,74,7,3,5);rect(16,70,4,6,14);rect(15,71,2,3,13)
+   rect(16,71,1,4,7);rect(17,70,3,1,41)
   if n in ('reader','printer'):
    block(1,3,15,23,10,15,13,11,9);face(2,13,29,21,12,2)
    face(4,13,26,17,3,6);face(6,13,25,13,1,0)
@@ -229,6 +248,7 @@ def object_tile(n):
    for y in (5,15):deskleg(x,y,8)
   a=[20,18,17] if n=='chair' else [28,26,25]
   block(5,4,8,14,14,2,*a);block(5,4,10,14,3,11,*a)
+  top(6,8,10,12,2,a[1]);top(6,16,10,12,1,21 if n=='chair' else 29)
   face(6,7,20,12,1,a[0]);face(6,7,11,12,1,a[2])
  if n=='plant':
   block(7,7,0,11,11,10,8,11,9);block(6,6,9,13,13,2,8,12,10)
@@ -240,19 +260,18 @@ def object_tile(n):
  put(n,True)
 def scientist(back,step):
  canvas()
- # 16 x 48. The red tie and the single horizontal line of the glasses
- # carry the face at game scale. Pose changes stay inside the same footprint.
+ # Keep the shoulders and feet fixed while lengthening the head.
  for x,dx in [(20,step),(27,-step)]:
-  rect(x,76,3,10,1);rect(x+dx,85,3,8,1)
-  rect(x+dx,91,5,2,0)
+  rect(x,76,3,10,1);rect(x+dx*2,85,3,8,1);rect(x,80,1,5,2)
+  rect(x+dx*2,91-abs(dx)*(dx<0)*2,4,2,0)
  rect(21,54,8,5,43)
  rect(20,57,10,2,14)
  rect(18,59,14,13,14)
  for x,direction in [(17,step),(30,-step)]:
-  rect(x,60,3,14+direction,12)
+  rect(x,60,3,14+direction,12);rect(x,61,1,11,7)
   rect(x,74+direction,3,3,45)
  rect(20,61,10,18,14)
- rect(20,64,1,15,7)
+ rect(20,64,1,15,7);rect(21,77,9,2,12);rect(29,65,1,11,13)
  if back:
   rect(21,58,8,1,12)
   rect(21,69,9,1,7)
@@ -262,13 +281,32 @@ def scientist(back,step):
   rect(24,60,2,9,19);rect(24,69,2,1,1)
   rect(27,63,3,4,26);rect(27,64,3,1,15)
   rect(22,72,3,1,7);rect(27,72,3,1,7)
- if back:
-  shape(19,45,'..00000000../.0000000000./000000000000/000000000000/000000000000/000000000000/000000000000/100000000001/.1000000001./..11111111..',[1,43])
- else:
-  shape(19,45,'..000000000../.00000000000./000000000000./00000111111../00001111111../0000000000000/0010022200220/0111000000000/.11111111111./...11111111../....111111...', [1,45,30])
- # One steel glint keeps the part visible against dark walls.
- rect(22,46,5,1,4)
+ head(back)
  put(('back' if back else 'front')+str(step+1),True)
+
+def head(back=False,style='vale'):
+ # Eyes occupy exactly one native pixel each. All profiles face slightly right.
+ skin,shade,hair={'vale':(45,43,1),'operator':(46,43,40),
+                  'technician':(43,42,0),'clerk':(45,43,6)}[style]
+ if style=='operator':oval(16,42,7,8,hair)
+ if style=='clerk':oval(18,43,13,10,hair)
+ if back:
+  rect(22,42,8,1,hair)
+  rect(20,45,11,9,hair);rect(21,43,9,12,hair)
+  rect(19,46,13,6,hair);rect(21,54,9,2,shade)
+ else:
+  rect(21,45,10,10,skin);rect(23,54,7,2,skin)
+  rect(21,48,2,6,shade);rect(19,50,3,3,skin)
+  rect(23,55,6,1,shade);dot(28,53,shade)
+  rect(19,45,4,5,hair);rect(20,43,11,3,hair);rect(22,42,8,1,hair)
+  rect(19,44,6,3,hair);rect(23,46,1,2,hair)
+  if style=='operator':
+   rect(18,46,3,8,hair);rect(24,45,7,2,hair);dot(21,53,14)
+  if style=='technician':
+   rect(20,44,12,3,hair);rect(24,52,6,1,hair)
+  if style=='clerk':rect(24,44,8,2,hair);rect(19,46,2,6,hair)
+  dot(25,50,0);dot(29,50,0)
+ rect(22,43,5,1,{'vale':4,'operator':41,'technician':2,'clerk':12}[style])
 
 floor()
 for n in ['transom','signal0','signal1','signal2','plaster','glass','door','locked','open','clock','vent','id1','id2','id3','light']:wall(n)
@@ -279,7 +317,7 @@ for b in (True,False):
 for k,v in assets.items():v.save('tiles/'+k+'.png')
 # Four rooms on the two axes. Doors are wall slots, furniture occupies a full cell.
 rooms=[
-('PUNCH OFFICE', ['transom','transom','transom','clock','vent','glass','glass','id1'],['transom','transom','transom','door','transom','transom','transom'],
+('PUNCH OFFICE', ['transom','transom','transom','clock','vent','glass','glass','id1'],['transom','transom','transom','locked','transom','transom','transom'],
 '''plant 0 0
 files 1 0
 files 3 0
@@ -365,7 +403,7 @@ def room(k):
    if x==7 or y==6:
     im.paste(P[1],(u-25,v-83,u+25,v+25),assets['floor_slate'])
    n=['petrol','cold','ivory','slate'][k]
-   if k==3:im.paste(P[2],(u-25,v-93,u+25,v+15),assets['floor_slate'])
+   if k==3:im.paste(P[26],(u-25,v-93,u+25,v+15),assets['floor_slate'])
    else:paste('floor_'+n,x,y)
  for e in links[k]:
   x,y=doors[e];u,v=xy(x,y)
@@ -385,43 +423,13 @@ def room(k):
   for z in (0,4):
    for a,b in [((355,175),(302,149)),((302,149),(348,126))]:line(a[0],a[1]+z+18,b[0],b[1]+z+18,1)
   for i in range(6):line(323+i*4,170+i*2,326+i*4,168+i*2,23)
- # Quantised light pools. Each step is an offset of the same contour.
- # Change a palette index only when crossing a band, including on walls.
- pools=[]
- for i,n in enumerate(topwall):
-  if n=='light':
-   u,v=xy(i,0);pools.append((u+10,v-67,55,40))
- for j,n in enumerate(leftwall):
-  if n=='light':
-   u,v=xy(0,j);pools.append((u-10,v-67,55,40))
- # Fluorescents, the desk lamp and the green scope cast light onto the floor.
- pools.extend([[(138,151,103,52),(300,169,83,44)],
-               [(204,145,123,62),(207,235,87,45)],
-               [(123,148,110,60),(269,189,101,52)],
-               [(273,174,101,50),(145,151,83,44)]][k])
- ramps={34:(34,35,36,37), 5:(5,6,7,30), 7:(7,30,13,14),
-        12:(12,30,13,14), 25:(25,26,27,28),
-        6:(6,7,30,13), 33:(33,34,35,36), 26:(26,27,28,29)}
- ramps={P[c]:tuple(P[t] for t in ramp) for c,ramp in ramps.items()}
- pixels=im.load()
- for y in range(im.height):
-  for x in range(im.width):
-   ramp=ramps.get(pixels[x,y][:3])
-   if not ramp:continue
-   value=0
-   for u,v,rx,ry in pools:
-    distance=((x-u)/rx)**2+((y-v)/ry)**2
-    value=max(value,3 if distance<.12 else 2 if distance<.43 else 1 if distance<1 else 0)
-   if value:pixels[x,y]=ramp[value]+(255,)
- # The beacon colours the board just behind it, leaving the traces intact.
- for a,b,n in furniture:
-  if n!='core':continue
-  u,v=xy(a,b)
-  for y in range(v-90,v-44):
-   for x in range(u-28,u+29):
-    if pixels[x,y][:3]!=P[2]:continue
-    q=(x-u-2)**2+((y-v+68)*1.4)**2
-    if q<625:pixels[x,y]=P[18 if q<64 else 17 if q<225 else 16]+(255,)
+ # Slim contact at the skirting, in the floor's own shadow tone.
+ for side,wallrow in enumerate((topwall,leftwall)):
+  for i,panel in enumerate(wallrow):
+   if panel=='open':continue
+   u,v=xy(0,i) if side else xy(i,0)
+   for j in range(24):
+    rect(u+(j-2 if not side else 1-j),v-10+j//2,1,2,[33,51,11,1][k])
  # One solid contact shadow per unit. Overlaps never accumulate.
  for x,y,n in furniture:
   if n=='paper':continue
@@ -435,6 +443,9 @@ def room(k):
    r=17-abs(j-1)*2
    if r>0:rect(u-r-3,v+j,2*r,1,[33,4,6,1][k])
  im.save('room%d.png'%k)
+ for direction in ('N','W'):
+  if direction in links[k]:
+   paste('wall_door_L' if direction=='W' else 'wall_door',*doors[direction])
  u,v=xy(*start)
  rect(u-9,v-1,18,3,2);rect(u-6,v-2,12,5,2)
  for x,y,n in sorted(furniture+[(*start,'front1')],key=lambda a:a[0]+a[1]):
@@ -475,12 +486,12 @@ def proportion_sheet():
  # Independent of the level layout, so faces can be compared on one baseline.
  canvas(345,167,0)
  text(11,9,'CARBON COPY',14,2)
- text(11,25,'MRL  /  PANEL STUDY   03',20)
+ text(11,25,'MRL  /  PANEL STUDY   04',20)
  text(235,11,'UPRIGHTS   /   1:3',13)
  text(235,23,'50 X 25 FLOOR',7)
  rect(11,36,323,1,4)
- samples=[('wall_door','DOOR','20 X 60'),('tape','TAPE','20 X 60'),('front1','VALE','16 X 48'),
-          ('back1','REVERSE','16 X 48'),('divider_red','SCREEN X2','12 X 36'),('wall_signal0','SIGNAL','25 X 75')]
+ samples=[('wall_door','DOOR','20 X 60'),('tape','TAPE','20 X 60'),('front1','VALE','16 X 51'),
+          ('back1','REVERSE','16 X 51'),('divider_red','SCREEN X2','12 X 36'),('wall_signal0','SIGNAL','25 X 75')]
  for i,(sprite,label,size) in enumerate(samples):
   x=37+i*54
   im.alpha_composite(assets['floor_petrol'],(x-25,37))
