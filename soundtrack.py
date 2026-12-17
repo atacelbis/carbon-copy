@@ -29,16 +29,17 @@ if __name__=='__main__':
         path=Path(tmp)/'radio.wav'
         with wave.open(str(path),'wb') as out:
             out.setparams((1,2,24000,0,'NONE','NONE'))
-            for id in ['opening','lobby','car','office','management','late']:
+            for id in ['title','opening','lobby','car','office','management','late']:
                 sample=pg.evaluate(RENDER,id)
                 print(sample['name'],round(sample['peak'],3))
                 assert .12<sample['peak']<1
                 audio=base64.b64decode(sample['pcm'])
                 out.writeframes(audio)
-                if id=='opening':
+                single={'title':'Meridian-Plaza','opening':'No-One-at-the-Desk'}.get(id)
+                if single:
                     subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-',
                                     '-b:a','96k','-metadata','title='+sample['name'],'-metadata','album=Carbon Copy',
-                                    'downloads/No-One-at-the-Desk.mp3'],input=audio,check=True)
+                                    'downloads/'+single+'.mp3'],input=audio,check=True)
         b.close()
         subprocess.run(['ffmpeg','-v','error','-y','-i',str(path),'-b:a','96k',
                         '-metadata','title=Meridian Radio','-metadata','album=Carbon Copy',str(dest)],check=True)

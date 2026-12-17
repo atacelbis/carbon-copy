@@ -64,7 +64,7 @@ The game saves progress in your browser when local storage is available. Use the
 
 Every lift opens onto a 3 × 12 hall with three cars on the back wall. Car 01 is the middle one. The express and service cars stay parked. **A** opens in the left end wall and takes you straight to the department. **B**, at the far right, leads through a side room or passage to the same department. Retrace your steps to return to the lift. The door letters refer to the signs in the hall. Use **E** to enter either door on the keyboard.
 
-On 01, A opens into [Reception](gallery/reception.png). B takes you through the [layout studio](gallery/studio.png), with walnut partitions, reeded glass and framed prints. On 25 B, inspect the selector console, channel cabinet and disk pack in [Channel Control](gallery/channel.png).
+On 01, A opens into [Reception](gallery/reception.png). B takes you through the [704 machine room](gallery/studio.png), with its 727 tape units, processor frames and operator's console. On 25 B, inspect the selector console, channel cabinet and disk pack in [Channel Control](gallery/channel.png).
 
 The double-height halls on 01, 10, 20, 31, [41](gallery/partners.png) and 50 have dark piers and an illuminated ceiling grid. The [processing floors](gallery/processing.png) use cooler steel finishes.
 
@@ -140,13 +140,14 @@ The four original room studies survive in the tower as the [Punch Office](view0.
 
 [Listen to the full sampler](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/Meridian-Radio.mp3)
 
-[No One at the Desk](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/No-One-at-the-Desk.mp3) begins on the first keypress. The lift chime returns an octave lower over a sustained D. A second, slightly flat note answers it.
+[Meridian Plaza](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/Meridian-Plaza.mp3) is the title theme. It begins on the first keypress and plays under the opening text, with a walking bass, a flute over reed lead and a glass chime every four bars. [No One at the Desk](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/No-One-at-the-Desk.mp3) takes over in the street lobby. The lift chime returns an octave lower over a sustained D. A second, slightly flat note answers it.
 
-Elsewhere the game synthesises five original lounge arrangements from 8-bit wavetables, a brushed rhythm and a walking bass figure. Each station resumes its own tune. Music recedes while you read and during recordings. Use **J** for music or **Q** for all audio.
+Elsewhere the game synthesises six original lounge arrangements from 8-bit wavetables, a brushed rhythm and a walking bass figure. Each station resumes its own tune. Music recedes while you read and during recordings. Use **J** for music or **Q** for all audio.
 
 | Track | Heard in |
 | --- | --- |
-| No One at the Desk | Opening and floor 01 |
+| Meridian Plaza | Title screen and opening text |
+| No One at the Desk | Floor 01 |
 | Sixteen Past Five | Floors 02 to 10 |
 | Please Remain Seated | Lift directory and moving car |
 | An Extra Copy | Personnel and Data Processing |
