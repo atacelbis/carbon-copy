@@ -20,9 +20,11 @@ with sync_playwright() as p:
         image=Image.open(io.BytesIO(base64.b64decode(png)))
         image.resize((960,704),Image.Resampling.NEAREST).save('gallery/'+name+'.png')
     shot('start')
+    shot('street',"key('e');key('e');key('q')")
+    shot('reception',"floor(1)")
     shot('line',"""
-      key('e');key('e');key('q')
-      for(const f of [1,2,6])visit(f)
+      collectHere();leave()
+      for(const f of [2,6])visit(f)
       floor(4);collectHere();go('suite');key('e')
     """)
     shot('landing',"""

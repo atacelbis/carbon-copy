@@ -171,11 +171,19 @@ def item(kind,f):
    face(4,15,22+j*4,11,1,13)
   block(18,7,19,4,5,5,1,1,2);oval(32,56,6,5,18);rect(34,60,2,6,41)
  if kind in ('counter','log','lunch','crossword','photo','fan','film','scope','board','radio'):
-  block(3,3,0,19,12,17,43,42,41)
-  face(4,15,15,17,12,41);face(4,15,4,17,1,56)
-  block(1,1,17,23,16,3,44,43,40)
+  if kind in ('board','lunch','crossword'):
+   # Joined tabletop on recessed steel trestles, with room for knees.
+   for y in (4,16):
+    block(10,y,0,4,2,17,6,3,2)
+   block(0,8,13,25,4,4,42,40,1)
+   block(0,1,17,25,18,3,42,41,40)
+   face(0,19,20,25,1,44)
+  else:
+   block(3,3,0,19,12,17,43,42,41)
+   face(4,15,15,17,12,41);face(4,15,4,17,1,56)
+   block(1,1,17,23,16,3,44,43,40)
   if kind=='board':
-   block(0,1,17,25,17,3,42,41,40);top(6,6,20,12,8,13);top(7,7,20,10,1,1)
+   top(6,6,20,12,8,13);top(7,7,20,10,1,1)
   if kind in ('log','counter','crossword','photo'):
    top(4,6,20,13,9,14);top(4,6,20,12,1,18)
    for j in range(3):top(5,8+j*2,20,6+j,1,5)
@@ -234,8 +242,12 @@ def item(kind,f):
   rect(16,51,11,30,16);rect(14,53,4,23,17);rect(18,50,7,29,18)
   rect(19,48,5,4,17);rect(19,52,2,23,19);rect(24,54,2,21,17)
  if kind=='card':
-  top(4,5,0,17,11,14);top(4,5,0,17,2,19)
-  for i in range(6):top(6+i*2,8+(i*3)%6,0,1,2,1)
+  # The loose copy sits on a sorting table in the concealed archive.
+  for x in (3,20):
+   for y in (4,17):block(x,y,0,2,2,16,6,3,2)
+  block(1,2,16,23,19,2,43,41,40);top(3,4,18,19,14,25)
+  top(4,5,18,17,11,14);top(4,5,18,17,2,19)
+  for i in range(6):top(6+i*2,8+(i*3)%6,18,1,2,1)
 
 static=['jobboard','frost','battens','insignia','club','lamp','credenza','redbox','roster','globe','sill','dispatch','portrait','pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
 moving=['express','calder','lyle','lift','tube','water','fan','film','scope']

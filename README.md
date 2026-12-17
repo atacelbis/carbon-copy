@@ -58,6 +58,10 @@ Press **E** to begin. Go right along the carpet to the green door marked **01**.
 
 The game saves progress in your browser when local storage is available. Use the same file path and browser profile to continue. Private sessions, storage restrictions or clearing site data can remove the save. The pause screen reports a failed save. Starting a new game from the title asks for confirmation.
 
+[Street lobby](gallery/street.png) · [Reception](gallery/reception.png)
+
+The red seats and magazine table by the lift form a single waiting bench. Follow the runner to door 01. The brass bell on the counter inside marks the first record.
+
 ## Four ranks in fifty storeys
 
 ![The shift cage, personnel office, director’s study and chairman’s suite in play](gallery/offices.png)
@@ -139,9 +143,11 @@ python test_game.py
 python test_touch.py
 ```
 
-The web build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises the four officers’ clearances, the hierarchy tab, both earlier save formats, the independent music switch and a round trip through the long relay gallery.
+The web build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The layout checks cover every walkable tile. They check the direction of each operator chair, the approach to each cabinet and the open space in front of each waiting bench. The carpet connects the lift to the office without crossing furniture or the atrium.
 
-Run `python gallery.py` for fresh gameplay captures and `python soundtrack.py` for the optional MP3 sampler. The latter requires FFmpeg.
+The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises the four officers’ clearances, the hierarchy tab, both earlier save formats, the independent music switch and a round trip through the long relay gallery.
+
+Run `python gallery.py` for fresh gameplay captures and `python soundtrack.py` for the opening track and the MP3 sampler. The latter requires FFmpeg.
 
 ### Rebuild the Switch version
 

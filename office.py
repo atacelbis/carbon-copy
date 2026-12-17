@@ -111,7 +111,68 @@ def desk(model,back):
         face(20,18 if back else 6,26,1,4,57)
     put(model+('_s' if back else '_n'),True)
 
+def lounge_kit():
+    # Beam seating, one upholstered shell per bay. The beam and table share
+    # the same section at each joint, including on the mirrored axis.
+    for near in (False,True):
+        for kind in ('bench','journal'):
+            canvas()
+            for y in (5,18):
+                block(10,y,0,4,3,2,6,3,1)
+            block(11,6,1,2,14,2,7,4,2)
+            block(11,11,2,3,3,6,6,3,1)
+            block(0,11,7,25,3,2,8,3,1)
+            if kind=='journal':
+                block(0,3,9,25,19,2,42,40,40)
+                face(0,22,11,25,1,44)
+                top(5,6,11,12,10,13);top(6,6,11,4,10,26)
+                top(10,7,12,11,12,14);top(10,8,12,11,2,17)
+                for j in (11,13,15):top(11,j,12,7,1,10)
+                top(11,16,12,4,2,4)
+            else:
+                def back(y):
+                    block(1,y,11,23,4,12,20,17 if near else 18,16)
+                    face(2,y+4,22,21,1,19)
+                    face(2,y+4,14,21,1,16)
+                    for x in (6,17):face(x,y+4,18,1,1,16)
+                if not near:back(2)
+                block(1,5,9,23,15,3,19,17,16)
+                top(2,6,12,21,13,18)
+                if near:back(17)
+            put(kind+('_n' if near else '_s'),True)
+    # Reception has a visitor side with a continuous walnut fascia and a
+    # staff side with a knee space. Only the middle bay carries evidence.
+    for kind in ('in_tray','out_tray'):
+        canvas()
+        block(1,3,1,22,14,16,42,41,40)
+        block(0,14,1,25,3,16,41,40,1)
+        for x in range(1,25,3):face(x,17,16,1,14,41)
+        face(0,17,3,25,1,56)
+        block(0,1,17,25,16,3,44,43,40)
+        if kind=='in_tray':
+            for i in range(3):
+                block(3,3,20+2*i,14,10,2,4,2,3)
+                top(4,4,22+2*i,11,8,14)
+                top(5,4,22+2*i,4,2,19)
+        else:
+            top(3,5,20,11,8,40);top(4,6,20,9,6,13)
+            block(17,5,20,4,4,5,2,3,1)
+            face(18,7,29,1,4,57);face(20,8,30,1,5,16)
+        put(kind)
+    for name,tile in a.assets.items():
+        if name.startswith(('bench_', 'journal_', 'in_tray','out_tray')):
+            tile.save('tiles/'+name+'.png')
+
+def waiting(objects,origin,direction,count=2,table=True):
+    """Back each continuous row against one perimeter, never across an aisle."""
+    dx,dy=directions[direction]
+    for i in range(count+int(table)):
+        pos=origin[0]+abs(dy)*i,origin[1]+abs(dx)*i
+        assert pos not in objects,(pos,objects.get(pos))
+        objects[pos]=sprite('bench' if i<count else 'journal',direction)
+
 def draw_kit():
+    lounge_kit()
     for model in (*seats,*desks):
         for back in (False,True):
             (chair if model in seats else desk)(model,back)
@@ -150,19 +211,26 @@ stations={
 }
 
 def layout(floor,feature,main):
-    objects={(0,1):'plant',(2,0):'files',(3,0):'cards',(7,1):'water',(7,5):'plant'}
+    objects={(0,0):'cards',(7,0):'files'}
+    if floor!=15:objects[7,5]='plant'
+    if floor not in (12,15,44):objects[7,3]='water'
+    if floor in (8,12,16,37):objects[0,5]='plant'
     if floor==12:
         for x in range(1,7):objects[x,0]='signal1'
-        objects[6,4]='fan'
+        objects[7,4]='fan'
     if floor in (2,8,15,16):
         for x in (1,2,5,6):objects[x,1]='divider_red' if x==6 else 'divider'
     if floor==6:objects.update({(1,3):'phone_L',(6,2):'dispatch'})
     if floor==8:objects[6,3]='log'
     if floor in (17,36,43,44,45):
-        objects.update({(1,2):'phone',(5,4):'chair',(6,4):'chair'})
+        if floor in (36,44):objects[1,2]='phone'
+        if floor==44:
+            waiting(objects,(7,2),'w')
+        else:
+            # Consultation chairs sit on the visitor side of the desk.
+            if floor!=45:objects[2,3]='visitor_n'
+            objects[5,3]='visitor_n'
     if floor==37:objects.update({(2,4):'board',(5,4):'board'})
-    if floor==44:
-        objects.pop((5,4));objects.update({(6,3):'club',(6,4):'club'})
     for x,y,d,kind in stations[floor]:
         dx,dy=directions[d]
         seat=(x-dx,y-dy)
@@ -172,41 +240,38 @@ def layout(floor,feature,main):
     if main=='desk':main=objects[feature]
     return objects,main
 
-def align(room):
-    """Orient legacy seats after passages, evidence and aisle clearances."""
+
+def validate(room,reachable):
+    """Check the final plan, including evidence swaps and doors."""
     pieces={(x,y):name for x,y,name in room['objs']}
-    blocked=set(map(tuple,room['blocked']))
-    tables={'desk','phone','counter','log','lunch','board','crossword','dispatch',
-            'reader','redbox','console','gauge','scope','film','radio','roster','photo'}
-    def valid(x,y):
-        return 0<=x<room['w'] and 0<=y<room['h'] and (x,y) not in blocked
-    for p,kind in list(pieces.items()):
-        if kind.removesuffix('_L') not in ('chair','chair_blue','club'):continue
-        x,y=p
-        choices=[]
-        for d,(dx,dy) in directions.items():
-            dest=(x+dx,y+dy)
-            target=pieces.get(dest,'').removesuffix('_L')
-            if target in tables or target.split('_')[0] in desks:
-                choices.append((10 if target=='desk' else 9,d,dest))
-            elif valid(*dest):
-                clearance=1
-                while clearance<6 and valid(x+dx*(clearance+1),y+dy*(clearance+1)):clearance+=1
-                choices.append((clearance,d,None))
-        if not choices:
-            pieces[p]='plant'
-            continue
-        _,d,target=max(choices)
-        style='leather' if kind=='club' else 'swivel' if target and room['id']>=100 and room['f'] not in (7,34) else 'visitor'
-        pieces[p]=sprite(style,d)
-        if target and pieces[target].startswith('desk'):
-            pieces[target]=sprite('banker' if room['f'] in (4,14) else 'typing',d)
-    # Check the final plan, including any evidence swaps and cleared walkways.
-    facing={sprite(model,d):delta for model in seats for d,delta in directions.items()}
+    key=room['id']
+    assert len(pieces)==len(room['objs']),key
+    assert pieces.keys()<=set(map(tuple,room['blocked'])),key
+    facing={sprite(model,d):delta for model in (*seats,*desks,'bench','journal')
+            for d,delta in directions.items()}
+    tables={'crossword','phone','counter','log','board','reader','gauge','radio','roster','photo',*desks}
     for (x,y),name in pieces.items():
+        target=(key,x,y,name)
+        kind=name.split('_')[0]
+        assert kind not in ('chair','club','desk'),target
+        if kind in ('cards','files','bank','cpu','core','tape'):
+            front=(x+1,y) if name.endswith('_L') else (x,y+1)
+            assert front in reachable,(target,'blocked cabinet front',front)
+        if kind!='board': # A continuous conference table can be flanked on both sides.
+            assert any((x+dx,y+dy) in reachable for dx,dy in directions.values()),target
         if name not in facing:continue
         dx,dy=facing[name]
-        dest=x+dx,y+dy
-        model=pieces.get(dest,'').removesuffix('_L')
-        assert valid(*dest) or model in tables or model.split('_')[0] in desks,(room['id'],name,dest,model)
-    room['objs']=[[*p,n] for p,n in pieces.items()]
+        ahead=(x+dx,y+dy)
+        if kind in seats:
+            surface=pieces.get(ahead,'')
+            assert surface.split('_')[0] in tables,(target,surface)
+            if surface in ('reader','phone','gauge','reader_L','phone_L'):
+                assert (dx,dy)==directions['w' if surface.endswith('_L') else 'n'],target
+        elif kind in desks:
+            operator=pieces.get((x-dx,y-dy),'')
+            assert operator=='calder' or facing.get(operator)==(dx,dy) and operator.split('_')[0] in seats,target
+        else:
+            assert ahead in reachable,target
+            assert not (0<=x-dx<room['w'] and 0<=y-dy<room['h']),target
+            # Each segment has a neighbour on the same beam, including the end table.
+            assert any(pieces.get((x+s*dy,y+s*dx))=='bench'+name[name.index('_'):] for s in (-1,1)),target

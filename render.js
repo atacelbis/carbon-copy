@@ -114,9 +114,7 @@ function showRoom(t){
   if(i===room.w-1||j===room.h-1||gap(room,i+1,j)||gap(room,i,j+1)||gap(room,i+1,j+1))tile('floor_slate',u,v+8,t)
   let material=room.floor
   if(room.id<100){
-   const [la,lb]=room.points[0],[da,db]=room.points[1]
-   const runner=la===0&&da===0?i===1:lb===0&&db===0?j===1:
-    la===0?i===da&&j<=lb||j===lb&&i<=da:j===db&&i<=la||i===la&&j<=db
+   const runner=room.runner.some(([a,b])=>a===i&&b===j)
    if(runner)material=room.f>40?'ivory':room.f<=10||room.f>30?'rust':'petrol'
   }
   if(room.id>=200&&!room.private)material='cold'
