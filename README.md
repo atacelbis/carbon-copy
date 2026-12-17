@@ -83,6 +83,14 @@ Order 6 passed through four pairs of hands. The shift supervisor kept the roll. 
 
 Use the marked machine to release the named side door on each officer's floor. From the game, press **M** then **A** to see the reporting chain. W and S move between people. E reopens the evidence you found in that office. Your choices with Calder and Lyle affect the testimony and what happens after the inquiry.
 
+## Night run on 25 B
+
+![Running the night schedule from the Channel Control console](gallery/night-run.png)
+
+Use the operator's console in Channel Control (25 B) to take over the machine room for one shift, from 23.00 to 06.00. Twelve job decks arrive during the night. Each one needs its tape reels threaded on one of four drives before it can be read into one of two partitions. Finished output goes to a single line printer, and a job counts only once its printout is delivered before the deadline.
+
+Every action costs operator minutes: threading a reel takes 5, returning one takes 2, loading a deck takes 2 and clearing a printer jam takes 3. Use **A / D** to change panel, **W / S** to select and **E** to operate. Select a deck first, then choose an empty drive to thread the next reel it needs. Waiting advances the clock by 5 or 15 minutes. Expect one tape read check and a few printer jams. The shift report keeps your best night.
+
 ## Inside Car 01
 
 At the lift doors, press **E** to step into a one-tile car. The [panel](gallery/car.png) has five banks of buttons. The star marks your next lead. A red dash marks a restricted floor. The coloured strips show who oversees each department.

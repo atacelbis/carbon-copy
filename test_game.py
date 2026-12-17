@@ -282,6 +282,20 @@ def run(p):
     pg.keyboard.press('e')
     assert pg.evaluate('room.id===522 && passable(x,y)')
     print('Three legacy saves, return via B, booth, long corridor and music controls passed')
+    # Night run on 25 B: a deck refuses to start without its reel, then runs and prints.
+    pg.evaluate("enter(525,[5,2]);key('e')")
+    assert pg.evaluate("mode==='ops' && ops.queue[0][0]==='TIME OFFICE CLOSE'")
+    pg.evaluate("key('e')")
+    assert pg.evaluate("ops.parts[0]===null && ops.msg.startsWith('Mount TM-58')")
+    pg.evaluate("key('d');key('e');key('a');key('e')")
+    assert pg.evaluate("ops.drives[0].reel==='TM-58' && ops.parts[0].job[0]==='TIME OFFICE CLOSE' && ops.t===7")
+    pg.evaluate("key('d');key('d');key('s');for(let i=0;i<4;i++)key('e')")
+    assert pg.evaluate("ops.done.length===1 && !ops.done[0][1] && !ops.drives[0].busy")
+    pg.evaluate("while(!ops.over)key(ops.jam?'escape':'e'),mode==='play'&&key('e')")
+    assert pg.evaluate("ops.over && ops.t===420 && read('cc-ops-best')>=1")
+    pg.keyboard.press('Escape')
+    assert pg.evaluate("mode==='play' && room.id===525")
+    print('Night run: reels, partitions, printer and shift report passed')
     assert not errors,errors[:3]
     browser.close()
 

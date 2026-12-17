@@ -87,10 +87,11 @@ function begin(resume){
 }
 function inform(s){notice=s;until=performance.now()+3300;announce(s)}
 function station(){
- return room.objs.find(([a,b,n])=>near(a,b)&&/^(selector|diskpack|channel|reader|desk|typing|writing|banker|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
+ return room.objs.find(([a,b,n])=>near(a,b)&&/^(selector|diskpack|channel|console|reader|desk|typing|writing|banker|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
 }
 const asides={
  selector:'The register lights spell 312. My employee number.',
+ console:'The lamps hold a pattern nobody has cleared.',
  channel:'A relay closes somewhere beyond the glass. Then another.',
  diskpack:'The label reads PAYROLL. Someone scraped off the date.',
  water:'A single bubble rises. Someone left two paper cups nested together.',
@@ -130,7 +131,7 @@ function prompt(){
  wing:'Explore '+world.rooms[500+room.f].name,lobby:'Return to lift lobby',
  exit:state.viaWing===room.f&&room.id<200?'Back to '+world.rooms[500+room.f].name:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
  record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],selector:'Inspect selector console',channel:'Inspect channel cabinet',diskpack:'Inspect disk pack',
- reader:'Punch a blank card',desk:'Take a sip of coffee'}
+ reader:'Punch a blank card',desk:'Take a sip of coffee',console:room.id===525?'Take the night run':'Inspect console'}
  return hint('E  /  ')+(text[t]||'Inspect '+t)
 }
 function showNote(id,from){
@@ -238,6 +239,7 @@ function use(){
   }
  }else if(t==='passage'){tone(103,.65,.12);enter(200+room.f)}
  else if(t==='record')investigate()
+ else if(t==='console'&&room.id===525)openOps()
  else if(t)deskAction(t,a,b)
  else inform(prompt())
 }
@@ -362,6 +364,7 @@ function press(c){
  case 'code':inputCode(c);break
  case 'reader':feed(c);break
  case 'film':wind(c);break
+ case 'ops':opsKey(c);break
  case 'meeting':
   if(c==='escape')mode='play'
   else if(dirs[c])answer=1-answer

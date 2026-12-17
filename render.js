@@ -481,6 +481,7 @@ function paint(){
  else if(mode==='note')note()
  else if(mode==='reader')cardReader()
  else if(mode==='film')microfilm()
+ else if(mode==='ops')opsScreen()
  else if(mode==='code')pin()
  else if(mode==='decision')decision()
  else if(mode==='meeting')meeting()

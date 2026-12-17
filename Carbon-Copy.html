@@ -489,10 +489,11 @@ function begin(resume){
 }
 function inform(s){notice=s;until=performance.now()+3300;announce(s)}
 function station(){
- return room.objs.find(([a,b,n])=>near(a,b)&&/^(selector|diskpack|channel|reader|desk|typing|writing|banker|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
+ return room.objs.find(([a,b,n])=>near(a,b)&&/^(selector|diskpack|channel|console|reader|desk|typing|writing|banker|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
 }
 const asides={
  selector:'The register lights spell 312. My employee number.',
+ console:'The lamps hold a pattern nobody has cleared.',
  channel:'A relay closes somewhere beyond the glass. Then another.',
  diskpack:'The label reads PAYROLL. Someone scraped off the date.',
  water:'A single bubble rises. Someone left two paper cups nested together.',
@@ -532,7 +533,7 @@ function prompt(){
  wing:'Explore '+world.rooms[500+room.f].name,lobby:'Return to lift lobby',
  exit:state.viaWing===room.f&&room.id<200?'Back to '+world.rooms[500+room.f].name:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
  record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],selector:'Inspect selector console',channel:'Inspect channel cabinet',diskpack:'Inspect disk pack',
- reader:'Punch a blank card',desk:'Take a sip of coffee'}
+ reader:'Punch a blank card',desk:'Take a sip of coffee',console:room.id===525?'Take the night run':'Inspect console'}
  return hint('E  /  ')+(text[t]||'Inspect '+t)
 }
 function showNote(id,from){
@@ -640,6 +641,7 @@ function use(){
   }
  }else if(t==='passage'){tone(103,.65,.12);enter(200+room.f)}
  else if(t==='record')investigate()
+ else if(t==='console'&&room.id===525)openOps()
  else if(t)deskAction(t,a,b)
  else inform(prompt())
 }
@@ -764,6 +766,7 @@ function press(c){
  case 'code':inputCode(c);break
  case 'reader':feed(c);break
  case 'film':wind(c);break
+ case 'ops':opsKey(c);break
  case 'meeting':
   if(c==='escape')mode='play'
   else if(dirs[c])answer=1-answer
@@ -851,6 +854,171 @@ function microfilm(){
  button(183,273,id===88?'E  Copy amendment':'E  Check diagram',gold,()=>key('e'))
  button(369,273,'D  Advance',mint,()=>key('d'))
  button(45,305,'M  Notebook',mint,()=>key('m'));button(369,305,'ESC  Back',mint,()=>key('escape'))
+}
+
+// Night run. Channel Control on 25 B: two partitions, four drives, one printer.
+// Every action spends operator minutes. Output counts once it leaves the printer.
+const OPS_SHIFT=420,OPS_JOBS=[
+ // Name, arrives (minutes after 23.00), run minutes, reels, print minutes, due
+ ['TIME OFFICE CLOSE',0,32,['TM-58'],10,60],
+ ['PAYROLL WEEK 42',10,75,['PAY-1','PAY-2'],25,150],
+ ['NIGHT ROSTER',30,25,['RS-3'],8,90],
+ ['DISPATCH ROUTES',50,43,['DSP-6','RS-3'],12,150],
+ ['PENSION VALUATION',80,112,['PEN-1','PAY-2'],30,260],
+ ['STOCK LEDGER',110,50,['LED-4'],15,210],
+ ['FERRY CHARTER',150,32,['DSP-6'],10,220],
+ ['MAIL SORT LIST',180,38,['RS-3','LED-4'],12,280],
+ ['MEDICAL COLUMNS',220,62,['MED-2','PAY-1'],18,330],
+ ['TRUST TRANSFER',260,57,['PEN-1','TR-9'],18,360],
+ ['CHARTER ROLL',300,50,['TR-9','MED-2'],15,400],
+ ['MORNING TIME CARDS',340,32,['TM-58'],10,415]]
+let ops=null
+function openOps(){
+ if(!ops||ops.over&&ops.closed)ops={t:0,col:0,row:0,pick:0,next:0,queue:[],parts:[null,null],
+  drives:[null,null,null,null],printer:[],jam:false,printed:0,checked:false,done:[],msg:'Night run begins. Load the first deck.',over:false}
+ ops.closed=false;mode='ops';arrive()
+ function arrive(){
+  while(ops.next<OPS_JOBS.length&&OPS_JOBS[ops.next][1]<=ops.t)ops.queue.push(OPS_JOBS[ops.next++])
+ }
+ ops.arrive=arrive
+}
+const clockAt=m=>{const h=(23+Math.floor(m/60))%24;return num(h)+'.'+num(m%60)}
+const reelOn=r=>ops.drives.findIndex(d=>d&&d.reel===r)
+function spend(m){
+ for(let i=0;i<m&&ops.t<OPS_SHIFT;i++){
+  ops.t++
+  ops.parts.forEach((p,k)=>{
+   if(!p||typeof p.stalled==='number')return
+   if(!ops.checked&&ops.t>=200&&p.job[3].length>1){
+    // One read check per night on a two-reel job. Reseat the reel to resume.
+    ops.checked=true;p.stalled=reelOn(p.job[3][1])
+    ops.msg='Drive '+(p.stalled+1)+' read check. Partition F'+(k+1)+' stalls.';tone(110,.3);return
+   }
+   if(--p.left<=0){
+    p.job[3].forEach(r=>{const d=ops.drives[reelOn(r)];if(d)d.busy=false})
+    ops.printer.push({job:p.job,left:p.job[4]});ops.parts[k]=null
+    ops.msg=p.job[0]+' ended. Output spooled to the printer.'
+   }
+  })
+  if(ops.printer.length&&!ops.jam){
+   const head=ops.printer[0]
+   if(++ops.printed%17===0){ops.jam=true;ops.msg='Printer jam. Clear the forms tractor.';tone(98,.25)}
+   else if(--head.left<=0){
+    ops.printer.shift();ops.done.push([head.job[0],ops.t>head.job[5]])
+    ops.msg=head.job[0]+(ops.t>head.job[5]?' delivered late.':' delivered on time.')
+   }
+  }
+  ops.arrive()
+ }
+ if(ops.t>=OPS_SHIFT){
+  ops.over=true
+  const good=ops.done.filter(d=>!d[1]).length,best=read('cc-ops-best')||0
+  if(good>best)store('cc-ops-best',good)
+ }
+}
+function opsKey(c){
+ if(c==='escape'){if(ops.over)ops.closed=true;mode='play';return}
+ if(ops.over){if(c==='e'){ops.closed=true;openOps()}return}
+ const rows=[ops.queue.length,4,2,1][ops.col]
+ if(c==='a'||c==='d'){ops.col=(ops.col+(c==='d'?1:3))%4;ops.row=0;tone(164,.05);return}
+ if(c==='w'||c==='s'){if(rows)ops.row=(ops.row+(c==='s'?1:rows-1))%rows;if(ops.col===0)ops.pick=ops.row;tone(164,.05);return}
+ if(c!=='e')return
+ if(ops.col===0){
+  const job=ops.queue[ops.row]
+  if(!job){ops.msg='No decks waiting.';return}
+  ops.pick=ops.row
+  const slot=ops.parts.indexOf(null)
+  const missing=job[3].find(r=>reelOn(r)<0)
+  const held=job[3].find(r=>reelOn(r)>=0&&ops.drives[reelOn(r)].busy)
+  if(slot<0)ops.msg='Both partitions are busy.'
+  else if(missing)ops.msg='Mount '+missing+' first. Select a free drive.'
+  else if(held)ops.msg=held+' is in use by another job.'
+  else{
+   job[3].forEach(r=>ops.drives[reelOn(r)].busy=true)
+   ops.parts[slot]={job,left:job[2]};ops.queue.splice(ops.row,1);ops.row=0;ops.pick=0
+   ops.msg='Deck read into F'+(slot+1)+'. '+job[0]+' running.'
+   for(let i=0;i<5;i++)tone(i%2?196:131,.04,.03,'square',i*.05)
+   spend(2)
+  }
+ }else if(ops.col===1){
+  const d=ops.drives[ops.row],stall=ops.parts.find(p=>p&&p.stalled===ops.row)
+  if(stall){delete stall.stalled;ops.msg='Reel reseated. Job resumes.';spend(3)}
+  else if(d&&d.busy)ops.msg=d.reel+' is in use.'
+  else if(d){ops.drives[ops.row]=null;ops.msg=d.reel+' returned to the library.';tone(150,.1);spend(2)}
+  else{
+   const job=ops.queue[ops.pick]
+   const need=job&&job[3].find(r=>reelOn(r)<0)
+   if(!need)ops.msg='The selected deck needs no more reels.'
+   else{ops.drives[ops.row]={reel:need,busy:false};ops.msg=need+' threaded on drive '+(ops.row+1)+'.';tone(190,.12,.045,'triangle');spend(5)}
+  }
+ }else if(ops.col===2){spend(ops.row?15:5)}
+ else if(ops.jam){ops.jam=false;ops.msg='Forms realigned. Printing resumes.';spend(3)}
+ else ops.msg=ops.printer.length?'Printing '+ops.printer[0].job[0]+'.':'The printer is idle.'
+}
+function disc(cx,cy,r,c){for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));box(cx-w,cy+j,w*2+1,1,c)}}
+function opsScreen(){
+ box(12,12,456,328,steel);box(12,12,456,4,red)
+ print(28,28,'CHANNEL CONTROL',cream,2);right(452,32,'NIGHT RUN   '+clockAt(ops.t),gold)
+ const head=(x,s,k)=>{print(x,58,s,ops.col===k?gold:mint);box(x,68,k===0?178:k===1?118:104,1,ops.col===k?gold:slate)}
+ if(!ops.over){head(28,'JOB DECKS',0);head(216,'TAPE DRIVES',1);head(346,'PARTITIONS',2)}
+ const hit=(x,y,w,h,col,row)=>rectHit(x,y,w,h,()=>{ops.col=col;ops.row=row;if(col===0)ops.pick=row;key('e')})
+ if(ops.over){
+  const good=ops.done.filter(d=>!d[1]).length
+  box(28,60,424,236,ink)
+  print(48,100,'06.00   SHIFT ENDS',gold,2)
+  print(48,136,'DELIVERED ON TIME   '+good+' / '+OPS_JOBS.length,cream)
+  print(48,154,'DELIVERED LATE   '+ops.done.filter(d=>d[1]).length,cream)
+  print(48,172,'NOT DELIVERED   '+(OPS_JOBS.length-ops.done.length),cream)
+  print(48,198,'BEST NIGHT   '+(read('cc-ops-best')||0)+' ON TIME',mint)
+  ops.done.forEach(([n,late],i)=>print(270,96+i*14,n,late?red:mint))
+  button(28,312,'E  Run another night',gold,()=>key('e'));button(369,312,'ESC  Back',mint,()=>key('escape'))
+  return
+ }
+ ops.queue.slice(0,6).forEach((j,i)=>{
+  const y=78+i*30,on=ops.col===0&&ops.row===i
+  box(26,y,178,27,on?pine:i===ops.pick?'#2b3445':steel)
+  print(31,y+3,j[0],on?gold:cream)
+  print(31,y+15,j[3].join(' '),j[3].every(r=>reelOn(r)>=0)?mint:slate)
+  right(200,y+15,'DUE '+clockAt(j[5]),ops.t+j[2]>j[5]?red:sky)
+  hit(26,y,178,27,0,i)
+ })
+ if(!ops.queue.length)print(31,82,'Waiting for decks.',slate)
+ const spin=still?0:performance.now()/240
+ ops.drives.forEach((d,i)=>{
+  const x=216+(i%2)*60,y=76+Math.floor(i/2)*90,on=ops.col===1&&ops.row===i
+  const stalled=ops.parts.some(p=>p&&p.stalled===i)
+  box(x,y,56,84,on?gold:'#c9c3b4');box(x+2,y+2,52,80,'#d9d2c2')
+  for(const cy of [y+18,y+48]){
+   disc(x+28,cy,12,ink);disc(x+28,cy,10,d?'#4a5468':'#2a3242')
+   if(d){disc(x+28,cy,4,paper)
+    const a=d.busy&&!stalled?spin*(cy>y+30?1.3:1):0
+    for(let k=0;k<3;k++)box(x+28+Math.round(7*Math.cos(a+k*2.09)),cy+Math.round(7*Math.sin(a+k*2.09)),2,2,cream)}
+  }
+  box(x+6,y+66,44,12,ink)
+  center(x+28,y+68,d?d.reel:'DRIVE '+(i+1),stalled?red:d&&d.busy?gold:mint)
+  hit(x,y,56,84,1,i)
+ })
+ ops.parts.forEach((p,i)=>{
+  const y=78+i*36
+  box(346,y,108,32,ink);print(351,y+4,'F'+(i+1),gold)
+  if(p){print(366,y+4,p.job[0].slice(0,14),cream)
+   box(351,y+19,98,6,steel);box(351,y+19,Math.round(98*(1-p.left/p.job[2])),6,typeof p.stalled==='number'?red:mint)}
+  else print(366,y+4,'FREE',slate)
+ })
+ ;['WAIT 5 MIN','WAIT 15 MIN'].forEach((s,i)=>{
+  const y=154+i*18,on=ops.col===2&&ops.row===i
+  box(346,y,108,15,on?pine:steel);print(352,y+3,s,on?gold:cream);hit(346,y,108,15,2,i)
+ })
+ print(346,198,'PRINTER',ops.col===3?gold:mint);box(346,208,108,1,ops.col===3?gold:slate)
+ box(346,214,108,34,ops.col===3?pine:ink)
+ print(351,218,ops.jam?'JAMMED':ops.printer.length?'PRINTING':'IDLE',ops.jam?red:ops.printer.length?gold:slate)
+ if(ops.printer.length)print(351,232,ops.printer[0].job[0].slice(0,15),cream)
+ hit(346,214,108,34,3,0)
+ box(26,264,428,1,slate)
+ paragraph(28,272,ops.msg,70,cream)
+ right(452,272,'ON TIME '+ops.done.filter(d=>!d[1]).length+'   LATE '+ops.done.filter(d=>d[1]).length,mint)
+ print(28,298,'A / D  Panel    W / S  Select    E  Operate',sky)
+ button(369,316,'ESC  Leave',mint,()=>key('escape'))
 }
 
 // Standard Gamepad slots describe physical positions. On Nintendo pads the
@@ -1560,6 +1728,7 @@ function paint(){
  else if(mode==='note')note()
  else if(mode==='reader')cardReader()
  else if(mode==='film')microfilm()
+ else if(mode==='ops')opsScreen()
  else if(mode==='code')pin()
  else if(mode==='decision')decision()
  else if(mode==='meeting')meeting()
