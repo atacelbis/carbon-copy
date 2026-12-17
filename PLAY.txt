@@ -24,10 +24,20 @@ To leave an office, follow the floor arrow or click HALL.
 
 The lift highlights your next lead. Choose another floor with W / S or
 change banks of ten with A / D. E calls the car and confirms your floor.
-M1 sits above floor 20 and M2 above 40. Use W or S to reach them in
-sequence or click their brass buttons. The lift remains a single tile.
+The coloured strips show who oversees each bank of floors.
 A red dash marks a floor above your clearance. You can revisit any floor
 already unlocked. There is no real-time deadline.
+
+Follow Order 6 through four offices. Use the marked machine to release
+the named side door on the same floor.
+
+04  Line management     Edith Shaw       Shift supervisor
+20  Middle management   Inez Calder      Department manager
+40  Senior management   Arthur Lyle      Division director
+49  Executive           Leonard Voss     Board chairman
+
+Press M then A to see the hierarchy. W and S select a person. Press E
+to read a document you found in their office.
 
 On the long galleries you can click the edge label for a distant door.
 In a conversation choose with W or S and press E to give your answer.

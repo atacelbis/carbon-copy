@@ -25,31 +25,30 @@ Press **E** to begin. Go right along the carpet to the green door marked **01**.
 
 The game saves progress in your browser when local storage is available. Use the same file path and browser profile to continue. Private sessions, storage restrictions or clearing site data can remove the save. The pause screen reports a failed save. Starting a new game from the title asks for confirmation.
 
-## A night in 52 storeys
+## Four ranks in fifty storeys
 
-![The lower windows of the atrium seen from the division directors’ lobby](gallery/atrium.png)
+![The shift cage, personnel office, director’s study and chairman’s suite in play](gallery/offices.png)
 
-Two management mezzanines sit between the original five departments. On M1, section chief Inez Calder has a pair of nail scissors and a stack of forms. What you do with her name follows you to Arthur Lyle’s office on M2. The notebook keeps the version of each exchange you experienced. Existing saves keep their previous clearances. If a room changed shape, you resume at its entrance.
+Order 6 passed through four pairs of hands. The shift supervisor kept the roll. The personnel manager kept a ticket. Each copy tells you something the next person up the chain would prefer you didn't know.
 
-The lift occupies **one tile**. It suggests the next lead. Use W and S to select another floor, A and D to jump ten floors and E to ride. The brass M1 and M2 switches are below the numbered banks. A red dash marks a restricted floor. Press E during transit to skip the ride.
+| Floors | Authority | Department | Office |
+| --- | --- | --- | --- |
+| 01–10 | Line management | General Offices | [04 · Shift supervisor Edith Shaw](gallery/line.png) |
+| 11–30 | Middle management | Personnel and Data Processing | [20 · Department manager Inez Calder](gallery/middle.png) |
+| 31–40 | Senior management | Control | [40 · Division director Arthur Lyle](gallery/senior.png) |
+| 41–50 | Executive | Executive | [49 · Board chairman Leonard Voss](gallery/executive.png) |
 
-| Floors | Department |
-| --- | --- |
-| 01–10 | General Offices |
-| 11–20 | Personnel |
-| **M1** | **Section Chiefs** |
-| 21–30 | Data Processing |
-| 31–40 | Control |
-| **M2** | **Division Directors** |
-| 41–50 | Executive |
+Use the marked machine to release the named side door on each officer's floor. From the game, press **M** then **A** to see the reporting chain. W and S move between people. E reopens the evidence you found in that office. Your choices with Calder and Lyle affect the testimony and what happens after the inquiry.
+
+The [one-tile lift](gallery/car.png) has five numbered banks. The coloured strips below show who oversees each department. W and S select a floor, A and D jump ten floors and E confirms. A red dash marks a restricted floor. Press E during transit to skip the ride. Older saves retain their clearances and decisions. Players in the former mezzanines resume on 20 or 40.
 
 ![The Tape Vault in the playable build](gallery/vault.png)
 
-The 107 spaces include 52 landings, 52 rooms and three hidden spaces. The offices share modular furniture and room layouts. Some floors have L-shaped approaches and open atria. The relay gallery runs for 24 tiles. The Appeals telephone booth takes just four.
+The 107 spaces include 50 landings, 50 workrooms, four private offices and three hidden spaces. Some floors have L-shaped approaches and open atria. The relay gallery runs for 24 tiles. The Appeals telephone booth takes just four.
 
-Search for 55 records, including outside calls, witness statements and dictation. Follow the 22 main leads or explore the offices in any order your clearance permits. Some detours change the last decision.
+Search for 57 records, including outside calls, witness statements and dictation. Follow the 24 main leads or explore the offices in any order your clearance permits. Some detours change the last decision.
 
-[Meet Calder](gallery/chief.png) · [Ride the lift](gallery/ride.png) · [Relay gallery](gallery/bridge.png) · [See the lift panel](gallery/car.png) · [Field book](gallery/map.png) · [Punched card reader](gallery/deck.png) · [Arithmetic](gallery/mainframe.png)
+[Meet Calder](gallery/chief.png) · [Ride the lift](gallery/ride.png) · [Relay gallery](gallery/bridge.png) · [Atrium](gallery/atrium.png) · [Field book](gallery/map.png) · [Punched card reader](gallery/deck.png) · [Arithmetic](gallery/mainframe.png) · [Certification](gallery/certification.png)
 
 The notebook maps visited rooms and lists findings, inventory and tasks. On the map, click a visited floor repeatedly to switch between its known spaces. The four endings share a final checkpoint. Press E after an ending to return with your notebook and look for another outcome.
 
@@ -76,7 +75,7 @@ The game synthesises five original lounge arrangements from 8-bit wavetables, a 
 | Sixteen Past Five | Lobby and General Offices |
 | Please Remain Seated | Lift directory and moving car |
 | An Extra Copy | Personnel and Data Processing |
-| For Internal Use | Both management levels |
+| For Internal Use | All four private offices |
 | The Last Despatch | Control and Executive |
 
 ## Build and test
@@ -91,7 +90,7 @@ python -m playwright install chromium
 python test_game.py
 ```
 
-The build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises both management encounters, a simulated older save, the independent music switch and a round trip through the long relay gallery.
+The build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises the four officers’ clearances, the hierarchy tab, both earlier save formats, the independent music switch and a round trip through the long relay gallery.
 
 Run `python gallery.py` for fresh gameplay captures and `python soundtrack.py` for the optional MP3 sampler. The latter requires FFmpeg.
 
