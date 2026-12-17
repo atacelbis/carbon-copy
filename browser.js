@@ -82,4 +82,3 @@ Promise.all(Object.keys(images).map(async n=>{
 })).then(()=>{ready=true;draw();setInterval(tick,32)}).catch(err=>{
  print(15,144,'File damaged. Please extract a fresh copy.',cream);console.error(err)
 })
-

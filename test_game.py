@@ -110,7 +110,8 @@ def run(p):
     pg.add_script_tag(content=WALKER)
     for k in ['Enter','Enter','m','d','d','d','m','e']:
         pg.keyboard.press(k)
-    pg.wait_for_function("mode==='lift' && ac?.state==='running' && beat>0", timeout=5000)
+    # The previous station may still have a beat until the next audio tick.
+    pg.wait_for_function("mode==='lift' && ac?.state==='running' && program==='car' && beat>0", timeout=5000)
     assert pg.evaluate("program==='car' && bank.flute.length===64")
     pg.keyboard.press('j')
     pg.wait_for_function("musicOff && channel.volume===0 && !muted")
@@ -223,6 +224,15 @@ def run(p):
         access(11) && access(50) && state.seen.includes(340) &&
         state.seen.every(id=>world.rooms[id]) && state.answers[51]===1 &&
         state.answers[52]===0 && state.ends[0]===2 && world.stops.length===50''')
+    # Exercise the browser polling loop too. A held X must open only once.
+    pg.evaluate("""window.controller={index:0,connected:true,mapping:'standard',
+        axes:[0,0,0,0],buttons:Array.from({length:16},(_,i)=>({pressed:i===3}))}
+        navigator.getGamepads=()=>[controller]""")
+    pg.wait_for_function("mode==='book' && padActive",timeout=3000)
+    pg.evaluate("controller.buttons[3].pressed=false")
+    pg.wait_for_function("buttonsHeld===0")
+    pg.keyboard.press('m')
+    assert pg.evaluate("!padActive && mode==='play'")
     print('Both legacy saves, booth, long corridor and music controls passed')
     assert not errors,errors[:3]
     browser.close()
