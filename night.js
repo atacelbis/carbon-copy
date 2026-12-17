@@ -236,6 +236,7 @@ function walk(c){
  }
  const [u,v]=project(x,y)
  stride=4-stride;move=still?null:{u,v,start:performance.now()}
+ stepDue=performance.now()+pace
  x=a;y=b;tone(stride?103:94,.065,.035,'triangle')
  save()
 }

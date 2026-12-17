@@ -6,10 +6,10 @@ document.addEventListener('keydown',e=>{
  padActive=false
  if(e.repeat)return
  if(dirs[c])pressed.add(c)
- key(c)
+ input(c)
 })
 document.addEventListener('keyup',e=>pressed.delete(aliases[e.key]||e.key.toLowerCase()))
-window.addEventListener('blur',()=>pressed.clear())
+window.addEventListener('blur',cancelInput)
 // Keep the same input path for a touch, a mouse click and a keystroke.
 const pad=[...document.querySelectorAll('#pad button')]
 const [bookButton,useButton,backButton,soundButton]=document.querySelectorAll('#actions button')
@@ -35,15 +35,15 @@ function updateControls(){
 }
 for(const b of document.querySelectorAll('nav button')){
  const c=b.dataset.k
- if(!dirs[c]){b.onclick=()=>{padActive=false;key(b.dataset.k)};continue}
+ if(!dirs[c]){b.onclick=()=>{padActive=false;input(b.dataset.k)};continue}
  b.onpointerdown=e=>{
   if(e.button!==0)return
   padActive=false;b.setPointerCapture(e.pointerId)
-  pressed.add(c);key(c)
+  pressed.add(c);input(c)
  }
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>pressed.delete(c)
  // Assistive technology can activate a button without a pointer event.
- b.onclick=e=>{if(e.detail===0)key(c)}
+ b.onclick=e=>{if(e.detail===0)input(c)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dropPad()})
 function readController(now){
@@ -64,7 +64,7 @@ canvas.addEventListener('click',e=>{
  const r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)*480/r.width,v=(e.clientY-r.top)*352/r.height
  for(const s of slots.slice().reverse())if(u>=s.x&&u<s.x+s.w&&v>=s.y&&v<s.y+s.h){s.fn();draw();return}
  if(mode!=='play')return
- if(v>303){key('e');return}
+ if(v>303){input('e');return}
  for(const [i,j,k] of room.points){
   const [a,b]=xy(i,j)
   const wall=room.walls.some(([l,m])=>i===l&&j===m)

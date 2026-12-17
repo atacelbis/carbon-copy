@@ -509,18 +509,37 @@ function paint(){
  }
 }
 let panels={},lastKey=0
+// Commands are single game steps. Physical devices can send several edges
+// before one step lands. Remember one turn and one use, never a long tail.
+let stepDue=0,turn='',useNext=false
+function cancelInput(){
+ pressed.clear();turn='';useNext=false;travel=[]
+}
+function input(c){
+ if(mode==='play'&&(dirs[c]||c==='e')){
+  travel=[]
+  if(performance.now()<stepDue){
+   if(c==='e')useNext=true
+   else if(!useNext)turn=c
+   return
+  }
+  turn='';useNext=false
+ }
+ key(c)
+}
 function key(c){
  if(!ready)return
  phaseAt=null
  const before=mode,loc=room?.id
  press(c)
  if(loc!==room?.id)panels={}
- if(before!==mode||loc!==room?.id){pressed.clear();travel=[]}
+ if(before!==mode||loc!==room?.id){cancelInput();stepDue=0}
  lastKey=performance.now();draw()
 }
 // A click on an object walks to the closest reachable side. Stop before using
 // the object if the player changes direction or opens a menu.
 function approach(tx,ty,useIt){
+ cancelInput()
  const queue=[[x,y,[]]],visited=new Set()
  for(const [u,v,path] of queue){
   const id=u*room.h+v
@@ -538,8 +557,14 @@ function approach(tx,ty,useIt){
 function tick(){
  if(!ready||(!nativeSwitch&&document.hidden))return
  music()
- const c=[...pressed].at(-1)
- if(performance.now()-lastKey>=pace){
+ const now=performance.now(),c=[...pressed].at(-1)
+ if(mode==='play'&&now>=stepDue&&(turn||useNext)){
+  const next=turn||'e'
+  if(turn)turn=''
+  else useNext=false
+  key(next);return
+ }
+ if(now>=stepDue&&now-lastKey>=pace){
   if(c&&['play','book','lift','decision'].includes(mode)){key(c);return}
   if(travel.length&&mode==='play'){
    const [next,...rest]=travel

@@ -8,7 +8,7 @@ function hint(s){
 let padIndex=null,buttonsHeld=0,heldDirection='',repeatAfter=0
 function dropPad(){
  padIndex=null;buttonsHeld=0;heldDirection='';repeatAfter=0
- pressed.clear()
+ cancelInput()
  if(padActive&&mode==='play')key('escape')
 }
 function controllerDirection(buttons,axes){
@@ -66,14 +66,14 @@ function pollPad(now){
   if(!action)continue
   if((i===4||i===5)&&!['book','lift','film','reader','code'].includes(mode))continue
   heldDirection=dir;repeatAfter=dir?Infinity:0
-  key(action);return
+  input(action);return
  }
  if(!dir){heldDirection='';return}
  const fresh=dir!==heldDirection
  if(!fresh&&now<repeatAfter)return
  heldDirection=dir
  const before=mode,from=room?.id
- key(dir)
+ input(dir)
  repeatAfter=now+(mode==='play'?pace:fresh?330:128)
  if(before!==mode||from!==room?.id||!['play','lift','book','reader','film','code'].includes(mode))repeatAfter=Infinity
 }

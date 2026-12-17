@@ -26,7 +26,12 @@ class Audio extends window.Audio{
 AudioContext.prototype.createOscillator=undefined
 const device={connected:true,index:0,mapping:'standard',buttons:Array.from({length:16},()=>({pressed:false})),axes:[0,0,0,0]}
 navigator.getGamepads=()=>device.connected?[device]:[]
+// The walkthrough advances one physical step per simulated button press.
+let padTime=0
+const realNow=performance.now.bind(performance)
+performance.now=()=>realNow()+padTime
 function hit(i){
+ padTime+=165
  device.buttons[i].pressed=true;pollPad(performance.now())
  device.buttons[i].pressed=false;pollPad(performance.now())
 }
