@@ -215,7 +215,7 @@ function use(){
   floorPick=access(next)?next:room.f
   boardLift()
  }else if(t==='wing'){tone(216);enter(500+room.f)}
- else if(t==='lobby'){tone(216);enter(room.f,[8,1])}
+ else if(t==='lobby'){tone(216);enter(room.f,[11,1])}
  else if(t==='office'){
   state.viaWing=room.wing?room.f:0
   tone(248);enter(100+room.f)

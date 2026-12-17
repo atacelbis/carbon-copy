@@ -103,9 +103,9 @@ def door(i):
  shift=[0,2,5,8,12,15,18,20][i]
  for col in range(20-shift):
   sx=26+col
-  y=21+(col+5)//2
+  y=21+(col+5+a.PHASE)//2
   strip=a.assets['wall_door'].crop((sx,y,sx+1,y+60))
-  a.im.alpha_composite(strip,(sx+shift,21+(col+5+shift)//2))
+  a.im.alpha_composite(strip,(sx+shift,21+(col+5+shift+a.PHASE)//2))
  return a.im.copy()
 
 def tape(i):

@@ -1,19 +1,20 @@
-"""Every lift stops at a three-by-nine hall. A is direct, B takes the long way."""
+"""Every lift stops at a three-by-twelve hall. A is direct, B takes the long way."""
 import plans
 from office import waiting
 
 def landing(f):
     style='grand' if f in (1,10,20,31,41,50) else 'board' if f>40 else 'blue' if 21<=f<=30 else 'standard'
-    points=[[2,0,'lift'],[6,0,'office'],[8,0,'wing']]
-    walls=[[2,0,'lift',0],[6,0,'portalA',0],[8,0,'portalB',0]]
+    points=[[2,0,'lift'],[8,0,'office'],[11,0,'wing']]
+    walls=[[2,0,'lift',0],[8,0,'portalA',0],[11,0,'portalB',0]]
     pieces={}
     if style=='grand':
         pieces[0,2]='plant'
     elif style=='board':
         pieces[0,0]='lamp'
     if style!='blue':waiting(pieces,(3,0),'s',table=False)
-    blocked=set(pieces)|{(x,0) for x in (2,6,7,8)}
-    return dict(id=f,f=f,index=f,w=9,h=3,start=(2,1),name='Lift lobby',landing=style,
+    pieces[6,0]='plant'
+    blocked=set(pieces)|{(x,0) for x in (2,8,9,10,11)}
+    return dict(id=f,f=f,index=f,w=12,h=3,start=(2,1),name='Lift lobby',landing=style,
                 points=points,walls=walls,objs=[[*p,n] for p,n in pieces.items()],
                 blocked=sorted(blocked),floor='ivory')
 

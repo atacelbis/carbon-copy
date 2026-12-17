@@ -36,18 +36,23 @@ def wall(kind,f):
   p(23,35,2,7,7);p(23,34,1,2,20);p(23,31,1,1,1)
   return
  if kind in ('portalA','portalB'):
-  # Flush pivot doors with an inset vertical wired-glass light.
+  # Glazed office doors. A: brushed aluminium and smoked glass.
+  # B: walnut and reeded glass. Brass push bar and kick plate on both.
   first=kind=='portalA'
-  p(0,75,25,75,1);p(1,66,23,66,0);p(2,65,21,64,5)
-  p(3,63,19,62,1);p(4,61,17,3,13);p(3,2,19,2,7)
-  w=[19,18,16,13,10,6,4,2][f]
-  p(22-w,63,w,62,33 if first else 41)
+  rim,lit,shade=(5,7,3) if first else (41,43,40)
+  pane,glint=(27,29) if first else (29,30)
+  p(0,75,25,75,1)
+  p(2,74,21,74,rim);p(2,74,1,74,lit);p(22,74,1,74,shade)
+  p(4,72,17,6,pane);p(4,72,17,1,glint);p(4,66,17,2,rim)
+  p(4,64,17,63,0)
+  w=[17,16,14,12,9,6,4,2][f]
+  p(21-w,64,w,63,rim)
   if w>4:
-   p(22-w,63,1,61,35 if first else 43)
-   p(23-w,36,1,14,58)
-  if w>8:
-   p(15,56,5,34,1);p(16,55,3,32,29)
-   for z in range(25,54,4):p(16,z,3,1,27)
+   p(21-w,64,1,63,lit)
+   p(23-w,61,w-4,45,pane)
+   for i in range(23-w,19,2):p(i,60,1,43,glint)
+   p(22-w,34,w-2,2,56);p(22-w,34,w-2,1,58)
+   p(22-w,9,w-2,7,57);p(22-w,9,w-2,1,58)
   return
  if kind=='pillar':
   block(0,0,0,8,7,75,7,5,3);face(1,7,75,2,75,11)
@@ -269,12 +274,17 @@ static=['jobboard','frost','battens','insignia','club','lamp','credenza','redbox
 moving=['portalA','portalB','express','calder','lyle','lift','tube','water','fan','film','scope']
 walls=['portalA','portalB','jobboard','frost','battens','insignia','express','sill','portrait','lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
 def make():
- sheet=Image.new('RGBA',(400,108*(len(static)+len(moving))))
- for j,n in enumerate(static+moving):
-  for f in range(8 if n in moving else 1):
-   canvas()
-   (wall if n in walls else item)(n,f)
-   sheet.alpha_composite(a.im,(50*f,108*j))
+ # The lower half of the sheet repeats every row in the second wall phase.
+ rows=len(static)+len(moving)
+ sheet=Image.new('RGBA',(400,216*rows))
+ for phase in (0,1):
+  a.PHASE=phase
+  for j,n in enumerate(static+moving):
+   for f in range(8 if n in moving else 1):
+    canvas()
+    (wall if n in walls else item)(n,f)
+    sheet.alpha_composite(a.im,(50*f,108*(j+rows*phase)))
+ a.PHASE=0
  sheet.save('plaza.png')
  a.canvas(395,40+120*((len(moving+static)+6)//7),0);a.text(14,11,'MERIDIAN PLAZA',14,2);a.text(256,14,'1958  /  EXTENSION KIT',21)
  for i,n in enumerate(moving+static):

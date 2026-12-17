@@ -207,8 +207,8 @@ def check_room(room):
   assert set(runner)<=reachable,(key,'obstructed runner',set(runner)-reachable)
   room['runner']=sorted(set(runner))
  if room.get('landing'):
-  assert (w,h)==(9,3) and start==(2,1)
-  assert all((i,1) in reachable for i in range(2,9)),key
+  assert (w,h)==(12,3) and start==(2,1)
+  assert all((i,1) in reachable for i in range(2,12)),key
  if any(k=='suite' for x,y,k in points):assert (7,1) in reachable
  for x,y,t in points:
   assert any(abs(i-x)+abs(j-y)<=1 for i,j in reachable),(key,t,x,y)

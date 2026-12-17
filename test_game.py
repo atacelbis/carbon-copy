@@ -27,7 +27,7 @@ function go(kind) {
 }
 let exploreWings=false
 function visitWing(f) {
- check(room.landing&&room.w===9&&room.h===3,'hall dimensions')
+ check(room.landing&&room.w===12&&room.h===3,'hall dimensions')
  go('wing');key('e');check(room.id===500+f,'B wing')
  go('office');key('e');check(room.id===100+f,'B to office')
  go('exit');key('e');check(room.id===500+f,'back to B')

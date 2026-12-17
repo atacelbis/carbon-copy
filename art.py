@@ -40,7 +40,10 @@ assets={}
 def put(name,mirror=False):
  assets[name]=im.copy()
  if mirror:assets[name+'_L']=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-def origin(x,y,h):return 25+x-y,81+(x+y)//2-h
+# PHASE 1 draws the same tile half a pixel lower on average. Walls on odd
+# diagonals use it, so the 2:1 steps run on across every tile joint.
+PHASE=0
+def origin(x,y,h):return 25+x-y,81+(x+y+PHASE)//2-h
 def face(x,y,h,w,ht,c,left=False):
  for i in range(w):
   u,v=origin(x if left else x+i,y+i if left else y,h)
@@ -254,21 +257,12 @@ def object_tile(n):
   top(6,8,10,12,2,a[1]);top(6,16,10,12,1,21 if n=='chair' else 29)
   face(6,7,20,12,1,a[0]);face(6,7,11,12,1,a[2])
  if n=='plant':
-  # Rubber tree in a tapered ceramic pot on a low walnut stand.
-  rect(19,86,2,7,40);rect(29,86,2,7,40)
-  oval(17,84,16,6,41);oval(18,82,14,6,10)
-  for j in range(10):
-   u=j//5
-   rect(17+u,75+j,16-2*u,1,12)
-   rect(17+u,75+j,4-u,1,14);rect(29,75+j,4-u,1,10)
-  oval(16,71,18,8,14);oval(18,72,14,5,40)
-  line(24,75,24,52,41);line(25,75,27,44,42)
-  for x,y,side,lit in [(26,48,1,0),(25,54,-1,1),(26,59,1,1),(24,65,-1,0),(25,70,1,0)]:
-   line(x,y,x+4*side,y-4,33)
-   for i,r in enumerate((1,2,3,3,3,3,3,2,2,1)):
-    u=x+(3+i)*side;v=y-4-i//3
-    rect(u,v-r,1,r,35+lit);rect(u,v,1,r+1,32+lit)
-    if 2<i<8:dot(u,v-1,36 if lit else 34)
+  # Snake plant in a plain ivory cylinder. Five upright blades, two greens.
+  oval(17,87,16,6,3)
+  rect(17,77,16,12,12);rect(17,77,4,12,14);rect(29,77,4,12,10)
+  oval(17,85,16,6,12);oval(17,74,16,6,14);oval(19,75,12,4,40)
+  for x,top_,c in [(19,62,34),(22,53,35),(25,57,34),(28,64,35)]:
+   rect(x,top_,2,77-top_,c);dot(x,top_-1,c);rect(x+1,top_+3,1,74-top_-3,33)
  if n=='paper':
   top(6,7,0,12,9,14);top(7,11,0,8,1,9);top(7,9,0,6,1,19);top(7,13,0,5,1,10)
  put(n,True)
@@ -309,7 +303,7 @@ def head(back=False,style='vale'):
   rect(20,46,11,6,hair);rect(21,54,9,2,shade)
  else:
   rect(21,45,10,10,skin);rect(23,54,7,2,skin)
-  rect(21,48,2,6,shade);rect(19,50,3,3,skin)
+  rect(21,48,2,6,shade);rect(19,51,2,2,skin)
   rect(23,55,6,1,shade)
   rect(20,45,3,5,hair);rect(20,43,11,3,hair);rect(22,42,8,1,hair)
   rect(20,44,5,3,hair);rect(23,46,1,2,hair)
@@ -350,7 +344,8 @@ def lift_car():
 
 floor()
 lift_car()
-for n in ['transom','signal0','signal1','signal2','plaster','glass','door','locked','open','clock','vent','id1','id2','id3','light']:wall(n)
+WALLS=['transom','signal0','signal1','signal2','plaster','glass','door','locked','open','clock','vent','id1','id2','id3','light']
+for n in WALLS:wall(n)
 for n in ['tape','cpu','core','cards','bank','files']:cabinet(n)
 for n in ['divider','divider_red','desk','phone','console','gauge','reader','printer','chair','chair_blue','plant','paper']:object_tile(n)
 for b in (True,False):

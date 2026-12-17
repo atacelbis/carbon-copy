@@ -47,15 +47,15 @@ function sprite(src,col,row,u,v,mirror){
  ctx.restore()
 }
 const frame=(n,i,u,v,m=false)=>sprite('motion',i,tracks.indexOf(n),u,v,m)
-function tile(n,u,v,t,mirror=false,phase=0){
+function tile(n,u,v,t,mirror=false,phase=0,odd=false){
  if(n.endsWith('_L')){n=n.slice(0,-2);mirror=!mirror}
  const pulse=still?0:Math.floor(t/145)
  if(n==='tape'||n==='printer')frame(n,still?0:(Math.floor(t/(n==='tape'?120:240))+phase)%8,u,v,mirror)
- else if(n==='door')frame('door',phase,u,v,mirror)
+ else if(n==='door')frame(odd?'door~':'door',phase,u,v,mirror)
  else if(world.extra.includes(n)){
   const col=['lift','express','portalA','portalB'].includes(n)?phase:world.animated.includes(n)?pulse%8:0
-  sprite('plaza',col,world.extra.indexOf(n),u,v,mirror)
- }else ctx.drawImage(images[n+(mirror?'_L':'')],u-25,v-93)
+  sprite('plaza',col,world.extra.indexOf(n)+(odd?world.extra.length:0),u,v,mirror)
+ }else ctx.drawImage(images[n+(odd&&images[n+'~']?'~':'')+(mirror?'_L':'')],u-25,v-93)
 }
 function hero(u,v,t,phase){
  const tick=action?Math.floor((t-action.start)/90):0
@@ -144,7 +144,7 @@ function showRoom(t){
   const open=room.id>100&&point('passage')&&has(room.index)&&point('record')[0]===a&&point('record')[1]===b
   const type=open?'wall_open':n==='lift'&&room.f>40?'express':
    (n==='door'||world.extra.includes(n))?n:'wall_'+n
-  tile(type,u,v,t,!!d,phase)
+  tile(type,u,v,t,!!d,phase,(a+b)%2===1)
   if(n==='clock'||n==='clockin')clockHands(u,v,d,n==='clockin',t)
   if(n==='lift'){
    const X=u+(d?-11:11)
