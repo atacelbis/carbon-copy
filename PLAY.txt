@@ -15,7 +15,8 @@ M                 Open and close the notebook
 A / D             Switch notebook tabs or change cards
 W / S             Browse notebook entries
 R                 Replay a recorded voice
-Q                 Toggle sound
+J                 Toggle music only
+Q                 Toggle all sound
 Esc               Back or pause
 
 You can click on a doorway or a marked object to walk to it.
@@ -23,8 +24,14 @@ To leave an office, follow the floor arrow or click HALL.
 
 The lift highlights your next lead. Choose another floor with W / S or
 change banks of ten with A / D. E calls the car and confirms your floor.
+M1 sits above floor 20 and M2 above 40. Use W or S to reach them in
+sequence or click their brass buttons. The lift remains a single tile.
 A red dash marks a floor above your clearance. You can revisit any floor
 already unlocked. There is no real-time deadline.
+
+On the long galleries you can click the edge label for a distant door.
+In a conversation choose with W or S and press E to give your answer.
+Your answer stays in the notebook and may affect later events.
 
 Type a three-digit code on the keyboard, click numbers or use W / S to
 select a digit and E to enter it. A or Backspace erases one digit.
