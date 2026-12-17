@@ -57,6 +57,10 @@ import world, tower, fittings
 tower.draw()
 fittings.make()
 game=world.compile_all()
+import dayfloor
+dayfloor.sprites()
+game['day']=dayfloor.plan()
+world.check_room(game['day'])
 Path('tower-plan.json').write_text(json.dumps(game['rooms'],indent=1))
 def encode(path):return b64encode(path.read_bytes()).decode('ascii')
 paths={p.stem:p for p in sorted(Path('tiles').glob('*.png'))}
@@ -71,7 +75,7 @@ recordings={p.stem:p for p in sorted(Path('wire').glob('*.mp3'))}
 wire={n:encode(p) for n,p in recordings.items()}
 assert set(map(int,wire))==set(world.c.voices)
 html=Path('game.template').read_text(encoding='utf8')
-modules=['lettering','score','night','machines','gamepad','lift','render']
+modules=['lettering','score','night','machines','day','gamepad','lift','render']
 for name in modules+['browser']:
  tag='GAME' if name=='night' else name.upper()
  html=html.replace(tag+'_JS',Path(name+'.js').read_text(encoding='utf8'))

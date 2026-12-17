@@ -30,7 +30,7 @@ function padAction(i){
  switch(i){
   case 0:return 'escape'
   case 1:return 'e'
-  case 2:return mode==='note'||mode==='lift'?'r':'n'
+  case 2:return mode==='note'||mode==='lift'||day&&mode==='play'?'r':'n'
   case 3:return 'm'
   case 4:return 'a'
   case 5:return 'd'

@@ -73,3 +73,9 @@ After an ending, press E to return to the last decision with your notes.
 To begin again choose N at the title and confirm with E.
 
 https://github.com/atacelbis/carbon-copy
+
+DAY SHIFT
+Press D on the title screen (R on a controller) to spend an ordinary working
+day on floor 12. Walk up to anyone and press E to see what they are doing.
+R changes the clock speed. Esc pauses; N then returns to the title screen.
+The day shift does not change your investigation save.

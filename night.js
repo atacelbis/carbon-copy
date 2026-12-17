@@ -51,6 +51,7 @@ function stamp(){const t=clockTime();return num(Math.floor(t/60))+'.'+num(t%60)}
 const task=()=>world.route.find(([id])=>!has(id))||world.route.at(-1)
 const pace=158
 function save(){
+ if(day)return
  saved={...state,id:room.id,x,y}
  store(slot,saved)
 }
@@ -67,6 +68,7 @@ function enter(id,where){
  changed=performance.now();mode='play';pressed.clear();panels={};save()
 }
 function begin(resume){
+ day=null
  state=resume?saved:{seen:[],found:[],ends:[]}
  state.answers??={}
  state.prior??=[...(has(20)?[51]:[]),...(has(40)?[52]:[])]
@@ -209,6 +211,7 @@ function deskAction(t,a,b){
  }else inform(asides[t]||'The room has been left in a hurry.')
 }
 function use(){
+ if(day){dayUse();return}
  const [t,a,b]=focus()
  move=null;travel=[];notice=''
  if(t==='lift'){
@@ -328,11 +331,12 @@ function press(c){
  audioOn()
  if(c==='q'){toggleSound();return}
  if(c==='j'){musicOff=!musicOff;store('cc-radio-off',musicOff);return}
- if(c==='m'&&['play','code','lift','decision','reader','film','meeting'].includes(mode)){openBook();return}
+ if(c==='m'&&!day&&['play','code','lift','decision','reader','film','meeting'].includes(mode)){openBook();return}
  switch(mode){
  case 'title':
   if(c==='e')begin(!!saved)
   if(c==='n'&&saved)mode='reset'
+  if(c==='d'){day=null;startDay()}
   break
  case 'reset':
   if(c==='e')begin(false)
@@ -342,6 +346,7 @@ function press(c){
  case 'play':
   travel=[]
   if(c==='e')use()
+  else if(c==='r'&&day)day.speed=(day.speed+1)%3
   else if(c==='escape'){mode='pause';pressed.clear()}
   else if(dirs[c])walk(c)
   break

@@ -83,6 +83,24 @@ Order 6 passed through four pairs of hands. The shift supervisor kept the roll. 
 
 Use the marked machine to release the named side door on each officer's floor. From the game, press **M** then **A** to see the reporting chain. W and S move between people. E reopens the evidence you found in that office. Your choices with Calder and Lyle affect the testimony and what happens after the inquiry.
 
+## Day Shift
+
+![The typing pool on floor 12 at 10.18](gallery/day-pool.png)
+
+Press **D** on the title screen to spend Thursday 16 October 1958 on floor 12, from the 08.15 time clock to the last coat off the rack. The day shift is a separate mode. It does not touch your investigation save.
+
+Twenty-six people work the floor. Four managers have offices along the windows. Ten typists sit in the pool facing their supervisor, Miss Graves. Keypunch, the verifier and the 704 machine room take the back-left corner. Four programmers share the right-hand bay. Kenny runs the mail and Mrs Dunn brings the tea trolley at 10.30 and 15.15.
+
+Work passes from person to person:
+
+- **Dictation.** A manager calls a free typist into the office. She takes shorthand, types the memo with two carbons and leaves it in the out-tray. Kenny collects the tray on his rounds and delivers each memo.
+- **Programs.** A programmer writes FORTRAN on a coding form and takes it to keypunch. The cards are punched on an 026 and checked on an 056 verifier, which sometimes catches a mispunch. The deck goes to the console operator, who waits for the tape librarian to mount the reel, runs the job on the 704 and bursts the printout. Kenny takes it back to the programmer. The first pass often has a bug.
+- **The day's rhythm.** Staff clock in from 08.15, break for tea, eat lunch in two sittings, chat at the water cooler and clock out from 17.45.
+
+![Keypunch, the verifier and the 704 behind glass partitions](gallery/day-machines.png)
+
+Walk up to anyone and press **E** to see what they are doing. **R** cycles the clock through 1×, 4× and 12×. The bar at the bottom counts memos, deliveries, punched cards, clean runs and bugs. **Esc** pauses, and **N** from the pause screen returns to the title.
+
 ## The 704 machine room
 
 ![The IBM 704 installation behind door B on floor 01](gallery/machine-room.png)

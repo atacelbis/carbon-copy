@@ -301,6 +301,22 @@ def run(p):
     pg.keyboard.press('Escape')
     assert pg.evaluate("mode==='play' && room.id===501")
     print('Night run: run sheets, rings, sense switches, 717 and shift report passed')
+    # Day Shift from the title: the floor fills, work flows between people and
+    # the night-shift save is left alone.
+    before=pg.evaluate("localStorage.getItem(slot)")
+    pg.evaluate("mode='title';key('d')")
+    assert pg.evaluate("day && mode==='play' && room.day && day.staff.length===26 && day.staff.every(p=>p.away)")
+    pg.evaluate("day.speed=2;for(let i=0;i<70;i++){day.last=performance.now()-250;daySim(performance.now())}")
+    assert pg.evaluate("day.staff.filter(p=>!p.away).length>20 && day.stats.memos>0 && day.stats.cards>0")
+    pg.evaluate("const p=day.staff.find(s=>!s.away);x=p.x+1<room.w&&!day.blocked.has((p.x+1)+','+p.y)?p.x+1:x;y=p.y;key('e')")
+    pg.evaluate("for(let i=0;i<400&&!day.over;i++){day.last=performance.now()-250;daySim(performance.now())}")
+    assert pg.evaluate("day.over && day.staff.every(p=>p.away) && day.stats.runs>0 && day.stats.delivered>0")
+    assert pg.evaluate("localStorage.getItem(slot)")==before
+    pg.evaluate("key('escape');key('n')")
+    assert pg.evaluate("mode==='title'")
+    pg.keyboard.press('e')
+    assert pg.evaluate("!day && room.id<1000")
+    print('Day shift: arrivals, dictation, mail, keypunch, 704 runs, home time and separate save passed')
     assert not errors,errors[:3]
     browser.close()
 

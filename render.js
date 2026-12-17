@@ -105,6 +105,7 @@ function rug(){
  }
 }
 function showRoom(t){
+ if(day)daySim(t)
  if(move&&t-move.start>=pace)move=null
  if(action&&t-action.start>=1440)action=null
  follow(t)
@@ -118,7 +119,7 @@ function showRoom(t){
    const runner=room.runner.some(([a,b])=>a===i&&b===j)
    if(runner)material=room.f>40?'ivory':room.f<=10||room.f>30?'rust':'petrol'
   }
-  if(room.id>=200&&!room.private&&!room.wing)material='cold'
+  if(room.id>=200&&!room.private&&!room.wing&&!room.day)material='cold'
   tile('floor_'+material,u,v,t)
  }
  if(room.id===349)rug()
@@ -167,8 +168,9 @@ function showRoom(t){
   phase=(stride+Math.floor(p*4))%8
  }
  box(sx-9,sy-1,18,3,steel);box(sx-6,sy-2,12,5,steel)
- const objs=room.objs.concat([[x,y,'player']]).sort((a,b)=>a[0]+a[1]-b[0]-b[1])
- for(const [a,b,n] of objs){
+ const objs=room.objs.concat(day?dayPeople(t):[],[[x,y,'player']]).sort((a,b)=>a[0]+a[1]-b[0]-b[1])
+ for(const [a,b,n,who] of objs){
+  if(n==='npc'){drawPerson(who,t);continue}
   if(n==='player'){
    hero(sx,sy,t,phase)
    if(has(4)&&!action&&face==='front'){
@@ -260,6 +262,7 @@ function showRoom(t){
  const rankName=localBoss().label.split(' ')[0].toUpperCase()
  const area=(room.private?localBoss().title:zone).toUpperCase()
  right(468,8,rankName===area?area:rankName+'   /   '+area,mint)
+ if(day){dayHud(t);return}
  const taskId=task()[0]
  box(0,303,480,49,steel);rule(0,303,480,slate)
  print(12,311,t<until&&notice?notice:prompt(),gold)
@@ -278,6 +281,7 @@ function title(){
  box(28,237,215,25,red);center(136,246,hint(saved?'E   Continue   /   '+floorCode(saved.id%100):'E   Begin night shift'),ink)
  rectHit(28,237,215,25,()=>key('e'))
  if(saved)button(28,273,'N   New investigation',cream,()=>key('n'))
+ button(saved?168:28,273,'D   Day shift',gold,()=>key('d'))
  button(28,306,muted?'Q   Sound off':'Q   Sound on',mint,()=>key('q'))
  right(242,306,'02.10',sky)
 }
