@@ -7,7 +7,7 @@ function audioOn(){
   bus=ac.createGain();bus.gain.value=.52;bus.connect(ac.destination)
   bank=makeBank(ac)
  }
- if(ac.state==='suspended')ac.resume()
+ if(ac.state==='suspended'||ac.state==='interrupted')ac.resume()
 }
 function tone(f,h=.1,v=.08,type='sine',at=0){
  if(!ac||muted)return

@@ -6,6 +6,14 @@
 
 ![Meridian Plaza and the Carbon Copy title screen](gallery/start.png)
 
+## Play on iPhone
+
+Open the hosted **Carbon-Copy.html** page in Safari. Turn the phone sideways for larger text. To launch from an icon, use **Share → Add to Home Screen** and choose **Open as Web App** if offered. Start your investigation from that icon so you keep using the same save storage. Progress stays on the device.
+
+Tap **Start**, then **Enter**. Tap the green door marked **01**, then the gold marker above the desk. Hold the arrows to walk, tap **Use** to inspect nearby objects and **Book** to check your notes. The arrows also navigate menus and change lift floors. **Pause** opens the music controls.
+
+For a private test on a trusted Wi-Fi network, extract the game ZIP into its own folder on a computer. Run `python -m http.server 3000` from that folder and open `http://<computer-LAN-IP>:3000/Carbon-Copy.html` on the phone. Only serve the game folder. Stop the server with Ctrl+C when finished. For ongoing use, serve the HTML file from an HTTPS site.
+
 ## Begin the night shift
 
 Extract the ZIP and open **Carbon-Copy.html** in a current desktop browser. The game, bitmap type, music and recorded voices all run offline from this one file.
@@ -88,6 +96,7 @@ python build.py
 python -m pip install playwright
 python -m playwright install chromium
 python test_game.py
+python test_touch.py
 ```
 
 The build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises the four officers’ clearances, the hierarchy tab, both earlier save formats, the independent music switch and a round trip through the long relay gallery.

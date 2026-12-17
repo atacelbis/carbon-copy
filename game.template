@@ -1,16 +1,60 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14242b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carbon Copy">
 <title>Carbon Copy • Meridian Plaza</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#e5e7d5;background:#14242b;min-height:100dvh;display:grid;place-items:center;font:14px monospace}
-canvas{display:block;image-rendering:pixelated;touch-action:manipulation;outline:none}
-nav{display:flex;gap:5px;justify-content:center;margin-top:5px}button{color:inherit;background:#304650;border:none;padding:9px;font:inherit}
-@media (hover:hover) and (pointer:fine){nav{display:none}}
-@media(max-height:480px) and (pointer:coarse){main{display:flex}nav{display:grid;grid-template-columns:1fr 1fr;align-content:center}}
+*{box-sizing:border-box}
+body{margin:0;color:#e5e7d5;background:#14242b;font:14px -apple-system,system-ui,sans-serif}
+main{width:100%;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#screen{display:grid;place-items:center;min-width:0;min-height:0}
+canvas{display:block;image-rendering:pixelated;touch-action:manipulation;outline:none;max-width:100%;max-height:100%}
 #read{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+nav{display:none}
+button{color:inherit;background:#304650;border:0;border-radius:3px;box-shadow:inset 0 2px #526f76;
+ font:inherit;font-weight:600;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}
+button:active{background:#417566;box-shadow:none}
+button[data-k=e]{background:#f6dc9a;color:#1b2c34;box-shadow:inset 0 2px #fffbe8}
+button[data-k=e]:active{background:#ed7465}
+#pad button{display:flex;align-items:center;justify-content:center;gap:4px}
+#pad button::after{content:"";background:#f5f1d9;width:16px;height:16px;
+ clip-path:polygon(0 42%,65% 42%,41% 18%,54% 5%,100% 50%,54% 95%,41% 82%,65% 58%,0 58%);
+ transform:rotate(var(--angle))}
+#pad button span{font:12px monospace;color:#b0c0b7}
+@media (any-pointer:coarse),(hover:none){
+ main{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  --key:clamp(46px,14vw,62px);gap:8px;grid-template-rows:minmax(0,1fr) auto;align-content:center}
+ nav{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between;
+  width:min(100%,480px);justify-self:center;padding:0 12px 12px}
+ nav div{display:grid;grid-template-columns:repeat(2,var(--key));grid-auto-rows:var(--key);gap:6px}
+ #actions{grid-template-columns:repeat(2,calc(var(--key) + 10px))}
+ #screen{align-items:center}
+}
+@media (orientation:landscape) and (any-pointer:coarse),(orientation:landscape) and (hover:none){
+ main{--key:clamp(44px,6vw,60px);grid-template-rows:minmax(0,1fr);
+  grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
+ #screen{grid-column:2;grid-row:1;align-items:center;padding:0}
+ nav{display:contents}
+ nav div{grid-row:1;align-self:center;gap:4px;margin:4px}
+ #pad{grid-column:1}
+ #actions{grid-column:3;grid-template-columns:repeat(2,calc(var(--key) + 7px))}
+}
 </style>
-<main><canvas width="480" height="352" tabindex="0" aria-label="Carbon Copy. Move with WASD or arrow keys. E to use, M for notebook, Escape to go back."></canvas>
+<main>
+<section id="screen"><canvas width="480" height="352" tabindex="0" aria-label="Carbon Copy. Tap a destination or use the arrows to walk. Use to interact, Book for your notebook."></canvas></section>
 <div id="read" aria-live="polite"></div>
-<nav><button data-k="a">A ↖</button><button data-k="w">W ↗</button><button data-k="s">S ↙</button><button data-k="d">D ↘</button><button data-k="e">Use</button><button data-k="m">Book</button><button data-k="escape">Back</button></nav></main>
+<nav aria-label="Game controls">
+<div id="pad">
+<button data-k="a"><span>A</span></button><button data-k="w"><span>W</span></button>
+<button data-k="s"><span>S</span></button><button data-k="d"><span>D</span></button>
+</div>
+<div id="actions">
+<button data-k="m">Book</button><button data-k="e">Use</button>
+<button data-k="escape">Back</button><button data-k="q">Sound</button>
+</div>
+</nav></main>
 <script>
 'use strict'
 const world=WORLD_JSON,images=IMAGE_JSON,wire=WIRE_JSON,tracks=TRACKS_JSON,bounds=BOUNDS_JSON
@@ -18,14 +62,15 @@ const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
 ctx.imageSmoothingEnabled=false
 const ink='#1b2c34',cream='#f5f1d9',paper='#e5e7d5',mint='#9fbfbb',sky='#7198a0',red='#ed7465',rust='#973f37',gold='#f6dc9a',pine='#315951',steel='#304650',slate='#526f76'
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+// CSS reserves space for the controls, Safari toolbar and display cutout.
+const stage=document.querySelector('#screen')
 function fit(){
- const touch=getComputedStyle(document.querySelector('nav')).display!=='none'
- const side=touch&&innerHeight<=480
- const zoom=Math.min((innerWidth-(side?145:0))/480,(innerHeight-(touch&&!side?48:0))/352)
+ const zoom=Math.min(stage.clientWidth/480,stage.clientHeight/352)
  const scale=zoom>=2?Math.floor(zoom):zoom
  canvas.style.width=480*scale+'px';canvas.style.height=352*scale+'px'
 }
-window.addEventListener('resize',fit);fit()
+new ResizeObserver(fit).observe(stage)
+fit()
 LETTERING_JS
 SCORE_JS
 GAME_JS

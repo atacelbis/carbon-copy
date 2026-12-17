@@ -6,6 +6,11 @@ Extract the ZIP, then open Carbon-Copy.html in a current desktop browser.
 The HTML contains the complete game, including music and voice recordings.
 The two PNG files are a floor directory and an illustrated furniture sheet.
 
+On iPhone, open the hosted HTML in Safari and rotate to landscape.
+Use Share > Add to Home Screen before you start to keep one save.
+Tap Start, then Enter, then the green door and the gold marker.
+Hold an arrow to walk. Use inspects an object. Book opens your notes.
+
 Press E to begin. Walk down the carpet to the green door marked 01 on
 the right. Step inside. Inspect the gold mark over the reception desk.
 

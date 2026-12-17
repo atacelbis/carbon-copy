@@ -499,6 +499,7 @@ function decision(){
  button(44,296,'ESC  Leave the line open and keep exploring',rust,()=>key('escape'))
 }
 function draw(){
+ updateControls()
  if(!ready)return
  slots=[];box(0,0,480,352,ink)
  const t=performance.now()
@@ -527,7 +528,12 @@ function draw(){
    slots=[];ctx.globalAlpha=.65;box(0,0,480,352,ink);ctx.globalAlpha=1
   }
   if(mode==='confirm')modal(world.endings[choice][0],'The machine offers no receipt. The hearing clerk will act on the next instruction.\n\nSend this instruction?','E    Confirm transmission')
-  if(mode==='intro')modal('16 OCTOBER 1958',"I'm Dr E. Vale. I came up from the soundproof laboratory under River Street to find 312 empty desks. The night porter left his hat on the bell.\n\nWASD / arrows to walk. E to use a nearby object. Follow the green door, then look for a gold mark. M opens my notebook. Q toggles sound.",'E    Enter Meridian')
+  if(mode==='intro'){
+   const help=touchLayout.matches?
+    'Tap the green door, then the gold mark. Hold an arrow to walk. Use inspects nearby objects. Book opens my notebook.':
+    'WASD / arrows to walk. E to use a nearby object. Follow the green door, then look for a gold mark. M opens my notebook. Q toggles sound.'
+   modal('16 OCTOBER 1958',"I'm Dr E. Vale. I came up from the soundproof laboratory under River Street to find 312 empty desks. The night porter left his hat on the bell.\n\n"+help,'E    Enter Meridian')
+  }
   if(mode==='reset')modal('New investigation','Replace the current notebook and ending history on this device?','E    Start over')
   if(mode==='pause'){
    modal('After hours','WASD / arrows    Walk or browse\nE    Inspect or confirm      M    Field book\nQ    Sound '+(muted?'off':'on')+'\n\n'+(durable?'Your progress saves in this browser.':'Storage unavailable. Keep this tab open.'),'E    Resume')
@@ -556,7 +562,42 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('keyup',e=>pressed.delete(aliases[e.key]||e.key.toLowerCase()))
 window.addEventListener('blur',()=>pressed.clear())
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>key(b.dataset.k))
+// Keep the same input path for a touch, a mouse click and a keystroke.
+const pad=[...document.querySelectorAll('#pad button')]
+const [bookButton,useButton,backButton,soundButton]=document.querySelectorAll('#actions button')
+const touchLayout=matchMedia('(any-pointer:coarse),(hover:none)')
+let controlState=''
+function updateControls(){
+ const stateKey=[mode,muted,musicOff,!!saved,page].join('/')
+ if(stateKey===controlState)return
+ controlState=stateKey
+ const angles=mode==='play'?[225,315,135,45]:[180,270,90,0]
+ pad.forEach((b,i)=>b.style.setProperty('--angle',angles[i]+'deg'))
+ function bind(b,k,label){b.dataset.k=k;b.textContent=label}
+ const use={title:saved?'Resume':'Start',intro:'Enter',ride:'Skip',pause:'Resume',book:'Read',
+  note:'Done',meeting:'Reply',lift:'Go',decision:'Select',confirm:'Send',reset:'Reset',ending:'Return'}
+ bind(useButton,'e',use[mode]||'Use')
+ bind(backButton,'escape',mode==='play'?'Pause':mode==='ending'?'Title':'Back')
+ if(mode==='pause')bind(backButton,'n','Title')
+ if(mode==='title'&&saved)bind(bookButton,'n','New')
+ else if(mode==='note'&&wire[page])bind(bookButton,'r','Replay')
+ else if(['title','pause','ride','intro','note'].includes(mode))bind(bookButton,'j',musicOff?'Music +':'Music −')
+ else bind(bookButton,'m',mode==='book'?'Close':'Book')
+ bind(soundButton,'q',muted?'Unmute':'Mute')
+}
+for(const b of document.querySelectorAll('nav button')){
+ const c=b.dataset.k
+ if(!dirs[c]){b.onclick=()=>key(b.dataset.k);continue}
+ b.onpointerdown=e=>{
+  if(e.button!==0)return
+  b.setPointerCapture(e.pointerId)
+  pressed.add(c);key(c)
+ }
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>pressed.delete(c)
+ // Assistive technology can activate a button without a pointer event.
+ b.onclick=e=>{if(e.detail===0)key(c)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pressed.clear()})
 
 // A click on an object walks to the closest reachable side. Stop before using
 // the object if the player changes direction or opens a menu.
