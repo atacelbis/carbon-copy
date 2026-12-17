@@ -2,7 +2,7 @@ import art as a
 import motion
 from pathlib import Path
 from base64 import b64encode
-import json, zipfile
+import json, sys, zipfile
 assert all(tile.size==(50,108) for tile in a.assets.values())
 for name,tile in a.assets.items():
  if name.startswith('floor_'):
@@ -35,17 +35,21 @@ fittings.make()
 game=world.compile_all()
 Path('tower-plan.json').write_text(json.dumps(game['rooms'],indent=1))
 def encode(path):return b64encode(path.read_bytes()).decode('ascii')
-images={p.stem:encode(p) for p in sorted(Path('tiles').glob('*.png'))}
+paths={p.stem:p for p in sorted(Path('tiles').glob('*.png'))}
 for name in ['motion','plaza','skyline','dawn']:
- images[name]=encode(Path(name+'.png'))
+ paths[name]=Path(name+'.png')
+images={n:encode(p) for n,p in paths.items()}
 bounds={}
 for name,tile in a.assets.items():
  l,t,r,b=tile.getbbox()
  bounds[name]=[l-25,t-93,r-25,b-93]
-wire={p.stem:encode(p) for p in sorted(Path('wire').glob('*.mp3'))}
+recordings={p.stem:p for p in sorted(Path('wire').glob('*.mp3'))}
+wire={n:encode(p) for n,p in recordings.items()}
 assert set(map(int,wire))==set(world.c.voices)
 html=Path('game.template').read_text(encoding='utf8')
-for tag,name in [('LETTERING','lettering'),('SCORE','score'),('GAME','night'),('MACHINES','machines'),('RENDER','render')]:
+modules=['lettering','score','night','machines','gamepad','render']
+for name in modules+['browser']:
+ tag='GAME' if name=='night' else name.upper()
  html=html.replace(tag+'_JS',Path(name+'.js').read_text(encoding='utf8'))
 for tag,data in [('WORLD',game),('IMAGE',images),('BOUNDS',bounds),('TRACKS',list(motion.frames)),('WIRE',wire)]:
  html=html.replace(tag+'_JSON',json.dumps(data,separators=(',',':')))
@@ -60,3 +64,7 @@ with zipfile.ZipFile(release,'w') as z:
   info.create_system=3
   info.external_attr=0o100644<<16
   z.writestr(info,Path(name).read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+
+if '--switch' in sys.argv:
+ from switch.prepare import prepare
+ prepare(game,modules,paths,recordings,bounds,list(motion.frames))

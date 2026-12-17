@@ -1,0 +1,39 @@
+CARBON COPY       /       MERIDIAN PLAZA
+Switch homebrew test build
+
+Requires an existing Switch homebrew environment that runs .nro applications.
+An unmodified retail Switch cannot open this file. This is an independent
+build using nx.js. It has not been tested on physical Switch hardware.
+
+Copy the enclosed switch folder to your SD card, merging folders and
+keeping existing saves. Launch Carbon Copy from your homebrew menu with
+full application memory. No network or separate JavaScript runtime is needed.
+
+Use paired Joy-Con, handheld controls or a Pro Controller as player one.
+Press A twice. Follow the carpet to the right and enter the green door
+marked 01. Look for the gold marker above the desk.
+
+Left stick or D-pad    Walk along the two isometric axes or browse
+A                      Interact, inspect, file, confirm or skip a lift ride
+B                      Back, close zoom or pause while walking
+X                      Open or close the field book
+Y                      Replay a recording, return to title from pause,
+                       or request a new investigation at the title
+L and R                Switch tabs, change lift banks or cycle cards and film
+Up and down            Select a floor, record, reply or code digit
+L at a keypad          Erase last digit. A enters the highlighted digit
+ZR                     Magnify. Pan with either stick or the D-pad
+ZL                     Toggle music
+Minus                  Toggle all sound
+Plus                   Pause or resume during exploration. Quit from title
+
+The left panel shows all fifty floors. Gold marks the current lead.
+To check the chain of command, press X then L.
+
+The game alternates between two save files in /switch/carbon-copy/ on
+the SD card. If NO SAVE appears, progress may be lost on exit. Check free
+space and write access. Before closing, pause with Plus, press Y to return
+to the title, then press Plus to quit. Keep night-0.json and night-1.json
+when updating the application.
+
+https://github.com/atacelbis/carbon-copy

@@ -1,0 +1,19 @@
+{
+  "name": "carbon-copy",
+  "private": true,
+  "version": "0.2.10",
+  "author": "atacelbis",
+  "nacp": {
+    "title": "Carbon Copy",
+    "userAccountSaveDataSize": 0
+  },
+  "scripts": {
+    "build": "python ../build.py --switch && node --check romfs/main.js && nxjs-nro --fat && node verify.mjs && python pack.py"
+  },
+  "devDependencies": {
+    "@nx.js/nro": "1.0.0-beta.8",
+    "@tootallnate/nacp": "0.2.1",
+    "@tootallnate/nro": "0.1.3",
+    "@tootallnate/romfs": "0.1.1"
+  }
+}

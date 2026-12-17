@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .DS_Store
+switch/node_modules/
+switch/romfs/
+switch/icon.jpg
+switch/*.nro
