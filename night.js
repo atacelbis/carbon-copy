@@ -256,6 +256,7 @@ function press(c){
  if(!ready)return
  audioOn()
  if(c==='q'){toggleSound();return}
+ if(c==='j'){musicOff=!musicOff;store('cc-radio-off',musicOff);return}
  if(c==='m'&&['play','code','lift','decision','reader','film'].includes(mode)){openBook();return}
  switch(mode){
  case 'title':

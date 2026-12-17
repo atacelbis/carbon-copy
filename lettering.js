@@ -1,18 +1,19 @@
-// Meridian 5. Seven scan lines per glyph. Each pair of hex digits is one row.
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
-const shapes = `
-0e11111f111111 1e11111e11111e 0f10101010100f 1e11111111111e 1f10101e10101f
-1f10101e101010 0e11101711110f 1111111f111111 0e04040404040e 0702020202120c
-11121418141211 1010101010101f 111b1515111111 11191915131311 0e11111111110e
-1e11111e101010 0e11111115120d 1e11111e141211 0f10100e01011e 1f040404040404
-1111111111110e 111111110a0a04 1111111515150a 11110a040a1111 11110a04040404 1f01020408101f
-00000e010f110f 10101e1111111e 00000f1010100f 01010f1111110f 00000e111f100f
-0609081e080808 000f11110f010e 10101e11111111 04000c0404040e 0200060202120c
-101011121c1211 0c04040404040e 00001a15151515 00001e11111111 00000e1111110e
-001e11111e1010 000f11110f0101 00001619101010 00000f100e011e 08081e08080906
-0000111111110f 00001111110a04 0000111115150a 0000110a040a11 001111110f010e 00001f0204081f
-0e11131519110e 040c040404040e 0e11010204081f 1e01010e01011e 02060a121f0202
-1f10101e01011e 0e10101e11110e 1f010204080808 0e11110e11110e 0e11110f01010e
+// Concourse. Variable widths, low crossbars and two rows below the baseline.
+// Each pair is a row of ink, aligned to the right of an eight-bit register.
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+const shapes=`
+0c0c12121e2121 1e11111e11111e 1e21202020211e 3c22212121223c 1f10101e10101f
+1f10101e101010 1e21202721211e 2121213f212121 01010101010101 0101010101110e
+11121418141211 1010101010101f 41635555494141 21312929252321 1e21212121211e
+1e11111e101010 1e21212125221d 1e11111e141211 0e11100e01110e 1f040404040404
+2121212121211e 212112120c0c0c 41414955222222 21120c0c0c1221 11110a04040404 1f01020408101f
+00000e010f110f 10101e1111111e 00000f1010100f 01010f1111110f 00000e111f100e
+03040704040404 00000f1111110f010e 10101e11111111 01000101010101 010001010101010106
+0808090a0c0a09 01010101010101 00007649494949 00001e11111111 00000e1111110e
+00001e1111111e1010 00000f1111110f0101 00000704040404 0000070806010e 04040704040403
+0000111111110f 000011110a0a04 00004141492a14 0000110a040a11 0000111111110f010e 00000f0102040f
+0e11111111110e 01030101010101 0e11010204081f 1e01010601110e 02060a121f0202
+1f101e0101110e 0608101e11110e 1f010204040808 0e11110e11110e 0e11110f01020c
 `.trim().split(/\s+/)
 const bits=Object.fromEntries([...alphabet].map((c,i)=>[c,shapes[i]]))
 Object.assign(bits,{
@@ -25,35 +26,87 @@ Object.assign(bits,{
  '↑':'040e1504040404','↓':'04040404150e04','✓':'00000102140c04','•':'0000040e040000'
 })
 function ascii(s){return String(s).replace(/[“”]/g,'"').replace(/[’‘]/g,"'").replace(/[–—]/g,'-')}
-const fontCache=new Map()
+const glyphs={},fontCache=new Map()
+for(const [ch,hex] of Object.entries(bits)){
+ const rows=hex.match(/../g).map(n=>parseInt(n,16))
+ const mask=rows.reduce((m,x)=>m|x,0)
+ const trim=mask?31-Math.clz32(mask&-mask):0
+ const width=mask?32-Math.clz32(mask)-trim:2
+ // Tabular numerals keep the moving indicators centred.
+ const advance=/[0-9]/.test(ch)?6:width+1
+ glyphs[ch]={rows:rows.map(r=>r>>trim),width,advance}
+}
+function measure(s,z=1){
+ let w=0
+ for(const c of ascii(s))w+=(glyphs[c]||glyphs['?']).advance
+ return Math.max(0,w-1)*z
+}
 function print(x,y,s,color=cream,z=1){
- s=ascii(s)
  let tiles=fontCache.get(color)
  if(!tiles){
   tiles={}
-  for(const [ch,rows] of Object.entries(bits)){
-   const g=document.createElement('canvas');g.width=5;g.height=7
+  for(const [ch,{rows,width,advance}] of Object.entries(glyphs)){
+   const g=document.createElement('canvas');g.width=advance;g.height=9
    const c=g.getContext('2d');c.fillStyle=color
-   for(let j=0;j<7;j++)for(let i=0;i<5;i++)if((parseInt(rows.slice(2*j,2*j+2),16)>>(4-i))&1)c.fillRect(i,j,1,1)
+   const pad=Math.floor((advance-width)/2)
+   for(let j=0;j<rows.length;j++)for(let i=0;i<width;i++)
+    if(rows[j]&(1<<(width-i-1)))c.fillRect(i+pad,j,1,1)
    tiles[ch]=g
   }
   fontCache.set(color,tiles)
  }
- for(const ch of s){ctx.drawImage(tiles[ch]||tiles['?'],Math.round(x),Math.round(y),5*z,7*z);x+=6*z}
+ for(const ch of ascii(s)){
+  const tile=tiles[ch]||tiles['?']
+  ctx.drawImage(tile,Math.round(x),Math.round(y),tile.width*z,9*z);x+=tile.width*z
+ }
 }
 function wrap(s,width){
  const out=[]
  for(const p of s.split('\n')){
-  let l=''
-  for(const w of p.split(' ')){
-   if(l.length+w.length+1>width){out.push(l);l=''}
-   l+=l?' '+w:w
+  let line=''
+  for(const word of p.split(' ')){
+   const next=line?line+' '+word:word
+   if(line&&measure(next)>width*6){out.push(line);line=word}
+   else line=next
   }
-  out.push(l)
+  out.push(line)
  }
  return out
 }
 function paragraph(x,y,s,width,color=ink,line=12){
  for(const l of wrap(s,width)){print(x,y,l,color);y+=line}
  return y
+}
+
+// A larger, optically separate drawing of the logotype. All edges are
+// integer runs, including the arcs of the bowls and the sloped terminal.
+function wordmark(){
+ function oval(x,y,w,h,c){
+  for(let j=0;j<h;j++){
+   const cut=Math.round(w*.5*(1-Math.sqrt(1-((2*j+1-h)/h)**2)))
+   box(x+cut,y+j,w-2*cut,1,c)
+  }
+ }
+ function ring(x,y,w,h,weight=8){
+  oval(x,y,w,h,cream);oval(x+weight,y+7,w-weight*2,h-14,ink)
+ }
+ for(const y of [62,110]){
+  ring(27,y,41,44,9);box(52,y+16,16,12,ink)
+ }
+ // arbon
+ oval(72,73,30,21,cream);oval(80,79,14,9,ink);box(71,84,23,10,ink)
+ oval(71,86,29,20,cream);box(94,82,8,23,cream);oval(79,91,15,9,ink)
+ oval(110,73,16,26,cream);oval(116,81,20,23,ink)
+ box(108,74,8,31,cream);box(121,73,8,8,cream)
+ ring(132,73,32,33);box(132,62,8,43,cream)
+ ring(167,73,33,33)
+ oval(205,73,30,26,cream);oval(213,80,14,23,ink);box(213,87,14,18,ink)
+ box(205,74,8,31,cream);box(227,85,8,20,cream)
+ // opy
+ ring(71,121,33,33);ring(108,121,32,33);box(108,122,8,43,cream)
+ for(let j=0;j<43;j++){
+  if(j<32)box(141+Math.round(j*.38),122+j,9,1,cream)
+  box(165-Math.round(j*.40),122+j,9,1,cream)
+ }
+ box(145,159,10,6,cream);box(181,144,9,9,red)
 }

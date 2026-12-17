@@ -1,11 +1,11 @@
 // All game art, including the UI type, is drawn on a single integer pixel grid.
 const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-const center=(x,y,s,c,z=1)=>print(x-(s.length*6*z>>1),y,s,c,z)
-const right=(x,y,s,c,z=1)=>print(x-s.length*6*z,y,s,c,z)
+const center=(x,y,s,c,z=1)=>print(x-(measure(s,z)>>1),y,s,c,z)
+const right=(x,y,s,c,z=1)=>print(x-measure(s,z),y,s,c,z)
 function rectHit(x,y,w,h,fn){slots.push({x,y,w,h,fn})}
 function button(x,y,s,c,fn){
  print(x,y,s,c)
- rectHit(x-3,y-5,s.length*6+6,18,fn)
+ rectHit(x-3,y-5,measure(s)+7,18,fn)
 }
 function rule(x,y,w,c=sky){box(x,y,w,1,c)}
 function marker(u,v,c){
@@ -170,16 +170,15 @@ function title(){
  ctx.drawImage(images.skyline,0,0)
  box(12,18,249,315,ink);box(12,18,249,4,red)
  print(28,41,'MERIDIAN   /   RESEARCH LABORATORIES',mint)
- print(26,77,'CARBON',cream,5);print(26,120,'COPY',cream,5)
- box(157,120,7,35,red)
- print(29,178,'A NIGHT IN FIFTY STOREYS',gold)
+ wordmark()
+ print(29,178,'A NIGHT IN FIFTY-TWO STOREYS',gold)
  rule(28,198,216,slate)
  print(28,212,'16 OCT 1958    /    23.17',mint)
  box(28,237,215,25,red);center(136,246,saved?'E   Continue   /   '+num(saved.id%100):'E   Begin night shift',ink)
  rectHit(28,237,215,25,()=>key('e'))
  if(saved)button(28,273,'N   New investigation',cream,()=>key('n'))
  button(28,306,muted?'Q   Sound off':'Q   Sound on',mint,()=>key('q'))
- right(242,306,'01.00',sky)
+ right(242,306,'02.00',sky)
 }
 function modal(title,body,foot='E    Continue'){
  box(38,65,404,222,ink);box(42,69,396,214,paper)
@@ -225,7 +224,7 @@ function ride(t){
  print(23,170,'TO  '+num(floorPick)+'   '+floorName(floorPick),mint)
  rule(23,200,211,slate)
  print(23,220,'NOW PLAYING',sky)
- print(23,237,'Please Remain Seated',cream)
+ print(23,237,muted||musicOff?'Speaker off':radio.car.name,cream)
  button(23,305,'E   Skip ride',gold,()=>key('e'))
  if(p>=1)arrive()
 }
@@ -260,7 +259,7 @@ function note(){
  const [item,name,body]=world.entries[page]
  print(59,37,'MERIDIAN   /   '+(wire[page]?'WIRE TRANSCRIPT':'EXHIBIT')+'   '+num(page%100),rust)
  right(427,37,world.items[page]?'IN BAG':'ON FILE',slate)
- print(59,63,name,ink,name.length>30?1:2);rule(59,88,368,sky)
+ print(59,63,name,ink,measure(name,2)>367?1:2);rule(59,88,368,sky)
  paragraph(59,103,body,60,ink,13)
  if(world.items[page])print(59,261,'+   '+world.items[page],pine)
  if(wire[page]){
@@ -398,6 +397,7 @@ function draw(){
   if(mode==='reset')modal('New investigation','Replace the current notebook and ending history on this device?','E    Start over')
   if(mode==='pause'){
    modal('After hours','WASD / arrows    Walk or browse\nE    Inspect or confirm      M    Field book\nQ    Sound '+(muted?'off':'on')+'\n\n'+(durable?'Your progress saves in this browser.':'Storage unavailable. Keep this tab open.'),'E    Resume')
+   button(64,213,'J    Music '+(musicOff?'off':'on')+'    /    '+radio[currentStation()].name,rust,()=>key('j'))
    button(64,230,'N   Title screen',pine,()=>key('n'))
   }
  }
@@ -414,7 +414,7 @@ function key(c){
 const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d',Enter:'e',' ':'e',Backspace:'Backspace'}
 document.addEventListener('keydown',e=>{
  const c=aliases[e.key]||e.key.toLowerCase()
- if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrq0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
+ if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrqj0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
  e.preventDefault()
  if(e.repeat)return
  if(dirs[c])pressed.add(c)
