@@ -34,6 +34,7 @@ with sync_playwright() as p:
     shot('middle',"key('e');key('e');go('suite');key('e')")
     shot('chief',"go('record');key('e')")
     shot('car',"key('e');key('e');leave();leave();go('lift');key('e')")
+    shot('section',"key('r')")
     shot('ride',"key('e')")
     shot('bridge',"key('e')")
     shot('vault',"go('office');key('e')")
@@ -44,6 +45,28 @@ with sync_playwright() as p:
     shot('certification',"key('m');visit(45);visit(48);floor(49)")
     shot('executive',"collectHere();go('suite');key('e')")
     shot('hierarchy',"collectHere();key('m');key('a')")
+    shot('typing',"key('m');leave();leave();floor(15)")
+    shot('wages',"leave();floor(8)")
+    shot('committee',"leave();floor(37)")
+    assert pg.evaluate('phaseAt===null')
+    # Record an actual trip at a fixed 20 fps, including both fades.
+    pg=browser.new_page(reduced_motion='no-preference')
+    pg.clock.install()
+    pg.set_content(GAME)
+    pg.wait_for_function('ready')
+    pg.evaluate("key('e');key('e');key('q')")
+    start=pg.evaluate("Date.now()+1000")
+    pg.clock.pause_at(start/1000)
+    frames=[]
+    for frame in range(129):
+        if frame in (14,53):pg.evaluate("key('e')")
+        if frame in (24,26,28,30,32,34,36):pg.evaluate("key('w')")
+        if frame==39:pg.evaluate("key('r')")
+        pg.clock.run_for(50)
+        png=pg.evaluate("canvas.toDataURL().split(',')[1]")
+        frames.append(Image.open(io.BytesIO(base64.b64decode(png))).convert('RGB'))
+    assert pg.evaluate("mode==='play'&&room.id===8&&phaseAt===null")
+    frames[0].save('gallery/lift.gif',save_all=True,append_images=frames[1:],duration=50,loop=0)
     browser.close()
 
 # Compare the four playable offices at their native pixel scale.

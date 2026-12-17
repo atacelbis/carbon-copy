@@ -51,7 +51,7 @@ Press **E** to begin. Go right along the carpet to the green door marked **01**.
 | E or Enter | Inspect, file a document, operate a machine or confirm a choice. |
 | M | Open or close the notebook. A and D change tabs. W and S browse. E reopens an entry. |
 | Number keys | Enter a code. A or Backspace erases a digit. You can consult your notebook mid-code. |
-| R | Replay the current recording. |
+| R | Switch between the lift panel and tower section, or replay a recording. |
 | J | Switch the music off or on independently of calls and sound effects. |
 | Q | Toggle all sound. The written record carries the clues if you play silently. |
 | Esc | Back or pause. N from pause returns to the title. |
@@ -73,11 +73,19 @@ Order 6 passed through four pairs of hands. The shift supervisor kept the roll. 
 
 Use the marked machine to release the named side door on each officer's floor. From the game, press **M** then **A** to see the reporting chain. W and S move between people. E reopens the evidence you found in that office. Your choices with Calder and Lyle affect the testimony and what happens after the inquiry.
 
-The [one-tile lift](gallery/car.png) has five numbered banks. The coloured strips below show who oversees each department. W and S select a floor, A and D jump ten floors and E confirms. A red dash marks a restricted floor. Press E during transit to skip the ride. Older saves retain their clearances and decisions. Players in the former mezzanines resume on 20 or 40.
+## Inside Car 01
+
+At the lift doors, press **E** to step into a one-tile car. The [panel](gallery/car.png) has five banks of buttons. The star marks your next lead. A red dash marks a restricted floor. The coloured strips show who oversees each department.
+
+Press **R** to inspect the [tower section](gallery/section.png). The passenger car and its counterweight travel in opposite directions. The express and service cars stay parked on the night shift.
+
+![A ride from the lobby to Wages on floor 08](gallery/lift.gif)
+
+In either view, **W / S** select a floor, **A / D** jump ten floors and **E** confirms. Press **Esc** to step back onto the landing or **E** during transit to skip the ride. The game saves on the landing so reloading during a journey returns you to the departure floor. Older saves retain their clearances and decisions. Players in the former mezzanines resume on 20 or 40.
 
 ![The Tape Vault in the playable build](gallery/vault.png)
 
-The 107 spaces include 50 landings, 50 workrooms, four private offices and three hidden spaces. Some floors have L-shaped approaches and open atria. The relay gallery runs for 24 tiles. The Appeals telephone booth takes just four.
+Alongside the moving car, the 107 mapped spaces include 50 landings, 50 workrooms, four private offices and three hidden spaces. Some floors have L-shaped approaches and open atria. The relay gallery runs for 24 tiles. The Appeals telephone booth takes just four.
 
 Search for 57 records, including outside calls, witness statements and dictation. Follow the 24 main leads or explore the offices in any order your clearance permits. Some detours change the last decision.
 
@@ -87,11 +95,15 @@ The notebook maps visited rooms and lists findings, inventory and tasks. On the 
 
 ## Art and sound
 
-Every floor uses 50 × 25 pixel diamonds. A wall bay is 25 × 75 before projection. Dr Vale stands 51 pixels tall. Concourse is an original proportional pixel sans with seven-pixel capitals and two extra rows for descenders. Tabular numerals keep the lift indicator steady. All lettering stays on the 480 × 352 pixel grid. The game respects the browser's reduced-motion preference.
+Every floor uses 50 × 25 pixel diamonds. A wall bay is 25 × 75 before projection. Dr Vale stands 51 pixels tall. Concourse is an original proportional pixel sans with seven-pixel capitals and two extra rows for descenders. Tabular numerals keep the lift indicator steady. All lettering stays on the 480 × 352 pixel grid. The 280 ms fade between rooms and the moving shaft view respect the browser's reduced-motion preference.
 
 ![Walking, punching cards, drinking coffee, sliding doors, tape reels and the printer](motion.gif)
 
-The palette pairs petrol glass, ivory partitions and green carpet with red enamel cabinets. The fictional 1958 lab borrows from mid-century glass towers and the later IBM System/360. The tower has a separate dawn illustration. The five fictional wire recordings are synthetic excerpts made with FFmpeg's Flite filter and the CMU rms, slt and awb voices. Vale’s written notes include additional observations.
+The PC edition pairs smoke-blue glass and warm ivory partitions with walnut desks, slate carpet and oxblood runners. Green marks the exit doors and small glass lamp shades. The [office sheet](office-kit.png) shows all four views of three desks and three chairs. Compare the tight rows in the [typing pool](gallery/typing.png) with the lamp-lit desks in [Wages](gallery/wages.png) and the opposing seats in [Risk Committee](gallery/committee.png).
+
+![Banker lamps and workstations on floor 08](gallery/wages.png)
+
+The fictional 1958 lab borrows from mid-century glass towers and the later IBM System/360. The tower has a separate dawn illustration. The five fictional wire recordings are synthetic excerpts made with FFmpeg's Flite filter and the CMU rms, slt and awb voices. Vale’s written notes include additional observations.
 
 [Base tile catalogue](catalogue.png) · [Meridian furniture](furnishings.png) · [Sprite proportions](proportions.png) · [Day shift character studies](staff.png) · [Animation atlas](motion.png)
 

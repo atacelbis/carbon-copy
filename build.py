@@ -49,7 +49,7 @@ recordings={p.stem:p for p in sorted(Path('wire').glob('*.mp3'))}
 wire={n:encode(p) for n,p in recordings.items()}
 assert set(map(int,wire))==set(world.c.voices)
 html=Path('game.template').read_text(encoding='utf8')
-modules=['lettering','score','night','machines','gamepad','render']
+modules=['lettering','score','night','machines','gamepad','lift','render']
 for name in modules+['browser']:
  tag='GAME' if name=='night' else name.upper()
  html=html.replace(tag+'_JS',Path(name+'.js').read_text(encoding='utf8'))
@@ -61,7 +61,7 @@ print('Built',len(game['rooms']),'spaces and',len(game['entries']),'records')
 release=Path('downloads/Carbon-Copy-Meridian.zip')
 release.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(release,'w') as z:
- for name in ['Carbon-Copy.html','PLAY.txt','tower.png','furnishings.png']:
+ for name in ['Carbon-Copy.html','PLAY.txt','tower.png','furnishings.png','office-kit.png']:
   info=zipfile.ZipInfo(name,(1980,1,1,0,0,0))
   info.create_system=3
   info.external_attr=0o100644<<16

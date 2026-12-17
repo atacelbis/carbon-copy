@@ -285,76 +285,6 @@ function modal(title,body,foot='E    Continue'){
  button(64,257,foot,rust,()=>key('e'))
  button(360,257,'ESC',slate,()=>key('escape'))
 }
-function liftScreen(){
- box(10,10,460,332,steel)
- box(16,16,448,31,ink)
- print(25,24,'CAR  01',gold,2);print(135,28,'MERIDIAN    /    LIFT DIRECTORY',paper)
- right(452,28,'FROM  '+floorCode(room.f),mint)
- const lead=floorOf(task()[0])
- function switchPlate(f,u,v,w,h){
-  const active=f===floorPick,open=access(f)
-  const c=active?gold:open?slate:ink
-  box(u,v,w,h,c);rule(u,v,w,active?cream:open?sky:slate)
-  box(u+6,v+5,5,5,active?rust:lead===f?gold:!open?'#783f38':state.seen.includes(f)?mint:steel)
-  const name=floorCode(f)
-  center(u+w/2,v+4,name,active?ink:open?cream:mint)
-  if(!open||lead===f)right(u+w-7,v+4,lead===f?'*':'-',active?rust:lead===f?gold:red)
-  rectHit(u,v,w,h,()=>{if(floorPick===f)selectLift();else floorPick=f})
- }
- for(let i=0;i<5;i++){
-  const u=23+i*88
-  center(u+40,54,['GENERAL','PERSONNEL','DATA','CONTROL','BOARD'][i],mint)
-  for(let j=0;j<10;j++)switchPlate(i*10+10-j,u,67+j*17,82,15)
- }
- // Each column is a department. The four stripes group reporting lines.
- for(const [i,r] of world.ranks.entries()){
-  const first=i?world.ranks[i-1].last/10:0,u=23+88*first
-  const w=88*(r.last/10-first)-6
-  box(u,241,w,17,rankAt(floorPick)===r?'#'+r.color:ink)
-  rule(u,241,w,'#'+r.color)
-  center(u+w/2,246,['LINE','MIDDLE MANAGEMENT','SENIOR','EXECUTIVE'][i],rankAt(floorPick)===r?ink:'#'+r.color)
- }
- print(24,269,floorCode(floorPick)+'   '+floorName(floorPick),cream,2)
- const limit=nextGate()
- print(24,293,access(floorPick)?rankAt(floorPick).title+'   /   '+rankAt(floorPick).person+'      * Current lead':'Locked. Next clearance at '+floorCode(limit)+' / '+recordPlace(limit),access(floorPick)?mint:gold)
- button(24,319,'E   Go',gold,()=>key('e'));print(95,319,padActive?'↑ ↓  Floor    L R  Bank':'W S  Floor    A D  Bank',paper)
- button(282,319,'M   Book',mint,()=>key('m'));button(387,319,'ESC  Exit',mint,()=>key('escape'))
-}
-function ride(t){
- const p=Math.min(1,(t-depart)/flight)
- const n=world.stops[Math.round(stop(room.f)+(stop(floorPick)-stop(room.f))*p)]
- box(0,0,480,352,ink)
- ctx.drawImage(images.skyline,268,0,212,352,268,0,212,352)
- const yy=49+(world.stops.length-1-stop(still?floorPick:n))*5
- box(268,yy,212,1,gold);box(261,yy-3,7,7,red)
- // Walnut veneer, an inset floor indicator and a perforated radio grille.
- box(0,0,254,352,'#533c34')
- for(let u=0;u<254;u+=9){
-  box(u,0,1,352,'#402f2b');box(u+1,0,2,352,'#68483a')
- }
- for(const u of [4,247])box(u,0,2,352,'#be935f')
- box(15,28,224,168,'#bc8a46');box(17,30,220,164,ink)
- center(127,44,'MERIDIAN     /     CAR 01',gold)
- rule(30,62,195,slate)
- center(110,79,floorCode(n),cream,8)
- const up=stop(floorPick)>stop(room.f)
- for(let j=0;j<8;j++)box(193-j,up?102+j:110-j,1+2*j,1,red)
-
- for(let i=0;i<world.stops.length;i++){
-  const id=world.stops[i]
-  box(23+4*i,154,3,id===n?7:4,id===n?gold:id===rankAt(id).floor?'#'+rankAt(id).color:slate)
- }
- print(23,170,'TO  '+floorCode(floorPick)+'   '+floorName(floorPick),mint)
- box(15,207,224,61,'#b68953');box(17,209,220,57,'#d6b780')
- for(let j=0;j<9;j++)for(let i=0;i<9;i++)
-  if((j-4)**2+(i-4)**2<=19)box(30+i*5,216+j*5,3,3,'#513736')
- print(87,225,'M.R.L.    /    RADIO',rust)
- print(87,241,muted||musicOff?'Speaker off':radio.car.name,ink)
- box(16,289,222,24,ink)
- button(30,298,'E   Skip ride',gold,()=>key('e'))
- button(162,298,'J   Music',cream,()=>key('j'))
- if(p>=1)arrive()
-}
 function tapeDeck(){
  const time=voice?.currentTime||0,progress=voice?.duration?time/voice.duration:0
  box(253,236,173,53,ink)
@@ -513,17 +443,34 @@ function decision(){
  print(44,270,padActive?'↑ ↓  Choose     A  Review     X  Notebook':'W S  Choose     E  Review     M  Notebook',ink)
  button(44,296,'ESC  Leave the line open and keep exploring',rust,()=>key('escape'))
 }
+// Keep a single previous frame so the game state can change immediately.
+let priorFrame,phaseAt=null
+function startPhase(){
+ if(still||nativeSwitch)return
+ priorFrame??=surface(480,352)
+ priorFrame.getContext('2d').drawImage(canvas,0,0)
+ phaseAt=performance.now()
+}
+function blendPhase(){
+ const elapsed=performance.now()-phaseAt
+ if(elapsed>=280){phaseAt=null;return}
+ if(elapsed<120)ctx.drawImage(priorFrame,0,0)
+ ctx.globalAlpha=elapsed<120?elapsed/120:(280-elapsed)/160
+ box(0,0,480,352,ink)
+ ctx.globalAlpha=1
+}
 function draw(){
  if(!ready)return
  if(!nativeSwitch)updateControls()
  paint()
+ if(phaseAt!==null)blendPhase()
  if(nativeSwitch)present()
 }
 function paint(){
  slots=[];box(0,0,480,352,ink)
  const t=performance.now()
  if(mode==='title')title()
- else if(mode==='lift')liftScreen()
+ else if(mode==='lift')liftScreen(t)
  else if(mode==='ride')ride(t)
  else if(mode==='book')book()
  else if(mode==='note')note()
@@ -566,6 +513,7 @@ function paint(){
 let panels={},lastKey=0
 function key(c){
  if(!ready)return
+ phaseAt=null
  const before=mode,loc=room?.id
  press(c)
  if(loc!==room?.id)panels={}
@@ -602,8 +550,9 @@ function tick(){
    return
   }
  }
+ if(mode==='ride'&&performance.now()-depart>=flight)arrive()
  if(mode==='play'){ambience();draw()}
- else if(mode==='ride'||mode==='note'&&voice&&!voice.paused)draw()
+ else if(phaseAt!==null||mode==='ride'||mode==='note'&&voice&&!voice.paused)draw()
 }
 function meeting(){
  const event=world.meetings[room.index]

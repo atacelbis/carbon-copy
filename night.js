@@ -57,6 +57,7 @@ function save(){
 function near(a,b){return Math.abs(a-x)+Math.abs(b-y)<=1}
 function point(kind){return room.points.find(p=>p[2]===kind)}
 function enter(id,where){
+ if(mode!=='title')startPhase()
  room=world.rooms[id];[x,y]=where||room.start
  // A save from the old plan can point into a desk, a wall or thin air.
  if(!passable(x,y)||state.layout!==3)[x,y]=room.start
@@ -117,7 +118,7 @@ function prompt(){
   if(has(room.index))return 'Filed. Return to the exit arrow.'+(point('passage')?' Red marks a passage.':'')
   return 'Find the gold marker. Return at the floor arrow.'
  }
- const text={suite:has(room.f)?'Enter '+localBoss().room:'Locked / use the machine first',lift:'Call the lift',office:'Enter '+floorName(room.f),exit:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
+ const text={suite:has(room.f)?'Enter '+localBoss().room:'Locked / use the machine first',lift:'Step into Car 01',office:'Enter '+floorName(room.f),exit:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
  record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],reader:'Punch a blank card',desk:'Take a sip of coffee'}
  return hint('E  /  ')+(text[t]||'Inspect '+t)
 }
@@ -201,7 +202,7 @@ function use(){
  if(t==='lift'){
   const next=floorOf(task()[0])
   floorPick=access(next)?next:room.f
-  mode='lift';chime()
+  boardLift()
  }else if(t==='office'){tone(248);enter(100+room.f)}
  else if(t==='suite'){
   if(!has(room.f)){inform('Locked. Use the marked machine in this room first.');tone(120);return}
@@ -240,7 +241,7 @@ function walk(c){
 }
 function selectLift(){
  if(!access(floorPick)){inform('Clearance required');tone(120,.25);return}
- if(floorPick===room.f){mode='play';return}
+ if(floorPick===room.f){leaveLift();return}
  depart=performance.now();flight=1600+Math.abs(stop(room.f)-stop(floorPick))*64
  mode='ride';tone(88,1,.07,'triangle')
 }
@@ -254,7 +255,7 @@ function noteClose(){
  if(point('passage')&&has(page))inform(hint('E  /  A narrow opening leads to ')+world.annex[room.f]+'.')
 }
 function openBook(){
- bookFrom=mode;mode='book';tab=0;planRoom=room.id;lineIndex=0;pressed.clear()
+ bookFrom=mode;mode='book';tab=0;planRoom=room.car?room.f:room.id;lineIndex=0;pressed.clear()
 }
 function listIds(){
  if(tab===0)return state.seen
@@ -268,7 +269,7 @@ function bookKey(c){
  if(c==='a'||c==='d'){
   tab=(tab+(c==='d'?1:4))%5
   lineIndex=tab===3?listIds().indexOf(task()[0]):0
-  planRoom=room.id
+  planRoom=room.car?room.f:room.id
   return
  }
  const ids=listIds()
@@ -328,7 +329,8 @@ function press(c){
   else if(c==='n')mode='title'
   break
  case 'lift':
-  if(c==='escape')mode='play'
+  if(c==='escape')leaveLift()
+  else if(c==='r')elevationView=!elevationView
   else if(c==='e')selectLift()
   else if(c==='w'||c==='s'){
    floorPick=world.stops[Math.max(0,Math.min(world.stops.length-1,stop(floorPick)+(c==='w'?1:-1)))]

@@ -4,7 +4,7 @@ Meridian Research Laboratories
 
 Extract the ZIP, then open Carbon-Copy.html in a current desktop browser.
 The HTML contains the complete game, including music and voice recordings.
-The two PNG files are a floor directory and an illustrated furniture sheet.
+The PNGs show the floor directory, furnishings and four-way office kit.
 
 With a standard controller, press a button to show Nintendo-style prompts.
 A confirms, B goes back, X opens the field book and L / R change tabs.
@@ -24,7 +24,7 @@ E or Enter        Use, read, file, ride or confirm
 M                 Open and close the notebook
 A / D             Switch notebook tabs or change cards
 W / S             Browse notebook entries
-R                 Replay a recorded voice
+R                 View the lift shafts or replay a recorded voice
 J                 Toggle music only
 Q                 Toggle all sound
 Esc               Back or pause
@@ -32,8 +32,10 @@ Esc               Back or pause
 You can click on a doorway or a marked object to walk to it.
 To leave an office, follow the floor arrow or click HALL.
 
-The lift highlights your next lead. Choose another floor with W / S or
-change banks of ten with A / D. E calls the car and confirms your floor.
+Press E at the lift to step into Car 01. R switches between the buttons
+and a section through all three shafts. The star marks your next lead.
+W / S select a floor. A / D change banks of ten. E confirms your floor
+or skips a ride in progress. Esc steps back onto the landing.
 The coloured strips show who oversees each bank of floors.
 A red dash marks a floor above your clearance. You can revisit any floor
 already unlocked. There is no real-time deadline.

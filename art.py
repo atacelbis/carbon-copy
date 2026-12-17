@@ -311,7 +311,35 @@ def head(back=False,style='vale'):
   dot(25,50,0);dot(29,50,0)
  rect(22,43,5,1,{'vale':4,'operator':41,'technician':2,'clerk':12}[style])
 
+def lift_car():
+ # One 25 by 25 bay. The two near walls and the ceiling are cut away.
+ canvas()
+ top(0,0,0,25,25,56);top(1,1,0,23,23,40);top(2,2,0,21,21,17)
+ for i in range(4,22,3):top(i,3,0,1,19,16)
+ for side in (True,False):
+  def panel(u,z,w,h,c):
+   face(0 if side else u,u if side else 0,z,w,h,c,side)
+  panel(0,75,25,75,40 if side else 41)
+  for i in range(1,24,4):
+   panel(i,65,3,60,41 if side else 42);panel(i,65,1,60,42 if side else 43)
+  for z,h,c in [(75,2,58),(73,1,56),(72,5,13),(68,2,56),(66,2,40),
+                (28,4,40),(29,1,58),(28,1,56),(6,6,1),(6,1,56)]:
+   panel(0,z,25,h,c)
+  panel(1,71,23,3,15)
+  panel(23,75,2,75,56);panel(23,74,1,73,58)
+  panel(0,66,1,65,40)
+ # Brushed selector plate and a bakelite intercom with a brass grille.
+ face(13,0,54,8,23,56);face(14,0,53,6,21,1)
+ for i in range(5):
+  for j in range(2):face(15+j*3,0,48-3*i,1,1,23 if i==2 and j==0 else 7)
+ face(15,0,51,4,1,19)
+ face(0,13,48,7,12,40,True);face(0,14,47,5,10,56,True)
+ for z in (45,43,41):face(0,15,z,3,1,40,True)
+ face(0,16,39,1,1,20,True)
+ put('cab')
+
 floor()
+lift_car()
 for n in ['transom','signal0','signal1','signal2','plaster','glass','door','locked','open','clock','vent','id1','id2','id3','light']:wall(n)
 for n in ['tape','cpu','core','cards','bank','files']:cabinet(n)
 for n in ['divider','divider_red','desk','phone','console','gauge','reader','printer','chair','chair_blue','plant','paper']:object_tile(n)
