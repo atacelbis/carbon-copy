@@ -4,6 +4,7 @@ const center=(x,y,s,c,z=1)=>print(x-(measure(s,z)>>1),y,s,c,z)
 const right=(x,y,s,c,z=1)=>print(x-measure(s,z),y,s,c,z)
 function rectHit(x,y,w,h,fn){slots.push({x,y,w,h,fn})}
 function button(x,y,s,c,fn){
+ s=hint(s)
  print(x,y,s,c)
  rectHit(x-3,y-5,measure(s)+7,18,fn)
 }
@@ -255,7 +256,7 @@ function title(){
  print(29,178,'A NIGHT IN FIFTY STOREYS',gold)
  rule(28,198,216,slate)
  print(28,212,'16 OCT 1958    /    23.17',mint)
- box(28,237,215,25,red);center(136,246,saved?'E   Continue   /   '+floorCode(saved.id%100):'E   Begin night shift',ink)
+ box(28,237,215,25,red);center(136,246,hint(saved?'E   Continue   /   '+floorCode(saved.id%100):'E   Begin night shift'),ink)
  rectHit(28,237,215,25,()=>key('e'))
  if(saved)button(28,273,'N   New investigation',cream,()=>key('n'))
  button(28,306,muted?'Q   Sound off':'Q   Sound on',mint,()=>key('q'))
@@ -302,7 +303,7 @@ function liftScreen(){
  print(24,269,floorCode(floorPick)+'   '+floorName(floorPick),cream,2)
  const limit=nextGate()
  print(24,293,access(floorPick)?rankAt(floorPick).title+'   /   '+rankAt(floorPick).person+'      * Current lead':'Locked. Next clearance at '+floorCode(limit)+' / '+recordPlace(limit),access(floorPick)?mint:gold)
- button(24,319,'E   Go',gold,()=>key('e'));print(95,319,'W S  Floor    A D  Bank',paper)
+ button(24,319,'E   Go',gold,()=>key('e'));print(95,319,padActive?'↑ ↓  Floor    L R  Bank':'W S  Floor    A D  Bank',paper)
  button(282,319,'M   Book',mint,()=>key('m'));button(387,319,'ESC  Exit',mint,()=>key('escape'))
 }
 function ride(t){
@@ -397,13 +398,13 @@ function pin(){
   box(161+i*57,118,45,47,ink)
   print(174+i*57,131,code[i]||((i===code.length)?String(digit):'-'),code[i]?cream:gold,3)
  }
- center(240,183,error||'Type three digits or use the keys below.',error?gold:mint)
+ center(240,183,error||(padActive?'Choose each digit with ↑ ↓ and press A.':'Type three digits or use the keys below.'),error?gold:mint)
  for(let i=0;i<10;i++){
   box(70+34*i,207,30,24,digit===i?gold:slate)
   center(85+i*34,216,''+i,digit===i?ink:cream)
   rectHit(70+34*i,207,30,24,()=>key(String(i)))
  }
- print(67,252,'W S  Select    E  Enter    A  Erase',paper)
+ print(67,252,padActive?'↑ ↓  Select    A  Enter    L  Erase':'W S  Select    E  Enter    A  Erase',paper)
  button(67,284,'M  Check notebook',gold,()=>key('m'));button(345,284,'ESC  Back',mint,()=>key('escape'))
 }
 function mapPage(){
@@ -434,12 +435,12 @@ function mapPage(){
   if(planRoom===room.id&&x===i&&y===j)box(Math.floor(u+size/2)-3,Math.floor(v+size/2)-3,7,7,rust)
  }
  print(221,98,floorCode(r.f)+'  '+r.name,ink)
- print(28,284,'W/S  Browse   Gold  Filed',rust)
+ print(28,284,padActive?'↑ ↓  Browse   Gold  Filed':'W/S  Browse   Gold  Filed',rust)
  print(221,284,'L Lift  D Door  * Record  Red You',ink)
 }
 function organisation(){
  print(29,81,'ORDER 6     /     WHO ANSWERS TO WHOM',slate)
- right(446,81,'E   Read evidence',rust)
+ right(446,81,hint('E   Read evidence'),rust)
  world.ranks.forEach((r,i)=>{
   const u=27+11*(3-i),v=96+52*(3-i),w=425-u+25
   const filed=has(r.record)
@@ -455,7 +456,7 @@ function organisation(){
 }
 function book(){
  box(9,9,462,334,paper);rectHit(400,14,60,20,()=>key('m'))
- print(26,22,'VALE   /   FIELD BOOK',ink,2);right(450,25,'M  Close',rust)
+ print(26,22,'VALE   /   FIELD BOOK',ink,2);right(450,25,hint('M  Close'),rust)
  ;['MAP','FINDINGS','ITEMS','TASKS','HIERARCHY'].forEach((s,i)=>{
   const u=25+i*86;box(u,50,84,20,i===tab?rust:slate)
   center(u+42,56,s,cream)
@@ -481,7 +482,7 @@ function book(){
  button(291,324,'↑',rust,()=>key('w'))
  button(328,324,'↓',rust,()=>key('s'))
  rule(25,314,429,sky)
- print(28,324,'A D   Tabs     W S   Browse     E   Read',ink)
+ print(28,324,padActive?'L R   Tabs     ↑ ↓   Browse     A   Read':'A D   Tabs     W S   Browse     E   Read',ink)
  right(450,324,num(state.found.length)+' / '+Object.keys(world.entries).length,rust)
 }
 function decision(){
@@ -495,12 +496,16 @@ function decision(){
   print(55,y+10,locked?'?  '+(i===2?'Look behind the Foundation portrait on 43':'Try the pneumatic return on 33'):(on?'>  ':'   ')+s,on?cream:ink)
   rectHit(43,y,394,27,()=>{if(choice===i)key('e');else choice=i})
  })
- print(44,270,'W S  Choose     E  Review     M  Notebook',ink)
+ print(44,270,padActive?'↑ ↓  Choose     A  Review     X  Notebook':'W S  Choose     E  Review     M  Notebook',ink)
  button(44,296,'ESC  Leave the line open and keep exploring',rust,()=>key('escape'))
 }
 function draw(){
- updateControls()
  if(!ready)return
+ if(!nativeSwitch)updateControls()
+ paint()
+ if(nativeSwitch)present()
+}
+function paint(){
  slots=[];box(0,0,480,352,ink)
  const t=performance.now()
  if(mode==='title')title()
@@ -529,14 +534,16 @@ function draw(){
   }
   if(mode==='confirm')modal(world.endings[choice][0],'The machine offers no receipt. The hearing clerk will act on the next instruction.\n\nSend this instruction?','E    Confirm transmission')
   if(mode==='intro'){
-   const help=touchLayout.matches?
+   const help=padActive?
+    'Use the stick or D-pad. Walk right along the carpet to the green door. Press A to enter. Look for a gold mark. X opens my notebook.':
+    touchLayout.matches?
     'Tap the green door, then the gold mark. Hold an arrow to walk. Use inspects nearby objects. Book opens my notebook.':
     'WASD / arrows to walk. E to use a nearby object. Follow the green door, then look for a gold mark. M opens my notebook. Q toggles sound.'
    modal('16 OCTOBER 1958',"I'm Dr E. Vale. I came up from the soundproof laboratory under River Street to find 312 empty desks. The night porter left his hat on the bell.\n\n"+help,'E    Enter Meridian')
   }
   if(mode==='reset')modal('New investigation','Replace the current notebook and ending history on this device?','E    Start over')
   if(mode==='pause'){
-   modal('After hours','WASD / arrows    Walk or browse\nE    Inspect or confirm      M    Field book\nQ    Sound '+(muted?'off':'on')+'\n\n'+(durable?'Your progress saves in this browser.':'Storage unavailable. Keep this tab open.'),'E    Resume')
+   modal('After hours',(padActive?'Stick or D-pad    Walk or browse\nA    Inspect or confirm      X    Field book\n-    Sound ':'WASD / arrows    Walk or browse\nE    Inspect or confirm      M    Field book\nQ    Sound ')+(muted?'off':'on')+'\n\n'+(durable?(nativeSwitch?'Your progress saves to the SD card.':'Your progress saves in this browser.'):'Storage unavailable. Keep playing to retry.'),'E    Resume')
    button(64,213,'J    Music '+(musicOff?'off':'on')+'    /    '+radio[currentStation()].name,rust,()=>key('j'))
    button(64,230,'N   Title screen',pine,()=>key('n'))
   }
@@ -551,54 +558,6 @@ function key(c){
  if(before!==mode||loc!==room?.id){pressed.clear();travel=[]}
  lastKey=performance.now();draw()
 }
-const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d',Enter:'e',' ':'e',Backspace:'Backspace'}
-document.addEventListener('keydown',e=>{
- const c=aliases[e.key]||e.key.toLowerCase()
- if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrqj0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
- e.preventDefault()
- if(e.repeat)return
- if(dirs[c])pressed.add(c)
- key(c)
-})
-document.addEventListener('keyup',e=>pressed.delete(aliases[e.key]||e.key.toLowerCase()))
-window.addEventListener('blur',()=>pressed.clear())
-// Keep the same input path for a touch, a mouse click and a keystroke.
-const pad=[...document.querySelectorAll('#pad button')]
-const [bookButton,useButton,backButton,soundButton]=document.querySelectorAll('#actions button')
-const touchLayout=matchMedia('(any-pointer:coarse),(hover:none)')
-let controlState=''
-function updateControls(){
- const stateKey=[mode,muted,musicOff,!!saved,page].join('/')
- if(stateKey===controlState)return
- controlState=stateKey
- const angles=mode==='play'?[225,315,135,45]:[180,270,90,0]
- pad.forEach((b,i)=>b.style.setProperty('--angle',angles[i]+'deg'))
- function bind(b,k,label){b.dataset.k=k;b.textContent=label}
- const use={title:saved?'Resume':'Start',intro:'Enter',ride:'Skip',pause:'Resume',book:'Read',
-  note:'Done',meeting:'Reply',lift:'Go',decision:'Select',confirm:'Send',reset:'Reset',ending:'Return'}
- bind(useButton,'e',use[mode]||'Use')
- bind(backButton,'escape',mode==='play'?'Pause':mode==='ending'?'Title':'Back')
- if(mode==='pause')bind(backButton,'n','Title')
- if(mode==='title'&&saved)bind(bookButton,'n','New')
- else if(mode==='note'&&wire[page])bind(bookButton,'r','Replay')
- else if(['title','pause','ride','intro','note'].includes(mode))bind(bookButton,'j',musicOff?'Music +':'Music −')
- else bind(bookButton,'m',mode==='book'?'Close':'Book')
- bind(soundButton,'q',muted?'Unmute':'Mute')
-}
-for(const b of document.querySelectorAll('nav button')){
- const c=b.dataset.k
- if(!dirs[c]){b.onclick=()=>key(b.dataset.k);continue}
- b.onpointerdown=e=>{
-  if(e.button!==0)return
-  b.setPointerCapture(e.pointerId)
-  pressed.add(c);key(c)
- }
- b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>pressed.delete(c)
- // Assistive technology can activate a button without a pointer event.
- b.onclick=e=>{if(e.detail===0)key(c)}
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pressed.clear()})
-
 // A click on an object walks to the closest reachable side. Stop before using
 // the object if the player changes direction or opens a menu.
 function approach(tx,ty,useIt){
@@ -616,32 +575,8 @@ function approach(tx,ty,useIt){
   }
  }
 }
-canvas.addEventListener('wheel',e=>{
- if(mode==='book'||mode==='lift'){
-  e.preventDefault()
-  key((e.deltaY>0)===(mode==='book')?'s':'w')
- }
-},{passive:false})
-canvas.addEventListener('click',e=>{
- if(!ready)return
- audioOn()
- const r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)*480/r.width,v=(e.clientY-r.top)*352/r.height
- for(const s of slots.slice().reverse())if(u>=s.x&&u<s.x+s.w&&v>=s.y&&v<s.y+s.h){s.fn();draw();return}
- if(mode!=='play')return
- if(v>303){key('e');return}
- for(const [i,j,k] of room.points){
-  const [a,b]=xy(i,j)
-  const wall=room.walls.some(([l,m])=>i===l&&j===m)
-  if(Math.abs(u-a-(wall?(i?10:-10):0))<19&&v<=b+9&&v>=b-(wall?95:k==='exit'?8:51)){
-   approach(i,j,true);return
-  }
- }
- const [a,b]=xy(0,0),i=Math.round((u-a)/50+(v-b)/25),j=Math.round((v-b)/25-(u-a)/50)
- if(passable(i,j))approach(i,j,false)
- else if(room.objs.some(([l,m])=>l===i&&m===j))approach(i,j,true)
-})
 function tick(){
- if(!ready||document.hidden)return
+ if(!ready||(!nativeSwitch&&document.hidden))return
  music()
  const c=[...pressed].at(-1)
  if(performance.now()-lastKey>=pace){
@@ -656,13 +591,6 @@ function tick(){
  if(mode==='play'){ambience();draw()}
  else if(mode==='ride'||mode==='note'&&voice&&!voice.paused)draw()
 }
-Promise.all(Object.keys(images).map(async n=>{
- const img=new Image();img.src='data:image/png;base64,'+images[n]
- await img.decode();images[n]=img
-})).then(()=>{ready=true;draw();setInterval(tick,32)}).catch(err=>{
- print(15,144,'File damaged. Please extract a fresh copy.',cream);console.error(err)
-})
-
 function meeting(){
  const event=world.meetings[room.index]
  box(24,26,432,300,paper);box(24,26,432,6,rust)
@@ -681,7 +609,7 @@ function meeting(){
   print(53,y+9,(i===answer?'>   ':'    ')+s,i===answer?cream:ink)
   rectHit(40,y,399,26,()=>{if(answer===i)key('e');else answer=i})
  })
- print(42,298,'W S    Choose',slate)
+ print(42,298,padActive?'↑ ↓    Choose':'W S    Choose',slate)
  button(141,298,'E    Reply',rust,()=>key('e'))
  button(239,298,'M   Field book',slate,()=>key('m'))
  button(358,298,'ESC   Leave',slate,()=>key('escape'))

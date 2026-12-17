@@ -58,6 +58,10 @@ button[data-k=e]:active{background:#ed7465}
 <script>
 'use strict'
 const world=WORLD_JSON,images=IMAGE_JSON,wire=WIRE_JSON,tracks=TRACKS_JSON,bounds=BOUNDS_JSON
+const nativeSwitch=false
+const surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
+const announce=text=>{document.getElementById('read').textContent=text}
+const saveStore={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
 ctx.imageSmoothingEnabled=false
 const ink='#1b2c34',cream='#f5f1d9',paper='#e5e7d5',mint='#9fbfbb',sky='#7198a0',red='#ed7465',rust='#973f37',gold='#f6dc9a',pine='#315951',steel='#304650',slate='#526f76'
@@ -75,5 +79,7 @@ LETTERING_JS
 SCORE_JS
 GAME_JS
 MACHINES_JS
+GAMEPAD_JS
 RENDER_JS
+BROWSER_JS
 </script></html>

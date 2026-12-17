@@ -41,23 +41,27 @@ function measure(s,z=1){
  for(const c of ascii(s))w+=(glyphs[c]||glyphs['?']).advance
  return Math.max(0,w-1)*z
 }
+// One strip per ink colour keeps the console's canvas count small.
+const stripWidth=Object.values(glyphs).reduce((sum,g)=>{
+ g.offset=sum
+ return sum+g.advance
+},0)
 function print(x,y,s,color=cream,z=1){
- let tiles=fontCache.get(color)
- if(!tiles){
-  tiles={}
-  for(const [ch,{rows,width,advance}] of Object.entries(glyphs)){
-   const g=document.createElement('canvas');g.width=advance;g.height=9
-   const c=g.getContext('2d');c.fillStyle=color
-   const pad=Math.floor((advance-width)/2)
+ let strip=fontCache.get(color)
+ if(!strip){
+  strip=surface(stripWidth,9)
+  const c=strip.getContext('2d');c.fillStyle=color
+  for(const {rows,width,advance,offset} of Object.values(glyphs)){
+   const pad=offset+Math.floor((advance-width)/2)
    for(let j=0;j<rows.length;j++)for(let i=0;i<width;i++)
     if(rows[j]&(1<<(width-i-1)))c.fillRect(i+pad,j,1,1)
-   tiles[ch]=g
   }
-  fontCache.set(color,tiles)
+  fontCache.set(color,strip)
  }
  for(const ch of ascii(s)){
-  const tile=tiles[ch]||tiles['?']
-  ctx.drawImage(tile,Math.round(x),Math.round(y),tile.width*z,9*z);x+=tile.width*z
+  const {offset,advance}=glyphs[ch]||glyphs['?']
+  ctx.drawImage(strip,offset,0,advance,9,Math.round(x),Math.round(y),advance*z,9*z)
+  x+=advance*z
  }
 }
 function wrap(s,width){

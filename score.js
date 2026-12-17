@@ -1,7 +1,7 @@
 let ac=null,bus,voice=null,beat=0,nextBeat=0
 let musicOff=!!read('cc-radio-off'),program='',channel=null,bank=null
 function audioOn(){
- if(muted||!window.AudioContext)return
+ if(muted||!globalThis.AudioContext)return
  if(!ac){
   ac=new AudioContext()
   bus=ac.createGain();bus.gain.value=.52;bus.connect(ac.destination)
@@ -11,8 +11,11 @@ function audioOn(){
 }
 function tone(f,h=.1,v=.08,type='sine',at=0){
  if(!ac||muted)return
- const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain()
- o.type=type;o.frequency.value=f
+ const t=ac.currentTime+at,g=ac.createGain()
+ const o=nativeSwitch?ac.createBufferSource():ac.createOscillator()
+ if(nativeSwitch){
+  o.buffer=bank[type]||bank.keys;o.loop=true;o.playbackRate.value=f*64/ac.sampleRate
+ }else{o.type=type;o.frequency.value=f}
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01)
  g.gain.exponentialRampToValueAtTime(.0001,t+h+.01)
  o.connect(g);g.connect(bus);o.start(t);o.stop(t+h+.03)
@@ -23,7 +26,11 @@ function speak(id){
  hush()
  if(muted||!wire[id])return
  tone(830,.14);tone(455,.13,.05,'sine',.12)
- voice=new Audio('data:audio/mpeg;base64,'+wire[id]);voice.onended=draw;voice.onplaying=draw;voice.play().catch(()=>{})
+ const track=voice=new Audio(nativeSwitch?wire[id]:'data:audio/mpeg;base64,'+wire[id])
+ track.onended=draw
+ const play=()=>{if(voice===track)track.play().catch(()=>{})}
+ if(nativeSwitch)track.oncanplaythrough=play
+ else play()
 }
 function toggleSound(){
  muted=!muted;store('cc-silent',muted)
@@ -97,6 +104,14 @@ function makeBank(context){
    wave[i]=Math.round(v*127)/128
   }
   out[name]=b
+ }
+ if(nativeSwitch){
+  for(const shape of ['square','triangle','sine']){
+   const b=context.createBuffer(1,64,context.sampleRate),wave=b.getChannelData(0)
+   for(let i=0;i<64;i++)wave[i]=shape==='square'?(i<32?1:-1):
+    shape==='triangle'?1-4*Math.abs(i/64-.5):Math.sin(i*Math.PI/32)
+   out[shape]=b
+  }
  }
  return out
 }

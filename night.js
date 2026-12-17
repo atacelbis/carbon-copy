@@ -1,8 +1,8 @@
 // The investigation is a set of physical records. No completed entry is consumed.
 const slot='meridian-1958-v1'
 let durable=true
-function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
-function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{durable=false}}
+function read(k){try{return JSON.parse(saveStore.getItem(k))}catch{return null}}
+function store(k,v){try{saveStore.setItem(k,JSON.stringify(v))}catch{durable=false}}
 const num=n=>String(n).padStart(2,'0')
 const officer=id=>world.ranks.find(r=>r.record===id)
 const floorOf=id=>officer(id)?.floor??(id%100)
@@ -81,7 +81,7 @@ function begin(resume){
  enter(resume?state.id:1,resume?[state.x,state.y]:null)
  if(!resume)mode='intro'
 }
-function inform(s){notice=s;until=performance.now()+3300;document.getElementById('read').textContent=s}
+function inform(s){notice=s;until=performance.now()+3300;announce(s)}
 function station(){
  return room.objs.find(([a,b,n])=>near(a,b)&&/^(reader|desk|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
 }
@@ -119,12 +119,12 @@ function prompt(){
  }
  const text={suite:has(room.f)?'Enter '+localBoss().room:'Locked / use the machine first',lift:'Call the lift',office:'Enter '+floorName(room.f),exit:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
  record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],reader:'Punch a blank card',desk:'Take a sip of coffee'}
- return 'E  /  '+(text[t]||'Inspect '+t)
+ return hint('E  /  ')+(text[t]||'Inspect '+t)
 }
 function showNote(id,from){
  page=id;backTo=from;mode='note';pressed.clear()
  speak(id)
- document.getElementById('read').textContent=world.entries[id][1]+'. '+entryText(id)
+ announce(world.entries[id][1]+'. '+entryText(id))
 }
 function collect(id){
  if(!has(id)){
@@ -251,7 +251,7 @@ function noteClose(){
  if(page===50){mode='decision';choice=0;return}
  mode='play'
  if(point('suite'))inform('Side door released. Enter the '+localBoss().room+'.')
- if(point('passage')&&has(page))inform('E  /  A narrow opening leads to '+world.annex[room.f]+'.')
+ if(point('passage')&&has(page))inform(hint('E  /  A narrow opening leads to ')+world.annex[room.f]+'.')
 }
 function openBook(){
  bookFrom=mode;mode='book';tab=0;planRoom=room.id;lineIndex=0;pressed.clear()
