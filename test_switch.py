@@ -58,7 +58,7 @@ def run(p):
     def boot():
         pg.goto(URL)
         pg.add_script_tag(content=HOST+(ROM/'main.js').read_text(encoding='utf8'))
-        pg.add_script_tag(content=WALKER.replace('key(','send('))
+        pg.add_script_tag(content=WALKER.replace('key(','send(')+'\nexploreWings=true')
         pg.wait_for_function("typeof ready!=='undefined' && ready",timeout=6000)
     def shot(name):
         if '--gallery' in sys.argv:
@@ -79,7 +79,7 @@ def run(p):
          check(mode==='play','resume')
         """)
         shot('lobby')
-        pg.evaluate("go('office');hit(1);go('record');hit(1);check(mode==='note'&&has(1),'first file')")
+        pg.evaluate("visitWing(1);go('office');hit(1);go('record');hit(1);check(mode==='note'&&has(1),'first file')")
         pg.evaluate("hit(7);check(zoomed,'zoom');hit(13);check(zoomY>0,'pan');hit(0);check(mode==='note'&&!zoomed,'close zoom')")
         pg.evaluate("hit(1);hit(3);hit(4);check(tab===4,'left tab');hit(5);hit(3);leave();visit(2);visit(3);floor(6);go('record');hit(1)")
         pg.wait_for_function('voice && !voice.paused',timeout=5000)
@@ -103,9 +103,9 @@ def run(p):
         pg.evaluate("""
          hit(3);visit(50)
          for(let i=0;i<4;i++)transmit(i)
-         check(state.ends.length===4&&state.found.length===57&&state.seen.length===107,'full game')
+         check(state.ends.length===4&&state.found.length===57&&state.seen.length===157,'full game')
         """)
-        print('Controller walkthrough passed. All 107 spaces, 57 records, 4 endings, sound, zoom and save reload.')
+        print('Controller walkthrough passed. All 157 spaces, 57 records, 4 endings, sound, zoom and save reload.')
     finally:
         browser.close()
         assert not errors,errors[:3]

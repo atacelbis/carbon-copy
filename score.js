@@ -193,7 +193,7 @@ function music(){
   program=id;nextBeat=now;beat=song.cursor
  }
  const level=musicOff||mode==='pause'?0:voice&&!voice.paused?.055:
-  mode==='note'||mode==='book'?.14:id==='car'?.62:id==='opening'?.42:room?.id>=200?.07:.31
+  mode==='note'||mode==='book'?.14:id==='car'?.62:id==='opening'?.42:room?.id>=200&&!room.wing?.07:.31
  if(channel.volume!==level){
   channel.volume=level;channel.gain.setTargetAtTime(level,now,.07)
  }

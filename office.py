@@ -249,12 +249,12 @@ def validate(room,reachable):
     assert pieces.keys()<=set(map(tuple,room['blocked'])),key
     facing={sprite(model,d):delta for model in (*seats,*desks,'bench','journal')
             for d,delta in directions.items()}
-    tables={'crossword','phone','counter','log','board','reader','gauge','radio','roster','photo',*desks}
+    tables={'console','crossword','phone','counter','log','board','reader','gauge','radio','roster','photo',*desks}
     for (x,y),name in pieces.items():
         target=(key,x,y,name)
         kind=name.split('_')[0]
         assert kind not in ('chair','club','desk'),target
-        if kind in ('cards','files','bank','cpu','core','tape'):
+        if kind in ('cards','files','bank','cpu','core','tape','selector','channel','diskpack'):
             front=(x+1,y) if name.endswith('_L') else (x,y+1)
             assert front in reachable,(target,'blocked cabinet front',front)
         if kind!='board': # A continuous conference table can be flanked on both sides.
@@ -265,7 +265,7 @@ def validate(room,reachable):
         if kind in seats:
             surface=pieces.get(ahead,'')
             assert surface.split('_')[0] in tables,(target,surface)
-            if surface in ('reader','phone','gauge','reader_L','phone_L'):
+            if surface in ('console','reader','phone','gauge','reader_L','phone_L'):
                 assert (dx,dy)==directions['w' if surface.endswith('_L') else 'n'],target
         elif kind in desks:
             operator=pieces.get((x-dx,y-dy),'')

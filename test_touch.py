@@ -37,7 +37,7 @@ def run(browser):
     pg.wait_for_function('x>=room.start[0]+2',timeout=2000)
     client.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
     pg.wait_for_function('!pressed.size && !move',timeout=2000)
-    scene(374,164)
+    scene(326,180)
     pg.wait_for_function("room.id===101",timeout=5000)
     scene(253,125)
     pg.wait_for_function("mode==='note' && has(1)",timeout=5000)

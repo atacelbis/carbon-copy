@@ -29,6 +29,12 @@ with sync_playwright() as p:
         pg.keyboard.press('Escape')
         pg.clock.run_for(400)
         assert pg.evaluate('x')==origin+3
+        # Reach A with a fast step + use. Wait until the foot lands to enter.
+        pg.keyboard.press('d')
+        pg.keyboard.press('Enter')
+        assert pg.evaluate('room.id===1 && x===6 && useNext')
+        pg.clock.run_for(220)
+        assert pg.evaluate('room.id===101 && !turn && !useNext')
         pg.close()
     browser.close()
     print('Rapid taps, queued reversal, pause and reduced motion passed.')

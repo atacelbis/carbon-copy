@@ -13,25 +13,41 @@ def wall(kind,f):
   p(0,14,25,2,2);p(0,11,25,1,56);p(0,2,25,2,2)
   return
  if kind in ('lift','express'):
+  # Recessed stainless leaves set in blackened steel. A sliver of
+  # the illuminated walnut car shows only when the leaves retract.
   express=kind=='express'
-  p(0,75,25,75,2);p(1,74,23,73,56)
-  p(2,65,21,65,0);p(3,63,19,61,42)
-  p(5,63,15,56,44);p(5,62,15,3,14)
-  for x in (7,12,17):p(x,56,1,49,43)
-  p(3,26,19,2,40);p(3,27,19,1,22);p(3,7,19,6,40)
-  gap=[0,1,2,4,6,8,9,10][f]
+  p(0,75,25,75,0);p(0,74,25,2,4)
+  p(1,65,23,65,5);p(2,64,21,63,0)
+  p(3,61,19,57,40)
+  for i in range(4,21,3):p(i,60,2,54,41)
+  p(3,61,19,3,23);p(3,27,19,2,56);p(3,28,19,1,58)
+  p(3,6,19,4,16)
+  gap=[0,0,1,3,5,7,9,10][f]
   for i in range(20):
    if 10-gap<=i<10+gap:continue
-   p(2+i,63,1,62,(42 if i<10 else 41) if express else (7 if i<10 else 6))
-   if (i+gap if i<10 else i-gap) in [1,2,6,13,14,18]:p(2+i,63,1,62,56 if express else 11)
-   if i==9-gap:p(2+i,63,1,62,3)
-  p(0,2,25,2,3);p(1,2,23,1,22)
-  p(4,73,17,7,1)
-  for j in range(5):p(6+j*3,71,2,3,23 if j==2 else 6)
-  if express:
-   p(1,74,1,73,23);p(22,74,1,73,23)
-   for z in (54,26,7):p(3,z,19,1,56)
-  p(23,34,2,6,1);p(23,33,2,2,38)
+   u=i+gap if i<10 else i-gap
+   c=(44 if express else 29) if u<10 else (60 if express else 5)
+   p(3+i,62,1,60,c)
+   if u in (0,9,10,19):p(3+i,62,1,60,2)
+   if u in (1,7,11,14,15):p(3+i,62,1,60,45 if express else 30 if u<10 else 6)
+   if u not in (0,9,10,19):p(3+i,55-u//2,1,4,58 if express else 30 if u<10 else 11)
+  p(2,2,21,2,4);p(2,2,21,1,14)
+  p(5,74,15,9,0)
+  p(23,35,2,7,7);p(23,34,1,2,20);p(23,31,1,1,1)
+  return
+ if kind in ('portalA','portalB'):
+  # Flush pivot doors with an inset vertical wired-glass light.
+  first=kind=='portalA'
+  p(0,75,25,75,1);p(1,66,23,66,0);p(2,65,21,64,5)
+  p(3,63,19,62,1);p(4,61,17,3,13);p(3,2,19,2,7)
+  w=[19,18,16,13,10,6,4,2][f]
+  p(22-w,63,w,62,33 if first else 41)
+  if w>4:
+   p(22-w,63,1,61,35 if first else 43)
+   p(23-w,36,1,14,58)
+  if w>8:
+   p(15,56,5,34,1);p(16,55,3,32,29)
+   for z in range(25,54,4):p(16,z,3,1,27)
   return
  if kind=='pillar':
   block(0,0,0,8,7,75,7,5,3);face(1,7,75,2,75,11)
@@ -250,8 +266,8 @@ def item(kind,f):
   for i in range(6):top(6+i*2,8+(i*3)%6,18,1,2,1)
 
 static=['jobboard','frost','battens','insignia','club','lamp','credenza','redbox','roster','globe','sill','dispatch','portrait','pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
-moving=['express','calder','lyle','lift','tube','water','fan','film','scope']
-walls=['jobboard','frost','battens','insignia','express','sill','portrait','lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
+moving=['portalA','portalB','express','calder','lyle','lift','tube','water','fan','film','scope']
+walls=['portalA','portalB','jobboard','frost','battens','insignia','express','sill','portrait','lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
 def make():
  sheet=Image.new('RGBA',(400,108*(len(static)+len(moving))))
  for j,n in enumerate(static+moving):

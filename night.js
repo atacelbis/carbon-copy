@@ -63,7 +63,7 @@ function enter(id,where){
  if(!passable(x,y)||state.layout!==3)[x,y]=room.start
  state.layout=3
  if(!state.seen.includes(id))state.seen.push(id)
- face=id>100?'back':'front';flip=false;action=move=null;travel=[];notice=''
+ face=id>100&&!room.wing?'back':'front';flip=false;action=move=null;travel=[];notice=''
  changed=performance.now();mode='play';pressed.clear();panels={};save()
 }
 function begin(resume){
@@ -79,14 +79,21 @@ function begin(resume){
    if(has(r.floor)&&[53,54].includes(r.record))state.prior.push(r.record)
   }
  }
- enter(resume?state.id:1,resume?[state.x,state.y]:null)
+ // Coordinates from the earlier, differently sized halls do not transfer.
+ const restore=resume&&(state.halls||state.id>=100)
+ state.halls=true
+ enter(resume?state.id:1,restore?[state.x,state.y]:null)
  if(!resume)mode='intro'
 }
 function inform(s){notice=s;until=performance.now()+3300;announce(s)}
 function station(){
- return room.objs.find(([a,b,n])=>near(a,b)&&/^(reader|desk|typing|writing|banker|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
+ return room.objs.find(([a,b,n])=>near(a,b)&&/^(selector|diskpack|channel|reader|desk|typing|writing|banker|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
 }
-const asides={water:'A single bubble rises. Someone left two paper cups nested together.',
+const asides={
+ selector:'The register lights spell 312. My employee number.',
+ channel:'A relay closes somewhere beyond the glass. Then another.',
+ diskpack:'The label reads PAYROLL. Someone scraped off the date.',
+ water:'A single bubble rises. Someone left two paper cups nested together.',
  coat:'A streetcar transfer falls out of the pocket. No return fare.',
  fan:'A thread tied to the cage turns in the draught.',
  lunch:'The apple is still white where someone bit it.',
@@ -113,13 +120,17 @@ function focus(){
 function prompt(){
  const [t]=focus()
  if(!t){
-  if(room.id<100)return 'Enter '+floorName(room.f)+' through the green door.'
+  if(room.landing)return 'A   '+floorName(room.f)+'      B   '+world.rooms[500+room.f].name
+  if(room.wing)return 'HALL   Lifts      A   '+floorName(room.f)
   if(point('suite')&&has(room.index)&&!has(localBoss().record))return 'The side door is open. Enter the '+localBoss().room+'.'
   if(has(room.index))return 'Filed. Return to the exit arrow.'+(point('passage')?' Red marks a passage.':'')
   return 'Find the gold marker. Return at the floor arrow.'
  }
- const text={suite:has(room.f)?'Enter '+localBoss().room:'Locked / use the machine first',lift:'Step into Car 01',office:'Enter '+floorName(room.f),exit:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
- record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],reader:'Punch a blank card',desk:'Take a sip of coffee'}
+ const text={suite:has(room.f)?'Enter '+localBoss().room:'Locked / use the machine first',lift:'Step into Car 01',office:'Enter '+floorName(room.f),
+ wing:'Explore '+world.rooms[500+room.f].name,lobby:'Return to lift lobby',
+ exit:state.viaWing===room.f&&room.id<200?'Back to '+world.rooms[500+room.f].name:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
+ record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],selector:'Inspect selector console',channel:'Inspect channel cabinet',diskpack:'Inspect disk pack',
+ reader:'Punch a blank card',desk:'Take a sip of coffee'}
  return hint('E  /  ')+(text[t]||'Inspect '+t)
 }
 function showNote(id,from){
@@ -203,7 +214,12 @@ function use(){
   const next=floorOf(task()[0])
   floorPick=access(next)?next:room.f
   boardLift()
- }else if(t==='office'){tone(248);enter(100+room.f)}
+ }else if(t==='wing'){tone(216);enter(500+room.f)}
+ else if(t==='lobby'){tone(216);enter(room.f,[8,1])}
+ else if(t==='office'){
+  state.viaWing=room.wing?room.f:0
+  tone(248);enter(100+room.f)
+ }
  else if(t==='suite'){
   if(!has(room.f)){inform('Locked. Use the marked machine in this room first.');tone(120);return}
   tone(265);enter(300+room.f)
@@ -215,8 +231,10 @@ function use(){
    enter(office.id,[a+1,b])
   }
   else{
-   const [u,v]=world.rooms[room.f].points[1]
-   enter(room.f,u===0?[1,v]:[u,1])
+   const target=state.viaWing===room.f?500+room.f:room.f
+   const [u,v]=world.rooms[target].points[1]
+   state.viaWing=0
+   enter(target,u===0?[1,v]:[u,1])
   }
  }else if(t==='passage'){tone(103,.65,.12);enter(200+room.f)}
  else if(t==='record')investigate()
@@ -230,8 +248,8 @@ function walk(c){
  const [dx,dy]=dirs[c],a=x+dx,b=y+dy
  face=dx+dy<0?'back':'front';flip=dx-dy<0;action=null;notice=''
  if(!passable(a,b)){
-  if(room.id>=100&&x===room.start[0]&&y===room.start[1]&&dy===1)use()
-  else if(room.points.some(([u,v,t])=>u===a&&v===b&&['office','lift','suite'].includes(t)))use()
+  if(point('exit')&&x===room.start[0]&&y===room.start[1]&&dy===1)use()
+  else if(room.points.some(([u,v,t])=>u===a&&v===b&&['office','lift','suite','wing','lobby'].includes(t)))use()
   return
  }
  const [u,v]=project(x,y)

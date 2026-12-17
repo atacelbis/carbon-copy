@@ -2,6 +2,9 @@ import art as a
 import motion
 import office
 office.draw_kit()
+import meridian
+meridian.make()
+for style in meridian.HALLS:meridian.lobby(style)
 from pathlib import Path
 from base64 import b64encode
 import json, sys, zipfile
@@ -12,6 +15,9 @@ for name,tile in a.assets.items():
 for pose in ('front','back'):
  for frame in range(3):
   for suffix in ('','_L'):
+   if pose=='front':
+    tile=a.assets[f'{pose}{frame}{suffix}']
+    assert all(tile.getpixel((x,y))[:3]==a.P[19] for y in range(57,70) for x in (24,25))
    box=a.assets[f'{pose}{frame}{suffix}'].getbbox()
    assert box[1]==42 and box[3]==93
    if frame==1:assert box==(18,42,32,93)
@@ -38,7 +44,7 @@ game=world.compile_all()
 Path('tower-plan.json').write_text(json.dumps(game['rooms'],indent=1))
 def encode(path):return b64encode(path.read_bytes()).decode('ascii')
 paths={p.stem:p for p in sorted(Path('tiles').glob('*.png'))}
-for name in ['motion','plaza','skyline','dawn']:
+for name in ['motion','plaza','skyline','dawn']+['hall_'+style for style in meridian.HALLS]:
  paths[name]=Path(name+'.png')
 images={n:encode(p) for n,p in paths.items()}
 bounds={}

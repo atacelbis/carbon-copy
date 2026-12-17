@@ -28,7 +28,7 @@ function follow(t){
  const f=move?1-Math.min(1,(t-move.start)/pace):0
  const ax=move?u+(move.u-u)*f:u,ay=move?v+(move.v-v)*f:v
  const extra=Math.max(0,room.w+room.h-15)
- if(room.gaps?.length>20&&room.id<100){
+ if(room.gaps?.length>20&&room.wing){
   panX=0;panY=32;return
  }
  const clamp=(n,b)=>Math.round(Math.max(-b,Math.min(b,n)))
@@ -38,7 +38,7 @@ function follow(t){
 function gap(r,i,j){return r.gaps?.some(([x,y])=>x===i&&y===j)}
 function project(a,b){
  return [240-Math.floor((room.w-room.h)*12.5)+(a-b)*25,
-   110+Math.round((15-room.w-room.h)*6.25)+Math.floor((a+b)*12.5)]
+   (room.landing==='grand'?132:110)+Math.round((15-room.w-room.h)*6.25)+Math.floor((a+b)*12.5)]
 }
 function sprite(src,col,row,u,v,mirror){
  ctx.save();ctx.translate(u,v)
@@ -53,7 +53,7 @@ function tile(n,u,v,t,mirror=false,phase=0){
  if(n==='tape'||n==='printer')frame(n,still?0:(Math.floor(t/(n==='tape'?120:240))+phase)%8,u,v,mirror)
  else if(n==='door')frame('door',phase,u,v,mirror)
  else if(world.extra.includes(n)){
-  const col=(n==='lift'||n==='express')?phase:world.animated.includes(n)?pulse%8:0
+  const col=['lift','express','portalA','portalB'].includes(n)?phase:world.animated.includes(n)?pulse%8:0
   sprite('plaza',col,world.extra.indexOf(n),u,v,mirror)
  }else ctx.drawImage(images[n+(mirror?'_L':'')],u-25,v-93)
 }
@@ -108,22 +108,23 @@ function showRoom(t){
  if(move&&t-move.start>=pace)move=null
  if(action&&t-action.start>=1440)action=null
  follow(t)
- for(let j=0;j<room.h;j++)for(let i=0;i<room.w;i++){
+ if(room.landing)ctx.drawImage(images['hall_'+room.landing],0,0)
+ else for(let j=0;j<room.h;j++)for(let i=0;i<room.w;i++){
   if(gap(room,i,j))continue
   const [u,v]=xy(i,j)
   if(i===room.w-1||j===room.h-1||gap(room,i+1,j)||gap(room,i,j+1)||gap(room,i+1,j+1))tile('floor_slate',u,v+8,t)
   let material=room.floor
-  if(room.id<100){
+  if(room.runner){
    const runner=room.runner.some(([a,b])=>a===i&&b===j)
    if(runner)material=room.f>40?'ivory':room.f<=10||room.f>30?'rust':'petrol'
   }
-  if(room.id>=200&&!room.private)material='cold'
+  if(room.id>=200&&!room.private&&!room.wing)material='cold'
   tile('floor_'+material,u,v,t)
  }
  if(room.id===349)rug()
  if(room.well)atrium()
- const give=room.id<100?room.points[1]:point('exit')
- if(room.id>=100){
+ const give=point('exit')
+ if(give){
   const [u,v]=xy(give[0],give[1])
   for(let i=0;i<9;i++)box(u+4-i,v-3+(i>>1),2,2,ink)
   box(u-5,v-3,2,6,ink);box(u-5,v+2,11,2,ink)
@@ -131,10 +132,14 @@ function showRoom(t){
  for(const [a,b,n,d] of room.walls){
   const [u,v]=xy(a,b)
   let phase=0
-  if(['lift','door'].includes(n)){
+  if(['lift','door','portalA','portalB'].includes(n)){
+   const panel=a+','+b
    const close=near(a,b)&&(!point('suite')||has(room.f))
-   const prev=panels[n]??0,limit=close?7:0
-   phase=panels[n]=still?limit:prev+Math.sign(limit-prev)
+   const prev=panels[panel]??0
+   // The cab leaves after dropping Vale off. Approach again to call it.
+   if(n==='lift'&&!close)panels.called=true
+   const limit=close&&(n!=='lift'||panels.called||!still&&t-changed<650)?7:0
+   phase=panels[panel]=still?limit:prev+Math.sign(limit-prev)
   }
   const open=room.id>100&&point('passage')&&has(room.index)&&point('record')[0]===a&&point('record')[1]===b
   const type=open?'wall_open':n==='lift'&&room.f>40?'express':
@@ -207,8 +212,8 @@ function showRoom(t){
   }
   ctx.globalAlpha=1
  }
- if(room.id>=100){
-  const [u,v]=xy(...give),label=room.id>=200?'BACK':'HALL'
+ if(give){
+  const [u,v]=xy(...give),label=room.id>=200?'BACK':state.viaWing===room.f?'B':'HALL'
   box(u-40,v+10,34,12,mint);center(u-23,v+12,label,ink)
   rectHit(u-43,v+7,40,19,()=>approach(give[0],give[1],true))
  }
@@ -233,7 +238,7 @@ function showRoom(t){
     rectHit(X-22,v-106,44,28,()=>approach(a,b,true))
     continue
    }
-   const label=k==='lift'?'LIFT':floorCode(room.f)
+   const label=k==='lift'?'LIFT':k==='lobby'?'HALL':floorCode(room.f)+(k==='wing'?' B':' A')
    const X=u+(a===0?-11:11)
    if(X<16||X>464||v-94<24||v>312){
     const px=Math.min(458,Math.max(22,X)),py=Math.min(284,Math.max(32,v-69))
@@ -242,7 +247,9 @@ function showRoom(t){
     rectHit(px-20,py,40,14,()=>approach(a,b,true))
     continue
    }
-   box(X-15,v-94,30,11,k==='lift'?gold:mint);center(X,v-92,label,ink)
+   const yLabel=v-(room.landing?91:94)
+   box(X-15,yLabel,30,11,k==='lift'?gold:k==='wing'?paper:mint);center(X,yLabel+2,label,ink)
+   rectHit(X-16,yLabel-2,32,18,()=>approach(a,b,true))
   }
  }
  box(0,0,480,24,steel);box(0,0,43,24,'#'+localBoss().color)
@@ -360,7 +367,7 @@ function mapPage(){
   center(u+14,v+4,seen?floorCode(i):'--',seen?cream:slate)
   if(has(i))box(u+24,v+1,3,3,gold)
   if(seen)rectHit(u,v,28,14,()=>{
-   const spaces=[i,i+100,i+200,i+300].filter(id=>state.seen.includes(id))
+   const spaces=[i,i+100,i+500,i+200,i+300].filter(id=>state.seen.includes(id))
    planRoom=spaces[(spaces.indexOf(planRoom)+1)%spaces.length]
   })
  }
@@ -373,12 +380,12 @@ function mapPage(){
   box(u,v,size-1,size-1,blocked?slate:'#c5cdbf')
   const point=r.points.find(([a,b])=>a===i&&b===j)
   if(point&&size<9)box(u,v,5,5,point[2]==='lift'?rust:gold)
-  else if(point)center(u+size/2,v+size/2-4,({lift:'L',record:'*',office:'D',exit:'D',suite:'D'})[point[2]],blocked?cream:ink)
+  else if(point)center(u+size/2,v+size/2-4,({lift:'L',record:'*',office:'A',wing:'B',lobby:'D',exit:'D',suite:'D'})[point[2]],blocked?cream:ink)
   if(planRoom===room.id&&x===i&&y===j)box(Math.floor(u+size/2)-3,Math.floor(v+size/2)-3,7,7,rust)
  }
  print(221,98,floorCode(r.f)+'  '+r.name,ink)
  print(28,284,padActive?'↑ ↓  Browse   Gold  Filed':'W/S  Browse   Gold  Filed',rust)
- print(221,284,'L Lift  D Door  * Record  Red You',ink)
+ print(221,284,'L Lift   A/B Routes   D Door   * File',ink)
 }
 function organisation(){
  print(29,81,'ORDER 6     /     WHO ANSWERS TO WHOM',slate)
@@ -494,10 +501,10 @@ function paint(){
   if(mode==='confirm')modal(world.endings[choice][0],'The machine offers no receipt. The hearing clerk will act on the next instruction.\n\nSend this instruction?','E    Confirm transmission')
   if(mode==='intro'){
    const help=padActive?
-    'Use the stick or D-pad. Walk right along the carpet to the green door. Press A to enter. Look for a gold mark. X opens my notebook.':
+    'Use the stick or D-pad. Walk right to 01 A. Press A to enter. Look for a gold mark. X opens my notebook.':
     touchLayout.matches?
-    'Tap the green door, then the gold mark. Hold an arrow to walk. Use inspects nearby objects. Book opens my notebook.':
-    'WASD / arrows to walk. E to use a nearby object. Follow the green door, then look for a gold mark. M opens my notebook. Q toggles sound.'
+    'Tap 01 A, then the gold mark. Hold an arrow to walk. Use inspects nearby objects. Book opens my notebook.':
+    'WASD / arrows to walk. E to use a nearby object. Enter 01 A and find the gold mark. M opens my notebook. Q toggles sound.'
    modal('16 OCTOBER 1958',"I'm Dr E. Vale. I came up from the soundproof laboratory under River Street to find 312 empty desks. The night porter left his hat on the bell.\n\n"+help,'E    Enter Meridian')
   }
   if(mode==='reset')modal('New investigation','Replace the current notebook and ending history on this device?','E    Start over')

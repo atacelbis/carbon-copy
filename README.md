@@ -35,7 +35,7 @@ The desktop HTML version also accepts standard Gamepad API controllers with Nint
 
 Open the hosted **Carbon-Copy.html** page in Safari. Turn the phone sideways for larger text. To launch from an icon, use **Share → Add to Home Screen** and choose **Open as Web App** if offered. Start your investigation from that icon so you keep using the same save storage. Progress stays on the device.
 
-Tap **Start**, then **Enter**. Tap the green door marked **01**, then the gold marker above the desk. Hold the arrows to walk, tap **Use** to inspect nearby objects and **Book** to check your notes. The arrows also navigate menus and change lift floors. **Pause** opens the music controls.
+Tap **Start**, then **Enter**. Tap the teal door marked **01 A**, then the gold marker above the desk. Hold the arrows to walk, tap **Use** to inspect nearby objects and **Book** to check your notes. The arrows also navigate menus and change lift floors. **Pause** opens the music controls.
 
 For a private test on a trusted Wi-Fi network, extract the game ZIP into its own folder on a computer. Run `python -m http.server 3000` from that folder and open `http://<computer-LAN-IP>:3000/Carbon-Copy.html` on the phone. Only serve the game folder. Stop the server with Ctrl+C when finished. For ongoing use, serve the HTML file from an HTTPS site.
 
@@ -43,7 +43,7 @@ For a private test on a trusted Wi-Fi network, extract the game ZIP into its own
 
 Extract the ZIP and open **Carbon-Copy.html** in a current desktop browser. The game, bitmap type, music and recorded voices all run offline from this one file.
 
-Press **E** to begin. Go right along the carpet to the green door marked **01**. Inside, inspect the gold mark above the reception desk. The notebook keeps a copy of everything you read. The clock advances as you resolve leads, so you can take your time.
+Press **E** to begin. Walk right past the red bench to **01 A** and press **E**. Inside, inspect the gold mark above the reception desk. The notebook keeps a copy of everything you read. The clock advances as you resolve leads, so you can take your time.
 
 | Keys | Action |
 | --- | --- |
@@ -58,9 +58,15 @@ Press **E** to begin. Go right along the carpet to the green door marked **01**.
 
 The game saves progress in your browser when local storage is available. Use the same file path and browser profile to continue. Private sessions, storage restrictions or clearing site data can remove the save. The pause screen reports a failed save. Starting a new game from the title asks for confirmation.
 
-[Street lobby](gallery/street.png) · [Reception](gallery/reception.png)
+## Two doors on each landing
 
-The red seats and magazine table by the lift form a single waiting bench. Follow the runner to door 01. The brass bell on the counter inside marks the first record.
+![Street lobby with steel lift doors, a terrazzo floor and the two exits](gallery/street.png)
+
+Every lift opens onto a 3 × 9 lobby. **A** takes you straight to the department. **B** leads through a side room or passage to the same department. Retrace your steps to return to the lift. The door letters refer to the signs in the hall. Use **E** to enter either door on the keyboard.
+
+On 01, A opens into [Reception](gallery/reception.png). B takes you through the [layout studio](gallery/studio.png), with walnut partitions, reeded glass and framed prints. On 25 B, inspect the selector console, channel cabinet and disk pack in [Channel Control](gallery/channel.png).
+
+The double-height halls on 01, 10, 20, 31, [41](gallery/partners.png) and 50 have dark piers and an illuminated ceiling grid. The [processing floors](gallery/processing.png) use cooler steel finishes.
 
 ## Four ranks in fifty storeys
 
@@ -89,7 +95,7 @@ In either view, **W / S** select a floor, **A / D** jump ten floors and **E** co
 
 ![The Tape Vault in the playable build](gallery/vault.png)
 
-Alongside the moving car, the 107 mapped spaces include 50 landings, 50 workrooms, four private offices and three hidden spaces. Some floors have L-shaped approaches and open atria. The relay gallery runs for 24 tiles. The Appeals telephone booth takes just four.
+Alongside the moving car, the 157 mapped spaces include 50 lift lobbies, 50 side wings, 50 workrooms, four private offices and three hidden spaces. Some floors have L-shaped approaches and open atria. The relay gallery runs for 24 tiles. The Appeals telephone booth takes just four.
 
 Search for 57 records, including outside calls, witness statements and dictation. Follow the 24 main leads or explore the offices in any order your clearance permits. Some detours change the last decision.
 
@@ -139,13 +145,14 @@ python -m pip install Pillow
 python build.py
 python -m pip install playwright
 python -m playwright install chromium
+python test_walk.py
 python test_game.py
 python test_touch.py
 ```
 
-The web build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The layout checks cover every walkable tile. They check the direction of each operator chair, the approach to each cabinet and the open space in front of each waiting bench. The carpet connects the lift to the office without crossing furniture or the atrium.
+The web build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The layout checks cover every walkable tile. They check the direction of each operator chair, the approach to each cabinet and the open space in front of each waiting bench. Each lobby has a clear path from the lift to both exits. The gallery runners follow the walkable route around corners and atria.
 
-The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises the four officers’ clearances, the hierarchy tab, both earlier save formats, the independent music switch and a round trip through the long relay gallery.
+The walking test checks rapid taps, turning, pausing and using doors with both motion settings. Movement accepts one buffered direction per step. The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises the four officers’ clearances, the hierarchy tab, three earlier save formats, the independent music switch and a round trip through the long relay gallery.
 
 Run `python gallery.py` for fresh gameplay captures and `python soundtrack.py` for the opening track and the MP3 sampler. The latter requires FFmpeg.
 
@@ -163,8 +170,8 @@ The build checks the NRO metadata and compares every embedded game file to its i
 
 | Source | Contents |
 | --- | --- |
-| [tower.py](tower.py), [world.py](world.py), [plans.py](plans.py) | Exterior, departments, room layouts and reachability checks |
-| [art.py](art.py), [fittings.py](fittings.py), [motion.py](motion.py) | Pixel drawings, furniture, character poses and animations |
+| [tower.py](tower.py), [world.py](world.py), [plans.py](plans.py), [wings.py](wings.py) | Exterior, departments, room layouts and reachability checks |
+| [art.py](art.py), [fittings.py](fittings.py), [motion.py](motion.py), [meridian.py](meridian.py) | Pixel drawings, furniture, character poses and animations |
 | [night.js](night.js), [machines.js](machines.js) | Investigation, travel, saves, puzzles and decisions |
 | [gamepad.js](gamepad.js), [browser.js](browser.js), [switch/](switch/) | Shared controller input, browser controls and Switch platform support |
 | [game.template](game.template), [render.js](render.js), [lettering.js](lettering.js) | Offline shell, rendering, controls and bitmap type |

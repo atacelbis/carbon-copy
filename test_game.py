@@ -25,6 +25,14 @@ function go(kind) {
  }
  check(false,'cannot reach '+kind)
 }
+let exploreWings=false
+function visitWing(f) {
+ check(room.landing&&room.w===9&&room.h===3,'hall dimensions')
+ go('wing');key('e');check(room.id===500+f,'B wing')
+ go('office');key('e');check(room.id===100+f,'B to office')
+ go('exit');key('e');check(room.id===500+f,'back to B')
+ go('lobby');key('e');check(room.id===f,'back to lobby')
+}
 function floor(f,locked=false) {
  if(room.id!==f){
   go('lift');key('e');check(mode==='lift','call lift')
@@ -37,6 +45,7 @@ function floor(f,locked=false) {
   if(locked){check(mode==='lift','gate bypass');key('escape');return}
   check(mode==='ride','depart');key('e');check(room.id===f,'arrival')
  }
+ if(exploreWings&&!state.seen.includes(500+f))visitWing(f)
  go('office');key('e')
  check(room.id===100+f,'office')
 }
@@ -147,7 +156,7 @@ def run(p):
       check(world.stops.every((f,i)=>f===i+1),'lift order')
       check(world.ranks.map(r=>r.floor).join(',')==='4,20,40,49','reporting order')
     """)
-    pg.evaluate("visit(1);visit(2);visit(3);floor(6);go('record');key('e')")
+    pg.evaluate("exploreWings=true;visit(1);visit(2);visit(3);floor(6);go('record');key('e')")
     pg.wait_for_function("voice && voice.currentTime>0", timeout=5000)
     pg.keyboard.press('r')
     pg.wait_for_function("voice && voice.currentTime>0", timeout=5000)
@@ -158,6 +167,7 @@ def run(p):
     pg.keyboard.press('e')
     assert pg.evaluate('mode==="play" && muted && room.id===5 && state.found.length===7 && access(11)')
     pg.evaluate("""
+      exploreWings=true
       for(const f of [7,8,9,10,11,14,12,13,15,16,17,18,19,20])visit(f)
       floor(31,true)
       for(let f=21;f<=40;f++)visit(f)
@@ -165,7 +175,7 @@ def run(p):
       for(let f=41;f<=50;f++)visit(f)
       for(let i=0;i<4;i++)transmit(i)
       key('m')
-      for(const n of [107,57,18,24,4]){
+      for(const n of [157,57,18,24,4]){
        check(listIds().length===n,'book count '+n)
        key('s');key('w');key('d')
       }
@@ -190,7 +200,7 @@ def run(p):
     def click(u,v):
         r=pg.locator("canvas").bounding_box()
         pg.mouse.click(r['x']+u*r['width']/480, r['y']+v*r['height']/352)
-    click(374,164)
+    click(326,180)
     pg.wait_for_function("room.id===101", timeout=5000)
     click(253,125)
     pg.wait_for_function("mode==='note' && has(1)", timeout=5000)
@@ -199,6 +209,7 @@ def run(p):
     pg.wait_for_function("room.id===1", timeout=5000)
     pg.evaluate("""
      for(const f of [2,6,4,14,12,13,17,20,22,26,30,36,39,40,45,48,49,50])visit(f)
+     check(state.seen.every(id=>id<500),'direct route needs a side wing')
      check(state.found.length===24 && mode==='decision','direct story')
      key('s');key('s');key('e')
      check(mode==='decision','stencil branch locked')
@@ -220,15 +231,18 @@ def run(p):
     assert pg.evaluate("room.id===119 && passable(x,y) && access(41) && access(21) && state.ends[0]===1")
     pg.evaluate("collectHere();leave();go('lift');key('e');while(floorPick!==22)key('w');key('e');key('e')")
     pg.wait_for_function("room.id===22")
+    pg.evaluate("go('wing');key('e');check(room.id===522,'bridge')")
     # Real clicks on the offscreen direction tags walk the length of the
     # 24-tile gallery. The return trip exercises the opposite camera pan.
     click(458,284)
     pg.wait_for_function("room.id===122",timeout=8000)
     pg.keyboard.press('e')
-    pg.wait_for_function("room.id===22")
+    pg.wait_for_function("room.id===522")
     pg.evaluate("draw()")
     target=pg.evaluate("({x:slots[0].x+slots[0].w/2,y:slots[0].y+slots[0].h/2})")
     click(target['x'],target['y'])
+    pg.wait_for_function("room.id===22",timeout=8000)
+    pg.evaluate("go('lift');key('e')")
     pg.wait_for_function("mode==='lift'",timeout=8000)
     # A player in the previous edition's first mezzanine resumes in Calder's
     # real office. Retain the testimony, the other office and all clearances.
@@ -252,7 +266,22 @@ def run(p):
     pg.wait_for_function("buttonsHeld===0")
     pg.keyboard.press('m')
     assert pg.evaluate("!padActive && mode==='play'")
-    print('Both legacy saves, booth, long corridor and music controls passed')
+    # Earlier layout 3 saves may be far beyond the new lobby footprint.
+    pg.evaluate("""localStorage.setItem(slot,JSON.stringify({
+        layout:3,id:22,x:21,y:1,seen:[1,22],found:[1,4,20,51,53],ends:[1]
+    }))""")
+    pg.reload()
+    pg.wait_for_function('ready',timeout=5000)
+    pg.add_script_tag(content=WALKER)
+    pg.keyboard.press('e')
+    assert pg.evaluate('room.id===22 && x===2 && y===1 && has(51) && state.ends[0]===1')
+    pg.evaluate("go('wing');key('e');go('office');key('e')")
+    pg.reload()
+    pg.wait_for_function('ready',timeout=5000)
+    pg.keyboard.press('e')
+    pg.keyboard.press('e')
+    assert pg.evaluate('room.id===522 && passable(x,y)')
+    print('Three legacy saves, return via B, booth, long corridor and music controls passed')
     assert not errors,errors[:3]
     browser.close()
 

@@ -13,11 +13,15 @@ The separate Switch homebrew ZIP includes its own player guide.
 
 On iPhone, open the hosted HTML in Safari and rotate to landscape.
 Use Share > Add to Home Screen before you start to keep one save.
-Tap Start, then Enter, then the green door and the gold marker.
+Tap Start, then Enter, then 01 A and the gold marker.
 Hold an arrow to walk. Use inspects an object. Book opens your notes.
 
-Press E to begin. Walk down the carpet to the green door marked 01 on
-the right. Step inside. Inspect the gold mark over the reception desk.
+Press E to begin. Walk right past the bench to 01 A and press E.
+Inspect the gold mark over the reception desk.
+
+Each lift opens onto a 3 x 9 lobby. Door A goes to the department.
+Door B leads through a side room or passage to the same department.
+On 01, try the layout studio. Look for Channel Control on 25 B.
 
 WASD or arrows    Walk on the isometric axes or browse a menu
 E or Enter        Use, read, file, ride or confirm
@@ -30,7 +34,8 @@ Q                 Toggle all sound
 Esc               Back or pause
 
 You can click on a doorway or a marked object to walk to it.
-To leave an office, follow the floor arrow or click HALL.
+To leave an office, follow the floor arrow or click B or HALL.
+If you came through B, follow HALL in the side room to the lift.
 
 Press E at the lift to step into Car 01. R switches between the buttons
 and a section through all three shafts. The star marks your next lead.

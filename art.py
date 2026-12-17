@@ -254,10 +254,21 @@ def object_tile(n):
   top(6,8,10,12,2,a[1]);top(6,16,10,12,1,21 if n=='chair' else 29)
   face(6,7,20,12,1,a[0]);face(6,7,11,12,1,a[2])
  if n=='plant':
-  block(7,7,0,11,11,10,8,11,9);block(6,6,9,13,13,2,8,12,10)
-  for i in range(8):
-   x=25+int(12*math.sin(i*3.8));y=56+(i*7)%19
-   line(25,83,x,y,32);line(x,y,x+3,y+7,34+i%3);line(x-1,y+1,x+2,y+10,33+i%3)
+  # Rubber tree in a tapered ceramic pot on a low walnut stand.
+  rect(19,86,2,7,40);rect(29,86,2,7,40)
+  oval(17,84,16,6,41);oval(18,82,14,6,10)
+  for j in range(10):
+   u=j//5
+   rect(17+u,75+j,16-2*u,1,12)
+   rect(17+u,75+j,4-u,1,14);rect(29,75+j,4-u,1,10)
+  oval(16,71,18,8,14);oval(18,72,14,5,40)
+  line(24,75,24,52,41);line(25,75,27,44,42)
+  for x,y,side,lit in [(26,48,1,0),(25,54,-1,1),(26,59,1,1),(24,65,-1,0),(25,70,1,0)]:
+   line(x,y,x+4*side,y-4,33)
+   for i,r in enumerate((1,2,3,3,3,3,3,2,2,1)):
+    u=x+(3+i)*side;v=y-4-i//3
+    rect(u,v-r,1,r,35+lit);rect(u,v,1,r+1,32+lit)
+    if 2<i<8:dot(u,v-1,36 if lit else 34)
  if n=='paper':
   top(6,7,0,12,9,14);top(7,11,0,8,1,9);top(7,9,0,6,1,19);top(7,13,0,5,1,10)
  put(n,True)
@@ -280,8 +291,7 @@ def scientist(back,step):
   rect(21,69,8,1,7)
   rect(25,74,1,5,12)
  else:
-  shape(22,57,'012210/200002/220022',[1,7,14])
-  rect(24,60,2,9,19);rect(24,69,2,1,1)
+  rect(24,57,2,13,19)
   rect(26,63,3,4,26);rect(26,64,3,1,15)
   rect(22,72,3,1,7);rect(26,72,3,1,7)
  head(back)
