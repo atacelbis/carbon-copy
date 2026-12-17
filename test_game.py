@@ -200,7 +200,7 @@ def run(p):
     def click(u,v):
         r=pg.locator("canvas").bounding_box()
         pg.mouse.click(r['x']+u*r['width']/480, r['y']+v*r['height']/352)
-    click(326,180)
+    click(92,62)
     pg.wait_for_function("room.id===101", timeout=5000)
     click(253,125)
     pg.wait_for_function("mode==='note' && has(1)", timeout=5000)
@@ -274,7 +274,7 @@ def run(p):
     pg.wait_for_function('ready',timeout=5000)
     pg.add_script_tag(content=WALKER)
     pg.keyboard.press('e')
-    assert pg.evaluate('room.id===22 && x===2 && y===1 && has(51) && state.ends[0]===1')
+    assert pg.evaluate('room.id===22 && x===6 && y===1 && has(51) && state.ends[0]===1')
     pg.evaluate("go('wing');key('e');go('office');key('e')")
     pg.reload()
     pg.wait_for_function('ready',timeout=5000)

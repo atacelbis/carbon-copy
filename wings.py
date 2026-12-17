@@ -3,18 +3,22 @@ import plans
 from office import waiting
 
 def landing(f):
+    # Three cars on the back wall. Car 01 is the middle one; the express and
+    # service cars stay parked. A opens in the left end wall, B at the far right.
     style='grand' if f in (1,10,20,31,41,50) else 'board' if f>40 else 'blue' if 21<=f<=30 else 'standard'
-    points=[[2,0,'lift'],[8,0,'office'],[11,0,'wing']]
-    walls=[[2,0,'lift',0],[8,0,'portalA',0],[11,0,'portalB',0]]
+    points=[[6,0,'lift'],[0,1,'office'],[11,0,'wing']]
+    walls=[[3,0,'express',0],[6,0,'lift',0],[9,0,'express',0],[0,1,'portalA',1],[11,0,'portalB',0]]
     pieces={}
     if style=='grand':
         pieces[0,2]='plant'
     elif style=='board':
         pieces[0,0]='lamp'
-    if style!='blue':waiting(pieces,(3,0),'s',table=False)
-    pieces[6,0]='plant'
-    blocked=set(pieces)|{(x,0) for x in (2,8,9,10,11)}
-    return dict(id=f,f=f,index=f,w=12,h=3,start=(2,1),name='Lift lobby',landing=style,
+    if style!='blue':
+        waiting(pieces,(4,0),'s',table=False)
+        waiting(pieces,(7,0),'s',table=False)
+    pieces[10,0]='plant'
+    blocked=set(pieces)|{(3,0),(6,0),(9,0),(11,0),(0,1)}
+    return dict(id=f,f=f,index=f,w=12,h=3,start=(6,1),name='Lift lobby',landing=style,
                 points=points,walls=walls,objs=[[*p,n] for p,n in pieces.items()],
                 blocked=sorted(blocked),floor='ivory')
 

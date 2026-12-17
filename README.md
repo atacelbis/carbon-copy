@@ -62,7 +62,7 @@ The game saves progress in your browser when local storage is available. Use the
 
 ![Street lobby with steel lift doors, a terrazzo floor and the two exits](gallery/street.png)
 
-Every lift opens onto a 3 × 12 lobby. **A** takes you straight to the department. **B** leads through a side room or passage to the same department. Retrace your steps to return to the lift. The door letters refer to the signs in the hall. Use **E** to enter either door on the keyboard.
+Every lift opens onto a 3 × 12 hall with three cars on the back wall. Car 01 is the middle one. The express and service cars stay parked. **A** opens in the left end wall and takes you straight to the department. **B**, at the far right,  leads through a side room or passage to the same department. Retrace your steps to return to the lift. The door letters refer to the signs in the hall. Use **E** to enter either door on the keyboard.
 
 On 01, A opens into [Reception](gallery/reception.png). B takes you through the [layout studio](gallery/studio.png), with walnut partitions, reeded glass and framed prints. On 25 B, inspect the selector console, channel cabinet and disk pack in [Channel Control](gallery/channel.png).
 

@@ -74,13 +74,14 @@ def make():
         a.assets[key].save('tiles/'+key+'.png')
 
 def lobby(style):
-    # A 3 by 12 hall: lift on 2, windows on 3 to 5, door A on 8 and B on 11.
+    # A 3 by 12 lift hall: three cars on the back wall at 3, 6 and 9, door A in
+    # the left end wall and door B at the far right of the back wall.
     # Keep the near side of the ceiling open so no walkable tile is masked.
     tall=style=='grand'
     top_z=150 if tall else 90
     base=120 if tall else 98
     W=300
-    glass=lambda x:75<=x<150 or 200<=x<225 or 275<=x<300
+    glass=lambda x:False
     canvas(480,352)
     def xy(x,y,z):return 128+x-y,base+(x+y)//2-z
     def plane(x,y,z,w,d,c):
@@ -105,7 +106,7 @@ def lobby(style):
                 plane(25*i+2,25*j+1,0,23,1,13)
                 if i in (0,1,4,5,7,8,10):plane(25*i+2,25*j+3,0,20,3,13)
     for y in (6,66):plane(0,y,0,W,1,10)
-    piers=(1,43,76,146,196,226,271,296)
+    piers=(1,62,137,212,262,296)
     for x in piers:
         for j in range(19):
             plane(x,j,0,4 if j<12 else 2,1,10 if j<6 else 11)
@@ -113,8 +114,6 @@ def lobby(style):
     # the stepped silhouette of the tower against the vertical grain.
     for j in range(75):
         pane(0,j,top_z,1,top_z,40 if j%4==0 else 41 if style!='blue' else 2,True)
-    for j,h in enumerate([7,12,17,22,17,12,7]):
-        pane(0,30+j*3,(75 if tall else 45)+h//2,2,h,57 if j%2 else 44,True)
     pane(0,0,4,75,4,1,True)
     pane(0,0,top_z,75,6,1,True)
     # Mullions, recessed glass and a deep black spandrel under the upper lights.
@@ -136,6 +135,9 @@ def lobby(style):
             pane(x,0,top_z-64,1,3,11)
             if x%25==0:pane(x,0,top_z-3,1,61,7)
             if x%50==0:pane(x,0,top_z-3,2,61,4)
+    # Inlaid brass mark repeating the stepped silhouette of the tower.
+    for j,h in enumerate([7,12,17,22,17,12,7]):
+        pane(28+j*3,0,(75 if tall else 45)+h//2,2,h,57 if j%2 else 44)
     pane(0,0,4,W,4,1)
     pane(0,0,top_z,W,3,1)
     for x in piers:
