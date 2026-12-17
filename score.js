@@ -54,6 +54,11 @@ function ambience(){
 // Meridian's in-house radio. Each bar has a root, three upper voices and
 // eight melody slots. A dash sustains the last syllable, a dot rests.
 const harmony={
+ // Night entrance. Hold D under the first four changes, then let the
+ // inner voices move in semitones before the lift bell returns.
+ D9m:[38,53,57,64],EsD:[38,55,58,63],D6m:[38,53,59,62],Dflat9:[38,52,57,63],
+ Bmaj:[34,53,57,62],G9m:[31,53,58,62],Asus:[33,52,55,62],Aflat9:[33,55,58,61],
+ F6:[41,53,57,62],Fs7:[42,52,57,60],G6m:[43,52,58,62],Ab5:[33,52,55,63],
  F:[41,57,60,64],Dm:[38,53,60,64],Gm:[43,58,62,65],C7:[36,58,62,64],
  Am:[45,55,60,64],D7:[38,54,60,65],Bb:[34,53,57,62],Bbm:[34,53,56,61],
  Eb:[39,55,58,62],Cm:[36,51,58,62],Fm:[41,56,60,63],Bb7:[34,56,60,62],
@@ -61,6 +66,14 @@ const harmony={
  C:[36,55,59,64],Bm:[35,54,57,62],F7:[41,57,63,67],Gb:[42,58,61,65]
 }
 const radio={
+ opening:{name:'No One at the Desk',bpm:68,
+  changes:'D9m EsD D6m Dflat9 Bmaj G9m Asus Aflat9 D9m EsD F6 Fs7 G6m Ab5 D9m Aflat9',
+  lines:[
+   'G--E--..','....Eb--D','A---..F-','..E-....',
+   '.A-d---.','..Bb--.A-','G--E--..','..C#---..',
+   'G--E--.A','..Bb-.G--','c---..A-','..F#-E-..',
+   'D--.G-Bb-','A---..Eb-','E--D----','.....C#-.']},
+
  car:{name:'Please Remain Seated',bpm:122,changes:'F Dm Gm C7 Am D7 Gm C7',lines:[
   'c-aG.F.E','F-ac----','d.cBbA.G-','E--Gc-G-','c-ec.-GA','f#-Ac--Bb-','A.GF.D--','E.-G-.Bb-']},
  lobby:{name:'Sixteen Past Five',bpm:101,changes:'F Bb Am D7 Gm C7 F C7 F F7 Bb Bbm Am D7 Gm C7',lines:[
@@ -89,13 +102,15 @@ function makeBank(context){
  // runs through a difference filter for the soft brush on the off-beat.
  const out={}
  let seed=312,previous=0
- for(const name of ['keys','flute','bass','brush']){
+ for(const name of ['keys','flute','bass','brush','glass','reed']){
   const size=name==='brush'?4096:64
   const b=context.createBuffer(1,size,context.sampleRate),wave=b.getChannelData(0)
   for(let i=0;i<size;i++){
    const x=i/size,a=x*2*Math.PI,tri=1-4*Math.abs(x-.5)
    let v=name==='keys'?.75*Math.sin(a)+.17*Math.sin(2*a)+.08*Math.sin(4*a):
     name==='bass'?tri:.54*Math.sin(a)-.24*tri+.22*(x<.375?.625:-.375)
+   if(name==='glass')v=.73*Math.sin(a)+.18*Math.sin(3*a)+.09*Math.sin(7*a)
+   if(name==='reed')v=.76*Math.sin(a)+.19*Math.sin(2*a)+.05*Math.sin(3*a)
    if(name==='brush'){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
     const r=seed/4294967296-.5
@@ -118,16 +133,36 @@ function makeBank(context){
 function phrase(context,dest,buffers,song,step,t){
  const unit=30/song.bpm,bar=Math.floor(step/8),i=step%8
  const chord=song.bars[bar],lead=song.notes[step]
- function play(name,n,delay,duration,volume){
+ function play(name,n,delay,duration,volume,attack=.009){
   const src=context.createBufferSource(),env=context.createGain()
   src.buffer=buffers[name];src.loop=name!=='brush'
   if(src.loop)src.playbackRate.value=pitchOf(n)*64/context.sampleRate
   const start=t+delay,end=start+duration
   env.gain.setValueAtTime(0,start)
-  env.gain.linearRampToValueAtTime(volume,start+.009)
+  env.gain.linearRampToValueAtTime(volume,start+attack)
   env.gain.exponentialRampToValueAtTime(volume*.17,end-.016)
   env.gain.linearRampToValueAtTime(0,end)
   src.connect(env);env.connect(dest);src.start(start);src.stop(end+.01)
+ }
+ if(song===radio.opening){
+  // The two notes of the lift chime sound an octave lower in an empty hall.
+  // A faint, slightly flat answer echoes from the other end of the runner.
+  if(i===0){
+   play('reed',chord[0],0,unit*7.95,.17,.14)
+   play('reed',chord[0]+12.06,0,unit*6,.043,.35)
+   chord.slice(1).forEach((n,k)=>play('reed',n,.06*k,unit*7.5,.064,.58+.11*k))
+  }
+  if(lead>0){
+   play('glass',lead,0,unit*3.6,.19)
+   play('keys',lead+12,0,.24,.046)
+   play('glass',lead-.09,unit*1.5,unit*2.2,.047,.045)
+  }
+  if(i===2||i===6){
+   play('brush',0,0,.038,.025)
+   play('keys',i===2?74:69,0,.052,.039)
+  }
+  if(i===5&&bar%2)play('keys',chord[2],0,unit*2.7,.095)
+  return
  }
  if(i===0||i===4)play('bass',chord[0]+(i?7:0),0,unit*2.7,.19)
  if([0,3,6].includes(i))chord.slice(1).forEach((n,k)=>play('keys',n,k*.008,unit*2.2,.066))
@@ -141,7 +176,7 @@ function phrase(context,dest,buffers,song,step,t){
 }
 function currentStation(){
  if(mode==='lift'||mode==='ride')return 'car'
- if(mode==='title'||!room)return 'lobby'
+ if(mode==='title'||mode==='reset'||!room||room.f===1)return 'opening'
  if(room.private)return 'management'
  return room.f<=10?'lobby':room.f<=30?'office':'late'
 }
@@ -158,7 +193,7 @@ function music(){
   program=id;nextBeat=now;beat=song.cursor
  }
  const level=musicOff||mode==='pause'?0:voice&&!voice.paused?.055:
-  mode==='note'||mode==='book'?.14:id==='car'?.62:room?.id>=200?.07:.31
+  mode==='note'||mode==='book'?.14:id==='car'?.62:id==='opening'?.42:room?.id>=200?.07:.31
  if(channel.volume!==level){
   channel.volume=level;channel.gain.setTargetAtTime(level,now,.07)
  }

@@ -110,7 +110,10 @@ def run(p):
     pg.goto(URL)
     pg.wait_for_function('ready', timeout=5000)
     pg.add_script_tag(content=WALKER)
-    for k in ['Enter','Enter','m','d','d','d','m','e']:
+    pg.keyboard.press('Enter')
+    pg.wait_for_function("program==='opening' && beat>0 && channel.volume>0",timeout=5000)
+    assert pg.evaluate("radio.opening.notes.length===128 && radio.opening.bars.every(Boolean)")
+    for k in ['Enter','m','d','d','d','m','e']:
         pg.keyboard.press(k)
     # The previous station may still have a beat until the next audio tick.
     pg.wait_for_function("mode==='lift' && ac?.state==='running' && program==='car' && beat>0", timeout=5000)

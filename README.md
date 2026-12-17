@@ -111,13 +111,16 @@ The four original room studies survive in the tower as the [Punch Office](view0.
 
 ## Meridian Radio
 
-[Listen to the two-minute sampler](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/Meridian-Radio.mp3)
+[Listen to the full sampler](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/Meridian-Radio.mp3)
 
-The game synthesises five original lounge arrangements from 8-bit wavetables, a brushed rhythm and a walking bass figure. Each station resumes its own tune. Music recedes while you read and during recordings. Use **J** for music or **Q** for all audio.
+[No One at the Desk](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/No-One-at-the-Desk.mp3) begins on the first keypress. The lift chime returns an octave lower over a sustained D. A second, slightly flat note answers it.
+
+Elsewhere the game synthesises five original lounge arrangements from 8-bit wavetables, a brushed rhythm and a walking bass figure. Each station resumes its own tune. Music recedes while you read and during recordings. Use **J** for music or **Q** for all audio.
 
 | Track | Heard in |
 | --- | --- |
-| Sixteen Past Five | Lobby and General Offices |
+| No One at the Desk | Opening and floor 01 |
+| Sixteen Past Five | Floors 02 to 10 |
 | Please Remain Seated | Lift directory and moving car |
 | An Extra Copy | Personnel and Data Processing |
 | For Internal Use | All four private offices |

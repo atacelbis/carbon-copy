@@ -300,7 +300,7 @@ def head(back=False,style='vale'):
  else:
   rect(21,45,10,10,skin);rect(23,54,7,2,skin)
   rect(21,48,2,6,shade);rect(19,50,3,3,skin)
-  rect(23,55,6,1,shade);dot(28,53,shade)
+  rect(23,55,6,1,shade)
   rect(20,45,3,5,hair);rect(20,43,11,3,hair);rect(22,42,8,1,hair)
   rect(20,44,5,3,hair);rect(23,46,1,2,hair)
   if style=='operator':
