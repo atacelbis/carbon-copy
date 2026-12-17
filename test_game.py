@@ -282,20 +282,25 @@ def run(p):
     pg.keyboard.press('e')
     assert pg.evaluate('room.id===522 && passable(x,y)')
     print('Three legacy saves, return via B, booth, long corridor and music controls passed')
-    # Night run on 25 B: a deck refuses to start without its reel, then runs and prints.
-    pg.evaluate("enter(525,[5,2]);key('e')")
+    # Night run in the 01 machine room. Load Cards refuses without the reel; with the
+    # ring fitted and sense switch 1 down the job runs and prints on time.
+    pg.evaluate("enter(501,[5,2]);key('e')")
     assert pg.evaluate("mode==='ops' && ops.queue[0][0]==='TIME OFFICE CLOSE'")
     pg.evaluate("key('e')")
-    assert pg.evaluate("ops.parts[0]===null && ops.msg.startsWith('Mount TM-58')")
-    pg.evaluate("key('d');key('e');key('a');key('e')")
-    assert pg.evaluate("ops.drives[0].reel==='TM-58' && ops.parts[0].job[0]==='TIME OFFICE CLOSE' && ops.t===7")
-    pg.evaluate("key('d');key('d');key('s');for(let i=0;i<4;i++)key('e')")
-    assert pg.evaluate("ops.done.length===1 && !ops.done[0][1] && !ops.drives[0].busy")
-    pg.evaluate("while(!ops.over)key(ops.jam?'escape':'e'),mode==='play'&&key('e')")
+    assert pg.evaluate("!ops.run && ops.msg.startsWith('Mount TM-58')")
+    pg.evaluate("key('d');key('e');key('e');key('d');key('e');key('a');key('a');key('e')")
+    assert pg.evaluate("ops.units[0].ring && ops.switches[0] && ops.run.job[0]==='TIME OFFICE CLOSE' && !ops.run.fault")
+    pg.evaluate("ops.col=2;ops.row=7;for(let i=0;i<3;i++)opsKey('e');ops.col=3;ops.row=0;opsKey('e');ops.col=2;ops.row=7;opsKey('e')")
+    assert pg.evaluate("ops.done.length===1 && ops.done[0][1]===0"),pg.evaluate("JSON.stringify([ops.done,ops.t,ops.msg])")
+    # A master reel left with its ring in is overwritten.
+    pg.evaluate("while(ops.queue.length<2)spend(5)")
+    pg.evaluate("ops.switches[0]=0;ops.pick=ops.queue.findIndex(j=>j[0]==='NIGHT ROSTER');ops.col=1;ops.row=1;opsKey('e');opsKey('e');ops.col=0;ops.row=ops.pick;opsKey('e')")
+    assert pg.evaluate("ops.run.job[0]==='NIGHT ROSTER' && ops.lost.includes('RS-3') && ops.run.fault")
+    pg.evaluate("while(!ops.over)spend(15)")
     assert pg.evaluate("ops.over && ops.t===420 && read('cc-ops-best')>=1")
     pg.keyboard.press('Escape')
-    assert pg.evaluate("mode==='play' && room.id===525")
-    print('Night run: reels, partitions, printer and shift report passed')
+    assert pg.evaluate("mode==='play' && room.id===501")
+    print('Night run: run sheets, rings, sense switches, 717 and shift report passed')
     assert not errors,errors[:3]
     browser.close()
 

@@ -62,7 +62,7 @@ The game saves progress in your browser when local storage is available. Use the
 
 ![Street lobby with steel lift doors, a terrazzo floor and the two exits](gallery/street.png)
 
-Every lift opens onto a 3 × 12 hall with three cars on the back wall. Car 01 is the middle one. The express and service cars stay parked. **A** opens in the left end wall and takes you straight to the department. **B**, at the far right,  leads through a side room or passage to the same department. Retrace your steps to return to the lift. The door letters refer to the signs in the hall. Use **E** to enter either door on the keyboard.
+Every lift opens onto a 3 × 12 hall with three cars on the back wall. Car 01 is the middle one. The express and service cars stay parked. **A** opens in the left end wall and takes you straight to the department. **B**, at the far right, leads through a side room or passage to the same department. Retrace your steps to return to the lift. The door letters refer to the signs in the hall. Use **E** to enter either door on the keyboard.
 
 On 01, A opens into [Reception](gallery/reception.png). B takes you through the [layout studio](gallery/studio.png), with walnut partitions, reeded glass and framed prints. On 25 B, inspect the selector console, channel cabinet and disk pack in [Channel Control](gallery/channel.png).
 
@@ -83,13 +83,22 @@ Order 6 passed through four pairs of hands. The shift supervisor kept the roll. 
 
 Use the marked machine to release the named side door on each officer's floor. From the game, press **M** then **A** to see the reporting chain. W and S move between people. E reopens the evidence you found in that office. Your choices with Calder and Lyle affect the testimony and what happens after the inquiry.
 
-## Night run on 25 B
+## The 704 machine room
 
-![Running the night schedule from the Channel Control console](gallery/night-run.png)
+![The IBM 704 installation behind door B on floor 01](gallery/machine-room.png)
 
-Use the operator's console in Channel Control (25 B) to take over the machine room for one shift, from 23.00 to 06.00. Twelve job decks arrive during the night. Each one needs its tape reels threaded on one of four drives before it can be read into one of two partitions. Finished output goes to a single line printer, and a job counts only once its printout is delivered before the deadline.
+Door **B** in the street lobby opens on Meridian's IBM 704. Press **E** at the operator's console to take the night run, from 23.00 to 06.00. The same console in Channel Control on 25 B works too.
 
-Every action costs operator minutes: threading a reel takes 5, returning one takes 2, loading a deck takes 2 and clearing a printer jam takes 3. Use **A / D** to change panel, **W / S** to select and **E** to operate. Select a deck first, then choose an empty drive to thread the next reel it needs. Waiting advances the clock by 5 or 15 minutes. Expect one tape read check and a few printer jams. The shift report keeps your best night.
+![Running the night schedule from the 704 console](gallery/night-run.png)
+
+The 704 runs one program at a time. Twelve decks arrive during the night, each with a run sheet. A sheet lists the reels the program needs, whether each reel takes a write ring and which sense switches must be down.
+
+- Select a run sheet, then press **E** on an empty 727 tape unit to load its next reel. Every reel goes on without its ring and the **File Protect** light shows. Press **E** again to fit the ring and once more to unload the reel.
+- Set the six sense switches on the console and press **E** on the run sheet for **Load Cards**.
+- Wrong switches end in a program stop. An output reel without its ring causes a file-protect stop. A master reel left with its ring in is overwritten, and later jobs that need it fail.
+- Output goes to tape. Press **E** on the **717** printer to mount the next output tape and print it off-line at 150 lines a minute. Clear any jam the same way.
+
+Each step costs operator minutes. Loading a reel takes 4, fitting a ring 1, unloading 2, Load Cards 3 and changing the printer tape 3. Expect one tape check per night, which you clear by reseating the reel. The procedures follow IBM's 1955 *704 Manual of Operation* (Form 24-6661-2).
 
 ## Inside Car 01
 

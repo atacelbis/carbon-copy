@@ -131,7 +131,7 @@ function prompt(){
  wing:'Explore '+world.rooms[500+room.f].name,lobby:'Return to lift lobby',
  exit:state.viaWing===room.f&&room.id<200?'Back to '+world.rooms[500+room.f].name:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
  record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],selector:'Inspect selector console',channel:'Inspect channel cabinet',diskpack:'Inspect disk pack',
- reader:'Punch a blank card',desk:'Take a sip of coffee',console:room.id===525?'Take the night run':'Inspect console'}
+ reader:'Punch a blank card',desk:'Take a sip of coffee',console:[501,525].includes(room.id)?'Take the night run':'Inspect console'}
  return hint('E  /  ')+(text[t]||'Inspect '+t)
 }
 function showNote(id,from){
@@ -239,7 +239,7 @@ function use(){
   }
  }else if(t==='passage'){tone(103,.65,.12);enter(200+room.f)}
  else if(t==='record')investigate()
- else if(t==='console'&&room.id===525)openOps()
+ else if(t==='console'&&[501,525].includes(room.id))openOps()
  else if(t)deskAction(t,a,b)
  else inform(prompt())
 }

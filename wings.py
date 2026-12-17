@@ -38,8 +38,15 @@ def wing(f):
     # consistent while the contents reflect the work of each division.
     w,h=8,6
     objects={}
-    if f in (1,2,6,15,16,17,34,35,43,44,47):
-        name='Layout studio' if f==1 else 'Copy pool'
+    if f==1:
+        # The 704 installation, shown off to visitors from the street lobby.
+        name='Machine room'
+        walls=['vent','signal0','signal1','light','signal2','vent','door','glass']
+        objects.update({(0,0):'tape',(1,0):'tape',(2,0):'tape',(3,0):'tape',(4,0):'tape',
+                        (2,2):'cpu',(3,2):'cpu',(4,2):'core',(7,2):'printer_L',(7,4):'diskpack',
+                        (5,3):'console',(5,4):'swivel_n',(0,2):'cards_L'})
+    elif f in (2,6,15,16,17,34,35,43,44,47):
+        name='Copy pool'
         walls=['reeded','print','reeded','glass','blinds','reeded','door','walnut']
         for x in (2,5):
             objects[x,2]='writing_n' if x==2 else 'typing_n'
