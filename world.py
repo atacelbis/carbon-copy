@@ -2,7 +2,8 @@
 from random import Random
 from collections import deque
 import art, fittings
-from tower import FLOORS,ZONES
+from tower import FLOORS,ZONES,STOPS
+import plans
 import casebook as c
 
 def band(f):return min((f-1)//10,4)
@@ -153,10 +154,18 @@ def compile_room(key):
   if n in fittings.walls:objects[pos]='plant'
  occupied=set(objects)|{(x,y) for x,y,n,d in walls if n in ('door','lift','tube','lockers','clockin','pillar')}
  occupied.update((x,y) for x,y,t in points if t!='exit')
+ return dict(id=key,f=floor,w=w,h=h,name=title,start=start,points=points,walls=walls,
+             objs=[[*p,n] for p,n in objects.items()],blocked=sorted(occupied),
+             floor=('mist' if tier<3 else 'cold') if corridor else ['petrol','ivory','cold','mist','petrol'][tier],
+             index=index)
+
+def check_room(room):
+ key,w,h,start,points=[room[k] for k in ('id','w','h','start','points')]
+ occupied=set(map(tuple,room['blocked']))
  assert start not in occupied,(key,start)
- if corridor:
+ if key<100:
   a,b=points[1][:2]
-  assert (1,b) not in occupied if a==0 else (a,1) not in occupied
+  exit_cell=(1,b) if a==0 else (a,1)
  reachable={start}
  queue=deque([start])
  while queue:
@@ -164,15 +173,14 @@ def compile_room(key):
   for i,j in [(x-1,y),(x+1,y),(x,y-1),(x,y+1)]:
    if 0<=i<w and 0<=j<h and (i,j) not in occupied|reachable:
     reachable.add((i,j));queue.append((i,j))
+ if key<100:assert exit_cell in reachable,key
  for x,y,t in points:
-  assert any(abs(i-x)+abs(j-y)<=1 for i,j in reachable),(key,t,x,y,objects)
- return dict(id=key,f=floor,w=w,h=h,name=title,start=start,points=points,walls=walls,
-             objs=[[*p,n] for p,n in objects.items()],blocked=sorted(occupied),
-             floor=('mist' if tier<3 else 'cold') if corridor else ['petrol','ivory','cold','mist','petrol'][tier],
-             index=index)
+  assert any(abs(i-x)+abs(j-y)<=1 for i,j in reachable),(key,t,x,y)
 
 def compile_all():
- rooms={i:compile_room(i) for i in [*range(1,51),*range(101,151),217,233,243]}
- return dict(rooms=rooms,names=FLOORS,zones=ZONES,entries=c.entries,route=c.route,locks=c.locks,items=c.items,
+ rooms={i:plans.plan(i) or compile_room(i) for i in [*STOPS,*(i+100 for i in STOPS),217,233,243]}
+ for room in rooms.values():
+  check_room(room)
+ return dict(rooms=rooms,stops=STOPS,names=FLOORS,zones=ZONES,entries=c.entries,route=c.route,locks=c.locks,items=c.items,meetings=c.meetings,
              annex=c.annex,endings=c.endings,readers=c.readers,film=c.film,extra=fittings.static+fittings.moving,animated=fittings.moving)
 if __name__=='__main__':print(len(compile_all()['rooms']))

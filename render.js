@@ -17,7 +17,25 @@ function marker(u,v,c){
   const r=Math.min(j,4-j);box(u-r,v+j,2*r+1,1,c)
  }
 }
+let panX=0,panY=0
 function xy(a,b){
+ const [u,v]=project(a,b)
+ return [u+panX,v+panY]
+}
+function follow(t){
+ const [u,v]=project(x,y)
+ const f=move?1-Math.min(1,(t-move.start)/pace):0
+ const ax=move?u+(move.u-u)*f:u,ay=move?v+(move.v-v)*f:v
+ const extra=Math.max(0,room.w+room.h-15)
+ if(room.name==='Section landing'||room.gaps?.length>20&&room.id<100){
+  panX=0;panY=32;return
+ }
+ const clamp=(n,b)=>Math.round(Math.max(-b,Math.min(b,n)))
+ panX=clamp(240-ax,Math.max(0,12.5*(extra-2)))
+ panY=clamp(186-ay,6.25*extra)
+}
+function gap(r,i,j){return r.gaps?.some(([x,y])=>x===i&&y===j)}
+function project(a,b){
  return [240-Math.floor((room.w-room.h)*12.5)+(a-b)*25,
    110+Math.round((15-room.w-room.h)*6.25)+Math.floor((a+b)*12.5)]
 }
@@ -34,7 +52,7 @@ function tile(n,u,v,t,mirror=false,phase=0){
  if(n==='tape'||n==='printer')frame(n,still?0:(Math.floor(t/(n==='tape'?120:240))+phase)%8,u,v,mirror)
  else if(n==='door')frame('door',phase,u,v,mirror)
  else if(world.extra.includes(n)){
-  const col=n==='lift'?phase:world.animated.includes(n)?pulse%8:0
+  const col=(n==='lift'||n==='express')?phase:world.animated.includes(n)?pulse%8:0
   sprite('plaza',col,world.extra.indexOf(n),u,v,mirror)
  }else ctx.drawImage(images[n+(mirror?'_L':'')],u-25,v-93)
 }
@@ -55,12 +73,33 @@ function clockHands(u,v,mirror,punch,t){
   for(let j=0;j<=len;j++)box(cx+Math.round(Math.sin(angle*6.283)*j*.85),cy-Math.round(Math.cos(angle*6.283)*j),1,1,c)
  }
 }
+// The void exposes a strip of the level below. Clip each vertical glazing
+// run to the near edge of the diamond so it never overlaps walkable floor.
+function atrium(){
+ const [a,b,size]=room.well,[u,v]=xy(a,b),radius=25*size
+ for(let i=-radius;i<radius;i++){
+  const distance=Math.abs(i+.5),start=v-12+Math.floor(distance/2)
+  const height=radius-Math.floor(distance)
+  const mullion=distance%25<2
+  for(let j=0;j<height;j++){
+   let c=i<0?'#233d49':'#304d56'
+   if(j<8||j>50)c=steel
+   if(j%48===12)c=sky
+   if(j>18&&j<35&&distance>28&&distance<45)c=i>0?'#cdab76':'#577475'
+   if(mullion||j===8||j===47)c=ink
+   box(u+i,start+j,1,1,c)
+  }
+  box(u+i,start-1,1,2,'#bc8a46')
+ }
+}
 function showRoom(t){
  if(move&&t-move.start>=pace)move=null
  if(action&&t-action.start>=1440)action=null
+ follow(t)
  for(let j=0;j<room.h;j++)for(let i=0;i<room.w;i++){
+  if(gap(room,i,j))continue
   const [u,v]=xy(i,j)
-  if(i===room.w-1||j===room.h-1)tile('floor_slate',u,v+8,t)
+  if(i===room.w-1||j===room.h-1||gap(room,i+1,j)||gap(room,i,j+1))tile('floor_slate',u,v+8,t)
   let material=room.floor
   if(room.id<100){
    const [la,lb]=room.points[0],[da,db]=room.points[1]
@@ -71,6 +110,7 @@ function showRoom(t){
   if(room.id>=200)material='cold'
   tile('floor_'+material,u,v,t)
  }
+ if(room.well)atrium()
  const give=room.id<100?room.points[1]:point('exit')
  if(room.id>=100){
   const [u,v]=xy(give[0],give[1])
@@ -86,11 +126,13 @@ function showRoom(t){
    phase=panels[n]=still?limit:prev+Math.sign(limit-prev)
   }
   const open=room.id>100&&point('passage')&&has(room.index)&&point('record')[0]===a&&point('record')[1]===b
-  tile(open?'wall_open':(n==='door'||world.extra.includes(n))?n:'wall_'+n,u,v,t,!!d,phase)
+  const type=open?'wall_open':n==='lift'&&room.f>40?'express':
+   (n==='door'||world.extra.includes(n))?n:'wall_'+n
+  tile(type,u,v,t,!!d,phase)
   if(n==='clock'||n==='clockin')clockHands(u,v,d,n==='clockin',t)
   if(n==='lift'){
    const X=u+(d?-11:11)
-   box(X-7,v-75,15,10,ink);center(X,v-74,num(room.f),gold)
+   box(X-7,v-75,15,10,ink);center(X,v-74,floorCode(room.f),gold)
   }
  }
  for(const [a,b,n] of room.objs){
@@ -105,13 +147,20 @@ function showRoom(t){
  let [sx,sy]=xy(x,y),phase=0
  if(move){
   const p=(t-move.start)/pace
-  sx=Math.round(move.u+(sx-move.u)*p);sy=Math.round(move.v+(sy-move.v)*p)
+  sx=Math.round(move.u+panX+(sx-panX-move.u)*p);sy=Math.round(move.v+panY+(sy-panY-move.v)*p)
   phase=(stride+Math.floor(p*4))%8
  }
  box(sx-9,sy-1,18,3,steel);box(sx-6,sy-2,12,5,steel)
  const objs=room.objs.concat([[x,y,'player']]).sort((a,b)=>a[0]+a[1]-b[0]-b[1])
  for(const [a,b,n] of objs){
-  if(n==='player'){hero(sx,sy,t,phase);continue}
+  if(n==='player'){
+   hero(sx,sy,t,phase)
+   if(has(51)&&!action&&face==='front'){
+    box(sx+(flip?2:-5),sy-31,3,4,has(52)?gold:sky)
+    box(sx+(flip?2:-5),sy-29,3,1,cream)
+   }
+   continue
+  }
   const [u,v]=xy(a,b)
   if(a+b>x+y){
    const [l,top,r,bt]=bounds[n]||[-18,-42,18,6]
@@ -142,27 +191,34 @@ function showRoom(t){
   const [u,v]=xy(a,b)
   if(k==='record'){
    let name=room.objs.find(([i,j])=>a===i&&b===j)?.[2]
-   const high=name?(bounds[name]||[0,-39])[1]:-65
+   const high=['calder','lyle'].includes(name)?-52:name?(bounds[name]||[0,-39])[1]:-65
    const height=Math.max(30,v+high-10)
    const secret=point('passage')&&has(room.index)
    const mx=u+(name?0:-11)
    marker(mx,height,secret?red:has(room.index)?mint:gold)
    rectHit(mx-9,height-7,19,21,()=>approach(a,b,true))
   }else{
-   const label=k==='lift'?'LIFT':num(room.f)
+   const label=k==='lift'?'LIFT':floorCode(room.f)
    const X=u+(a===0?-11:11)
+   if(X<16||X>464||v-94<24||v>312){
+    const px=Math.min(458,Math.max(22,X)),py=Math.min(284,Math.max(32,v-69))
+    box(px-20,py,40,14,ink)
+    center(px,py+3,(X<240?'< ':'')+label+(X>=240?' >':''),gold)
+    rectHit(px-20,py,40,14,()=>approach(a,b,true))
+    continue
+   }
    box(X-15,v-94,30,11,k==='lift'?gold:mint);center(X,v-92,label,ink)
   }
  }
  box(0,0,480,24,steel);box(0,0,43,24,rust)
- center(22,5,num(room.f),cream,2)
+ center(22,5,floorCode(room.f),cream,2)
  print(53,8,floorName(room.f).toUpperCase(),cream)
  center(240,8,stamp(),gold)
- right(468,8,room.id<100?'LIFT HALL':room.id>=200?room.name.toUpperCase():world.zones[band(room.f)],mint)
+ right(468,8,room.id<100||room.id>=200?room.name.toUpperCase():room.f>50?'MANAGEMENT':world.zones[band(room.f)],mint)
  const taskId=task()[0]
  box(0,303,480,49,steel);rule(0,303,480,slate)
  print(12,311,t<until&&notice?notice:prompt(),gold)
- print(12,327,has(50)?'50  Reopen the line or keep exploring.':'NEXT  '+num(taskId%100)+'  '+task()[1],paper)
+ print(12,327,has(50)?'50  Reopen the line or keep exploring.':'NEXT  '+floorCode(taskId%100)+'  '+task()[1],paper)
  button(361,327,'M  Notebook',mint,()=>key('m'))
  button(442,327,'ESC',mint,()=>key('escape'))
 }
@@ -174,7 +230,7 @@ function title(){
  print(29,178,'A NIGHT IN FIFTY-TWO STOREYS',gold)
  rule(28,198,216,slate)
  print(28,212,'16 OCT 1958    /    23.17',mint)
- box(28,237,215,25,red);center(136,246,saved?'E   Continue   /   '+num(saved.id%100):'E   Begin night shift',ink)
+ box(28,237,215,25,red);center(136,246,saved?'E   Continue   /   '+floorCode(saved.id%100):'E   Begin night shift',ink)
  rectHit(28,237,215,25,()=>key('e'))
  if(saved)button(28,273,'N   New investigation',cream,()=>key('n'))
  button(28,306,muted?'Q   Sound off':'Q   Sound on',mint,()=>key('q'))
@@ -191,41 +247,65 @@ function modal(title,body,foot='E    Continue'){
 }
 function liftScreen(){
  box(10,10,460,332,steel)
- print(24,23,'CAR   01',gold,2);print(145,28,'MERIDIAN  /  LIFT DIRECTORY',paper)
- right(455,28,'FROM '+num(room.f),mint)
+ box(16,16,448,31,ink)
+ print(25,24,'CAR  01',gold,2);print(135,28,'MERIDIAN    /    LIFT DIRECTORY',paper)
+ right(452,28,'FROM  '+floorCode(room.f),mint)
+ const lead=task()[0]%100
+ function switchPlate(f,u,v,w,h){
+  const active=f===floorPick,open=access(f),management=f>50
+  const c=active?gold:open?management?'#936448':slate:ink
+  box(u,v,w,h,c);rule(u,v,w,active?cream:management?'#cf9d6f':open?sky:slate)
+  box(u+6,v+5,5,5,active?rust:lead===f?gold:!open?'#783f38':state.seen.includes(f)?mint:steel)
+  const name=management?floorCode(f)+'   '+floorName(f).toUpperCase():floorCode(f)
+  center(u+w/2,v+4,name,active?ink:open?cream:mint)
+  if(!open||lead===f)right(u+w-7,v+4,lead===f?'*':'-',active?rust:lead===f?gold:red)
+  rectHit(u,v,w,h,()=>{if(floorPick===f)selectLift();else floorPick=f})
+ }
  for(let i=0;i<5;i++){
   const u=23+i*88
-  center(u+39,56,['GENERAL','PERSONNEL','DATA','CONTROL','BOARD'][i],mint)
-  for(let j=0;j<10;j++){
-   const f=i*10+10-j,v=70+j*19,active=f===floorPick,open=access(f)
-   box(u,v,79,16,active?gold:open?slate:ink)
-   center(u+38,v+5,num(f),active?ink:open?cream:sky)
-   if(!open)print(u+65,v+5,'-',active?ink:red)
-   else if(state.seen.includes(f))print(u+6,v+5,'•',active?ink:mint)
-   if(task()[0]%100===f)print(u+64,v+5,'*',active?rust:gold)
-   rectHit(u,v,79,16,()=>{if(floorPick===f)selectLift();else floorPick=f})
-  }
+  center(u+40,54,['GENERAL','PERSONNEL','DATA','CONTROL','BOARD'][i],mint)
+  for(let j=0;j<10;j++)switchPlate(i*10+10-j,u,67+j*17,82,15)
  }
- print(24,270,num(floorPick)+'  '+floorName(floorPick),cream,2)
- const limit=[4,20,30,40,49][level()]
- print(24,294,access(floorPick)?'Clearance accepted.    * Current lead':'Locked. Next clearance at '+num(limit)+' / '+floorName(limit),access(floorPick)?mint:red)
+ switchPlate(51,23,241,214,17);switchPlate(52,243,241,214,17)
+ print(24,269,floorCode(floorPick)+'   '+floorName(floorPick),cream,2)
+ const limit=nextGate()
+ print(24,293,access(floorPick)?'Clearance accepted.    * Current lead':'Locked. Next clearance at '+floorCode(limit)+' / '+floorName(limit),access(floorPick)?mint:gold)
  button(24,319,'E   Go',gold,()=>key('e'));print(95,319,'W S  Floor    A D  Bank',paper)
  button(282,319,'M   Book',mint,()=>key('m'));button(387,319,'ESC  Exit',mint,()=>key('escape'))
 }
 function ride(t){
  const p=Math.min(1,(t-depart)/flight)
- const n=Math.round(room.f+(floorPick-room.f)*p)
+ const n=world.stops[Math.round(stop(room.f)+(stop(floorPick)-stop(room.f))*p)]
  box(0,0,480,352,ink)
  ctx.drawImage(images.skyline,268,0,212,352,268,0,212,352)
- const yy=49+(50-(still?floorPick:n))*5
+ const yy=49+(world.stops.length-1-stop(still?floorPick:n))*5
  box(268,yy,212,1,gold);box(261,yy-3,7,7,red)
- print(23,54,'MERIDIAN    /   NO. 1',gold)
- print(19,85,num(n),cream,8)
- print(23,170,'TO  '+num(floorPick)+'   '+floorName(floorPick),mint)
- rule(23,200,211,slate)
- print(23,220,'NOW PLAYING',sky)
- print(23,237,muted||musicOff?'Speaker off':radio.car.name,cream)
- button(23,305,'E   Skip ride',gold,()=>key('e'))
+ // Walnut veneer, an inset floor indicator and a perforated radio grille.
+ box(0,0,254,352,'#533c34')
+ for(let u=0;u<254;u+=9){
+  box(u,0,1,352,'#402f2b');box(u+1,0,2,352,'#68483a')
+ }
+ for(const u of [4,247])box(u,0,2,352,'#be935f')
+ box(15,28,224,168,'#bc8a46');box(17,30,220,164,ink)
+ center(127,44,'MERIDIAN     /     CAR 01',gold)
+ rule(30,62,195,slate)
+ center(110,79,floorCode(n),cream,8)
+ const up=stop(floorPick)>stop(room.f)
+ for(let j=0;j<8;j++)box(193-j,up?102+j:110-j,1+2*j,1,red)
+
+ for(let i=0;i<world.stops.length;i++){
+  const id=world.stops[i]
+  box(23+4*i,154,3,id===n?7:4,id===n?gold:id>50?red:slate)
+ }
+ print(23,170,'TO  '+floorCode(floorPick)+'   '+floorName(floorPick),mint)
+ box(15,207,224,61,'#b68953');box(17,209,220,57,'#d6b780')
+ for(let j=0;j<9;j++)for(let i=0;i<9;i++)
+  if((j-4)**2+(i-4)**2<=19)box(30+i*5,216+j*5,3,3,'#513736')
+ print(87,225,'M.R.L.    /    RADIO',rust)
+ print(87,241,muted||musicOff?'Speaker off':radio.car.name,ink)
+ box(16,289,222,24,ink)
+ button(30,298,'E   Skip ride',gold,()=>key('e'))
+ button(162,298,'J   Music',cream,()=>key('j'))
  if(p>=1)arrive()
 }
 function tapeDeck(){
@@ -256,8 +336,8 @@ function tapeDeck(){
 function note(){
  box(30,19,420,314,paper);box(30,19,7,314,rust)
  for(let j=0;j<14;j++)box(42,30+j*22,4,4,slate)
- const [item,name,body]=world.entries[page]
- print(59,37,'MERIDIAN   /   '+(wire[page]?'WIRE TRANSCRIPT':'EXHIBIT')+'   '+num(page%100),rust)
+ const [,name]=world.entries[page],body=entryText(page)
+ print(59,37,'MERIDIAN   /   '+(wire[page]?'WIRE TRANSCRIPT':'EXHIBIT')+'   '+floorCode(page%100),rust)
  right(427,37,world.items[page]?'IN BAG':'ON FILE',slate)
  print(59,63,name,ink,measure(name,2)>367?1:2);rule(59,88,368,sky)
  paragraph(59,103,body,60,ink,13)
@@ -274,7 +354,7 @@ function note(){
  }
  rule(59,297,368,sky)
  button(59,310,'E   '+(backTo==='book'?'Back to notebook':page===50?'Choose transmission':'File in notebook'),rust,()=>key('e'))
- right(426,310,num(page%100)+' / '+floorName(page%100),slate)
+ right(426,310,floorCode(page%100)+' / '+floorName(page%100),slate)
 }
 function pin(){
  const [,,label]=world.locks[page]
@@ -296,29 +376,32 @@ function pin(){
 }
 function mapPage(){
  const r=world.rooms[planRoom]
- print(28,84,'TOWER',slate);print(221,84,'SURVEY   /   '+state.seen.length+' OF 103',slate)
- for(let i=1;i<=50;i++){
-  const u=28+Math.floor((i-1)/10)*32,v=102+(9-(i-1)%10)*17
+ print(28,84,'TOWER',slate);print(221,84,'SURVEY   /   '+state.seen.length+' OF '+Object.keys(world.rooms).length,slate)
+ for(const i of world.stops){
+  const u=i>50?60+(i-51)*64:28+Math.floor((i-1)/10)*32
+  const v=i>50?263:102+(9-(i-1)%10)*16
   const seen=state.seen.includes(i)
   box(u,v,28,14,r.f===i?rust:seen?pine:'#c5cdbf')
-  center(u+14,v+4,seen?num(i):'--',seen?cream:slate)
+  center(u+14,v+4,seen?floorCode(i):'--',seen?cream:slate)
   if(has(i))box(u+24,v+1,3,3,gold)
   if(seen)rectHit(u,v,28,14,()=>{
    const spaces=[i,i+100,i+200].filter(id=>state.seen.includes(id))
    planRoom=spaces[(spaces.indexOf(planRoom)+1)%spaces.length]
   })
  }
- const size=Math.floor(154/Math.max(r.w,r.h))
- const ox=221,oy=112
+ const size=Math.min(31,Math.floor(215/r.w),Math.floor(154/r.h))
+ const ox=221,oy=112+Math.floor((154-r.h*size)/2)
  for(let i=0;i<r.w;i++)for(let j=0;j<r.h;j++){
+  if(gap(r,i,j))continue
   const u=ox+i*size,v=oy+j*size
   const blocked=r.blocked.some(([a,b])=>a===i&&b===j)
   box(u,v,size-1,size-1,blocked?slate:'#c5cdbf')
   const point=r.points.find(([a,b])=>a===i&&b===j)
-  if(point)center(u+size/2,v+size/2-4,({lift:'L',record:'*',office:'D',exit:'D'})[point[2]],blocked?cream:ink)
+  if(point&&size<9)box(u,v,5,5,point[2]==='lift'?rust:gold)
+  else if(point)center(u+size/2,v+size/2-4,({lift:'L',record:'*',office:'D',exit:'D'})[point[2]],blocked?cream:ink)
   if(planRoom===room.id&&x===i&&y===j)box(Math.floor(u+size/2)-3,Math.floor(v+size/2)-3,7,7,rust)
  }
- print(221,98,num(r.f)+'  '+r.name,ink)
+ print(221,98,floorCode(r.f)+'  '+r.name,ink)
  print(28,284,'W/S  Browse   Gold  Filed',rust)
  print(221,284,'L Lift  D Door  * Record  Red You',ink)
 }
@@ -339,7 +422,7 @@ function book(){
    const y=81+j*18,i=off+j
    if(i===lineIndex)box(25,y,430,17,'#c2cebf')
    const label=tab===1?world.entries[id][1]:tab===2?world.items[id]:world.route.find(([f])=>f===id)[1]
-   print(32,y+5,num(id%100),rust);print(55,y+5,id>100?world.annex[id%100]:floorName(id%100),slate)
+   print(32,y+5,floorCode(id%100),rust);print(55,y+5,id>100?world.annex[id%100]:floorName(id%100),slate)
    print(182,y+5,(tab===3?(has(id)?'✓  ':'>  '):'')+label,ink)
    if(wire[id])right(446,y+5,'REC',rust)
    rectHit(25,y,430,17,()=>{lineIndex=i;if(has(id))showNote(id,'book')})
@@ -350,7 +433,7 @@ function book(){
  button(328,324,'↓',rust,()=>key('s'))
  rule(25,314,429,sky)
  print(28,324,'A D   Tabs     W S   Browse     E   Read',ink)
- right(450,324,num(state.found.length)+' / 53',rust)
+ right(450,324,num(state.found.length)+' / '+Object.keys(world.entries).length,rust)
 }
 function decision(){
  box(25,29,430,294,paper)
@@ -379,11 +462,13 @@ function draw(){
  else if(mode==='film')microfilm()
  else if(mode==='code')pin()
  else if(mode==='decision')decision()
+ else if(mode==='meeting')meeting()
  else if(mode==='ending'){
   ctx.drawImage(images.dawn,0,0);box(10,12,280,326,ink)
   print(27,32,'DAWN    /    17 OCTOBER 1958',gold)
   print(27,59,world.endings[ending][1],cream,2)
   paragraph(27,98,world.endings[ending][2],41,paper,13)
+  paragraph(27,227,coda(),41,gold,12)
   print(27,264,'ENDINGS   '+state.ends.length+' / 4',mint)
   button(27,292,'E   Return before transmission',gold,()=>key('e'))
   button(27,313,'ESC   Title',mint,()=>key('escape'))
@@ -429,7 +514,7 @@ document.querySelectorAll('button').forEach(b=>b.onclick=()=>key(b.dataset.k))
 function approach(tx,ty,useIt){
  const queue=[[x,y,[]]],visited=new Set()
  for(const [u,v,path] of queue){
-  const id=u*20+v
+  const id=u*room.h+v
   if(visited.has(id))continue
   visited.add(id)
   if(Math.abs(tx-u)+Math.abs(ty-v)<=(useIt&&!room.points.some(([a,b,k])=>a===tx&&b===ty&&k==="exit")?1:0)){
@@ -487,3 +572,27 @@ Promise.all(Object.keys(images).map(async n=>{
 })).then(()=>{ready=true;draw();setInterval(tick,32)}).catch(err=>{
  print(15,144,'File damaged. Please extract a fresh copy.',cream);console.error(err)
 })
+
+function meeting(){
+ const event=world.meetings[room.f]
+ box(24,26,432,300,paper);box(24,26,432,6,rust)
+ box(39,46,71,103,steel)
+ const i=world.extra.indexOf(world.entries[room.f][0])
+ ctx.drawImage(images.plaza,13,i*108+40,23,33,40,48,69,99)
+ print(127,53,event.name,ink,2)
+ print(127,81,event.role,pine)
+ rule(127,101,301,sky)
+ print(127,115,'DAY PASS    /    '+floorCode(room.f),rust)
+ const text=event.scene+' '+(event.reactions?.[state.answers[51]]||'')
+ paragraph(42,163,text,65,ink,12)
+ event.options.forEach((s,i)=>{
+  const y=222+i*31
+  box(40,y,399,26,answer===i?pine:'#c4d1c3')
+  print(53,y+9,(i===answer?'>   ':'    ')+s,i===answer?cream:ink)
+  rectHit(40,y,399,26,()=>{if(answer===i)key('e');else answer=i})
+ })
+ print(42,298,'W S    Choose',slate)
+ button(141,298,'E    Reply',rust,()=>key('e'))
+ button(239,298,'M   Field book',slate,()=>key('m'))
+ button(358,298,'ESC   Leave',slate,()=>key('escape'))
+}

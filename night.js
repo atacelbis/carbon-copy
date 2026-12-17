@@ -4,7 +4,9 @@ let durable=true
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{durable=false}}
 const num=n=>String(n).padStart(2,'0')
-const band=f=>Math.floor((f-1)/10)
+const floorCode=f=>f===51?'M1':f===52?'M2':num(f)
+const stop=f=>world.stops.indexOf(f)
+const band=f=>f>50?f-46:Math.floor((f-1)/10)
 const floorName=f=>world.names[f-1]
 const dirs={w:[0,-1],d:[1,0],s:[0,1],a:[-1,0]}
 const pressed=new Set()
@@ -15,11 +17,28 @@ let page=0,backTo='play',bookFrom='play',tab=0,lineIndex=0,planRoom=1
 let floorPick=1,flight=0,depart=0,code='',digit=0,error='',ending=0
 let slots=[],travel=[],changed=0
 const has=n=>state.found.includes(n)
-const level=()=>[4,20,30,40,49].filter(has).length
-const access=f=>f===50?has(49):band(f)<=level()
+// Stop order is physical. Room IDs and old references to floors remain stable.
+const checkpoints=[4,20,51,30,40,52,49]
+const required=f=>f===51?20:f===52?40:f===50?49:[0,4,51,30,52][band(f)]
+const access=f=>!required(f)||has(required(f))||state.prior.includes(required(f))
+const nextGate=()=>checkpoints.find(id=>!has(id)&&!state.prior.includes(id))
+let answer=0
+function entryText(id){
+ const body=world.entries[id][2],event=world.meetings[id]
+ return event?body.replace('{reply}',event.replies[state.answers[id]]):body
+}
+function coda(){
+ if(!has(52)||!has(51))return ''
+ return [
+  'Calder and the carbon go into evidence together.',
+  'Calder gets her sister out before the first interview.',
+  'The forged signatures survive. The witness stays unnamed.',
+  'By morning, both day passes have disappeared.'
+ ][state.answers[51]*2+state.answers[52]]
+}
 // Narrative time advances only when a lead is resolved. It never runs out.
 function clockTime(){
- const times=[1397,1401,1408,1429,1463,1481,1493,1514,1540,1552,1570,1585,1612,1650,1679,1705,1733,1760,1783,1794,1799]
+ const times=[1397,1401,1408,1429,1463,1481,1493,1514,1540,1552,1570,1578,1585,1612,1650,1679,1705,1721,1733,1760,1783,1794,1799]
  let i=world.route.findIndex(([id])=>!has(id))
  return times[i<0?times.length-1:i]%1440
 }
@@ -34,12 +53,17 @@ function near(a,b){return Math.abs(a-x)+Math.abs(b-y)<=1}
 function point(kind){return room.points.find(p=>p[2]===kind)}
 function enter(id,where){
  room=world.rooms[id];[x,y]=where||room.start
+ // A save from the old plan can point into a desk, a wall or thin air.
+ if(!passable(x,y)||state.layout!==2)[x,y]=room.start
+ state.layout=2
  if(!state.seen.includes(id))state.seen.push(id)
  face=id>100?'back':'front';flip=false;action=move=null;travel=[];notice=''
  changed=performance.now();mode='play';pressed.clear();panels={};save()
 }
 function begin(resume){
  state=resume?saved:{seen:[],found:[],ends:[]}
+ state.answers??={}
+ state.prior??=[...(has(20)?[51]:[]),...(has(40)?[52]:[])]
  enter(resume?saved.id:1,resume?[saved.x,saved.y]:null)
  if(!resume)mode='intro'
 }
@@ -85,7 +109,7 @@ function prompt(){
 function showNote(id,from){
  page=id;backTo=from;mode='note';pressed.clear()
  speak(id)
- document.getElementById('read').textContent=world.entries[id].slice(1).join('. ')
+ document.getElementById('read').textContent=world.entries[id][1]+'. '+entryText(id)
 }
 function collect(id){
  if(!has(id)){
@@ -96,15 +120,17 @@ function collect(id){
 }
 function investigate(){
  const id=room.index
+ if(id===52&&!has(51)){inform('Visit Section Chiefs on M1 first.');return}
  if(has(id)){showNote(id,'play');return}
  const lock=world.locks[id]
  if(lock){
   const missing=lock[0].find(i=>!has(i))
   if(missing){
-   inform('Missing evidence / '+num(missing%100)+' '+(missing>100?world.annex[missing%100]:floorName(missing)))
+   inform('Missing evidence / '+floorCode(missing%100)+' '+(missing>100?world.annex[missing%100]:floorName(missing)))
    tone(140,.19);return
   }
  }
+ if(world.meetings[id]){answer=0;mode='meeting';return}
  if(world.readers[id]){
   mode='reader';selected=0;error='';return
  }
@@ -160,7 +186,7 @@ function use(){
  if(t==='lift'){
   const next=task()[0]%100
   floorPick=access(next)?next:room.f
-  mode='lift';nextBeat=0;chime()
+  mode='lift';chime()
  }else if(t==='office'){tone(248);enter(100+room.f)}
  else if(t==='exit'){
   if(room.id>=200){
@@ -183,11 +209,11 @@ function walk(c){
  const [dx,dy]=dirs[c],a=x+dx,b=y+dy
  face=dx+dy<0?'back':'front';flip=dx-dy<0;action=null;notice=''
  if(!passable(a,b)){
-  if(room.id>=100&&x===3&&y===room.h-1&&dy===1)use()
+  if(room.id>=100&&x===room.start[0]&&y===room.start[1]&&dy===1)use()
   else if(room.points.some(([u,v,t])=>u===a&&v===b&&['office','lift'].includes(t)))use()
   return
  }
- const [u,v]=xy(x,y)
+ const [u,v]=project(x,y)
  stride=4-stride;move=still?null:{u,v,start:performance.now()}
  x=a;y=b;tone(stride?103:94,.065,.035,'triangle')
  save()
@@ -195,7 +221,7 @@ function walk(c){
 function selectLift(){
  if(!access(floorPick)){inform('Clearance required');tone(120,.25);return}
  if(floorPick===room.f){mode='play';return}
- depart=performance.now();flight=1600+Math.abs(room.f-floorPick)*64
+ depart=performance.now();flight=1600+Math.abs(stop(room.f)-stop(floorPick))*64
  mode='ride';tone(88,1,.07,'triangle')
 }
 function arrive(){enter(floorPick);chime()}
@@ -257,7 +283,7 @@ function press(c){
  audioOn()
  if(c==='q'){toggleSound();return}
  if(c==='j'){musicOff=!musicOff;store('cc-radio-off',musicOff);return}
- if(c==='m'&&['play','code','lift','decision','reader','film'].includes(mode)){openBook();return}
+ if(c==='m'&&['play','code','lift','decision','reader','film','meeting'].includes(mode)){openBook();return}
  switch(mode){
  case 'title':
   if(c==='e')begin(!!saved)
@@ -281,12 +307,25 @@ function press(c){
  case 'lift':
   if(c==='escape')mode='play'
   else if(c==='e')selectLift()
-  else if(dirs[c])floorPick=Math.max(1,Math.min(50,floorPick+({w:1,s:-1,a:-10,d:10})[c]))
+  else if(c==='w'||c==='s'){
+   floorPick=world.stops[Math.max(0,Math.min(world.stops.length-1,stop(floorPick)+(c==='w'?1:-1)))]
+  }else if(c==='a'||c==='d'){
+   const n=floorPick===51?20:floorPick===52?40:floorPick
+   floorPick=Math.max(1,Math.min(50,n+(c==='d'?10:-10)))
+  }
   break
  case 'ride':if(c==='e')arrive();break
  case 'code':inputCode(c);break
  case 'reader':feed(c);break
  case 'film':wind(c);break
+ case 'meeting':
+  if(c==='escape')mode='play'
+  else if(dirs[c])answer=1-answer
+  else if(c==='e'){
+   state.answers[room.f]=answer
+   collect(room.index)
+  }
+  break
  case 'book':bookKey(c);break
  case 'note':
   if(c==='e'||c==='escape')noteClose()

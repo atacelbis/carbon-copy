@@ -1,4 +1,4 @@
-"""Meridian Plaza. A single lit row represents one storey."""
+"""Meridian Plaza. A single lit row represents one storey, including the management mezzanines."""
 from PIL import Image, ImageDraw
 from random import Random
 import art as a
@@ -8,7 +8,8 @@ FLOORS=['Street Lobby','Time Office','Cloakroom','Punch Office','Mail Sorting','
  'Personnel Intake','Switchboard','Benefits','Personnel','Typing Pool','Infirmary','Adjustments','Compliance','Appeals','Card Registry',
  'Machine Intake','Tape Vault','Test Bench','Cooling Plant','Programming','Microfilm','Custodial','Forecasts','Print Room','Arithmetic',
  'Operations','Building Services','Pneumatics','Night School','Statistics','Legal','Risk Committee','Accounts','Trunk Exchange','Controller',
- 'Directors Hall','Executive Dining','Foundation','Visitors Office','Board Dictation','Treasury','Secretary','Boardroom','Certification','Presidents Suite']
+ 'Directors Hall','Executive Dining','Foundation','Visitors Office','Board Dictation','Treasury','Secretary','Boardroom','Certification','Presidents Suite','Section Chiefs','Division Directors']
+STOPS=[*range(1,21),51,*range(21,41),52,*range(41,51)]
 def skyline(morning=False):
  rng=Random(312)
  im=Image.new('RGB',(480,352))
@@ -44,13 +45,13 @@ def skyline(morning=False):
  def rise(x):return 15-abs(x-369)//5
  for x in range(323,450):
   y=31+rise(x)
-  box(x,y,1,263,'101f2a')
+  box(x,y,1,273,'101f2a')
   box(x,y,1,2,'abaaa0')
  for x in range(325,449):
   side=x<369
   u=abs(x-369)
   y=34+rise(x)
-  for i in range(50):
+  for i in range(len(STOPS)):
    yy=y+i*5
    if u%5==0:box(x,yy,1,5,'43525a' if side else '6e7470')
    elif u%5==1:box(x,yy,1,5,'182933')
@@ -63,22 +64,23 @@ def skyline(morning=False):
      if 12<i<25 and not side:glass='b99e80' if i%4 else 'e0bd8b'
      if u%11<5:glass='415963' if side else '68868b'
     if lit and not morning:glass='c0c8a7' if i%4 else 'f0cf94'
-    if i in (0,10,20,30,40) and u<18:glass='d96351'
+    if STOPS[-1-i] in (51,52):glass='d99b62' if u%4 else 'f5dd9a'
+    elif STOPS[-1-i]%10==0 and u<18:glass='d96351'
     box(x,yy,1,3,glass)
     box(x,yy+3,1,1,'172730')
-  box(x,y+250,1,10,'223843' if u%8<2 else 'e9ce95')
+  box(x,y+260,1,10,'223843' if u%8<2 else 'e9ce95')
  d.polygon([(323,37),(369,46),(449,30),(403,21)],fill='#374b51')
  for x in range(323,450):box(x,31+rise(x),1,1,'aab7ab')
  box(357,20,48,10,'253843');box(359,19,46,2,'7e8781')
  for x in range(361,403,4):box(x,23,2,5,'112632')
  box(385,8,1,14,'a9afa3');box(384,7,3,2,'ed745a')
  for x in range(313,463):
-  y=294+rise(x)
+  y=304+rise(x)
   box(x,y,1,2,'c6c8ae');box(x,y+2,1,4,'52656a')
   box(x,y+9,1,1,'819491')
   if x%7<3:box(x,y+15,1,rng.randint(1,22),'565853')
  for x in [310,337,432,460]:
-  box(x,286+rise(x),1,18,'142333');box(x-1,284+rise(x),3,3,'ffdfa6')
+  box(x,296+rise(x),1,18,'142333');box(x-1,294+rise(x),3,3,'ffdfa6')
  return im
 def draw():
  sky=skyline()
@@ -93,5 +95,8 @@ def draw():
   a.text(17,y+7,'%02d-%02d'%(50-i*10,41-i*10),21)
   a.text(53,y+7,n,14)
   for j in range(10):a.text(17+(j%2)*115,y+16+j//2*7,'%02d  %s'%(50-10*i-j,FLOORS[49-10*i-j].upper()),7)
+ a.rect(17,323,225,1,56)
+ a.text(17,329,'M1  SECTION CHIEFS      /   ABOVE 20',23)
+ a.text(17,339,'M2  DIVISION DIRECTORS  /   ABOVE 40',23)
  a.scaled('tower')
 if __name__=='__main__':draw()

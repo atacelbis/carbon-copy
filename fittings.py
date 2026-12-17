@@ -7,7 +7,13 @@ from art import canvas, face, top, block, oval, dot, line, rect, origin
 def wall(kind,f):
  def p(x,z,w,h,c):face(x,2,z,w,h,c)
  block(0,0,0,25,2,75,5,12,3)
- if kind=='lift':
+ if kind=='sill':
+  canvas()
+  block(0,0,0,25,2,15,12,7,2)
+  p(0,14,25,2,2);p(0,11,25,1,56);p(0,2,25,2,2)
+  return
+ if kind in ('lift','express'):
+  express=kind=='express'
   p(0,75,25,75,2);p(1,74,23,73,56)
   p(2,65,21,65,0);p(3,63,19,61,42)
   p(5,63,15,56,44);p(5,62,15,3,14)
@@ -16,12 +22,15 @@ def wall(kind,f):
   gap=[0,1,2,4,6,8,9,10][f]
   for i in range(20):
    if 10-gap<=i<10+gap:continue
-   p(2+i,63,1,62,7 if i<10 else 6)
-   if (i+gap if i<10 else i-gap) in [1,2,6,13,14,18]:p(2+i,63,1,62,11)
+   p(2+i,63,1,62,(42 if i<10 else 41) if express else (7 if i<10 else 6))
+   if (i+gap if i<10 else i-gap) in [1,2,6,13,14,18]:p(2+i,63,1,62,56 if express else 11)
    if i==9-gap:p(2+i,63,1,62,3)
   p(0,2,25,2,3);p(1,2,23,1,22)
   p(4,73,17,7,1)
   for j in range(5):p(6+j*3,71,2,3,23 if j==2 else 6)
+  if express:
+   p(1,74,1,73,23);p(22,74,1,73,23)
+   for z in (54,26,7):p(3,z,19,1,56)
   p(23,34,2,6,1);p(23,33,2,2,38)
   return
  if kind=='pillar':
@@ -69,7 +78,44 @@ def wall(kind,f):
  p(0,75,25,3,2);p(0,4,25,4,2);p(0,5,25,1,6)
  block(0,0,74,25,6,1,4,2,2);top(1,1,75,23,4,13)
 
+def manager(kind,f):
+ # Visitors wear a brass clip instead of the white laboratory coat.
+ chief=kind=='calder'
+ jacket,edge,skin=(34,33,46) if chief else (26,25,45)
+ for x in (20,27):
+  rect(x,76,3,15,skin if chief else 2);rect(x,91,5,2,1)
+ rect(18,58,14,20,jacket)
+ rect(17,60,2,15,edge);rect(31,60,2,15,edge)
+ rect(19,72,12,5,edge)
+ rect(21,57,9,3,13);rect(24,58,4,9,13)
+ if chief:
+  rect(19,70,12,11,jacket);rect(18,77,14,5,edge)
+  rect(19,68,12,2,1);rect(24,68,3,2,57);rect(25,60,2,5,19)
+ else:
+  rect(25,59,2,12,18);rect(19,60,2,16,27)
+  line(21,60,24,68,4);line(29,60,27,68,4)
+  dot(25,72,57);dot(25,75,57)
+ rect(20,62,3,4,57);rect(20,63,3,2,14)
+ a.head(style='operator' if chief else 'clerk')
+ if not chief:
+  rect(24,45,6,2,45);rect(24,44,5,1,6)
+  rect(23,49,9,1,2);rect(27,49,1,3,2);rect(24,52,7,1,2)
+ if f==6:line(25,50,29,50,43)
+ shift=1 if f in (2,3,4) else 0
+ rect(17,73,4,4,skin)
+ rect(20,67-shift,11,8,42 if chief else 40)
+ rect(21,65-shift,9,8,14);rect(22,67-shift,7,1,5)
+ rect(22,69-shift,5,1,7);rect(29,70-shift,4,4,skin)
+ a.im=a.im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+
 def item(kind,f):
+ if kind in ('calder','lyle'):manager(kind,f)
+ if kind=='dispatch':
+  block(2,2,0,21,15,17,43,42,41);block(1,1,17,23,17,2,44,42,40)
+  for j in range(3):
+   block(3,4,19+j*4,14,11,2,4,2,1);top(4,5,21+j*4,12,9,14)
+   face(4,15,22+j*4,11,1,13)
+  block(18,7,19,4,5,5,1,1,2);oval(32,56,6,5,18);rect(34,60,2,6,41)
  if kind in ('counter','log','lunch','crossword','photo','fan','film','scope','board','radio'):
   block(3,3,0,19,12,17,43,42,41)
   face(4,15,15,17,12,41);face(4,15,4,17,1,56)
@@ -133,9 +179,9 @@ def item(kind,f):
   top(4,5,0,17,11,14);top(4,5,0,17,2,19)
   for i in range(6):top(6+i*2,8+(i*3)%6,0,1,2,1)
 
-static=['portrait','pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
-moving=['lift','tube','water','fan','film','scope']
-walls=['portrait','lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
+static=['sill','dispatch','portrait','pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
+moving=['express','calder','lyle','lift','tube','water','fan','film','scope']
+walls=['express','sill','portrait','lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
 def make():
  sheet=Image.new('RGBA',(400,108*(len(static)+len(moving))))
  for j,n in enumerate(static+moving):

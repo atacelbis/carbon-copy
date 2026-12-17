@@ -28,8 +28,9 @@ function go(kind) {
 function floor(f,locked=false) {
  if(room.id!==f){
   go('lift');key('e');check(mode==='lift','call lift')
-  while(floorPick<f)key('w')
-  while(floorPick>f)key('s')
+  const delta=stop(f)-stop(floorPick)
+  for(let n=0;n<Math.abs(delta);n++)key(delta>0?'w':'s')
+  check(floorPick===f,'wrong stop')
   key('e')
   if(locked){check(mode==='lift','gate bypass');key('escape');return}
   check(mode==='ride','depart');key('e');check(room.id===f,'arrival')
@@ -39,6 +40,12 @@ function floor(f,locked=false) {
 }
 function collectHere() {
  go('record');key('e')
+ if(mode==='meeting'){
+  key('m');key('m');check(mode==='meeting','return from notebook')
+  if(!has(3))key('s')
+  key('e')
+  check(state.answers[room.f]===Number(!has(3)),'answer')
+ }
  if(mode==='film'){
   key('e');check(mode==='film','wrong frame');key('d');key('m');key('m');key('d');key('e')
  }
@@ -96,9 +103,15 @@ def run(p):
     for k in ['Enter','Enter','m','d','d','d','m','e']:
         pg.keyboard.press(k)
     pg.wait_for_function("mode==='lift' && ac?.state==='running' && beat>0", timeout=5000)
+    assert pg.evaluate("program==='car' && bank.flute.length===64")
+    pg.keyboard.press('j')
+    pg.wait_for_function("musicOff && channel.volume===0 && !muted")
+    pg.keyboard.press('j')
+    pg.wait_for_function("!musicOff && channel.volume>0")
     for k in ['ArrowUp','Enter']:
         pg.keyboard.press(k)
     pg.wait_for_function("mode==='play' && room.id===2", timeout=5000)
+    pg.wait_for_function("program==='lobby'")
     pg.evaluate("floor(4);go('record');key('e');check(mode==='play'&&!has(4),'missing evidence');leave();floor(11,true);floor(50,true)")
     pg.evaluate("visit(1);visit(2);visit(3);floor(6);go('record');key('e')")
     pg.wait_for_function("voice && voice.currentTime>0", timeout=5000)
@@ -112,10 +125,13 @@ def run(p):
     assert pg.evaluate('mode==="play" && muted && room.id===5 && state.found.length===6 && access(11)')
     pg.evaluate("""
       for(const f of [7,8,9,10,11,14,12,13,15,16,17,18,19,20])visit(f)
-      for(let f=21;f<=50;f++)visit(f)
+      floor(21,true);visit(51)
+      for(let f=21;f<=40;f++)visit(f)
+      floor(41,true);visit(52)
+      for(let f=41;f<=50;f++)visit(f)
       for(let i=0;i<4;i++)transmit(i)
       key('m')
-      for(const n of [103,53,14,20]){
+      for(const n of [107,55,16,22]){
        check(listIds().length===n,'book count '+n)
        key('s');key('w');key('d')
       }
@@ -125,7 +141,7 @@ def run(p):
     pg.reload()
     pg.wait_for_function('ready',timeout=5000)
     pg.add_script_tag(content=WALKER)
-    assert pg.evaluate('saved.ends.length===4 && saved.found.length===53 && saved.id===150')
+    assert pg.evaluate('saved.ends.length===4 && saved.found.length===55 && saved.answers[51]===0 && saved.id===150')
     for k in ['n','Escape','n','e','e']:
         pg.keyboard.press(k)
     assert pg.evaluate('room.id===1 && !state.ends.length && !state.found.length && !access(11)')
@@ -142,14 +158,39 @@ def run(p):
     click(128,239)
     pg.wait_for_function("room.id===1", timeout=5000)
     pg.evaluate("""
-     for(const f of [2,6,4,14,12,13,17,20,22,26,30,36,39,40,45,48,49,50])visit(f)
-     check(state.found.length===20 && mode==='decision','direct story')
+     for(const f of [2,6,4,14,12,13,17,20,51,22,26,30,36,39,40,52,45,48,49,50])visit(f)
+     check(state.found.length===22 && mode==='decision','direct story')
      key('s');key('s');key('e')
      check(mode==='decision','stencil branch locked')
      key('s');key('e');check(mode==='decision','test card branch locked')
      key('escape');leave();visit(43);visit(50);transmit(2)
     """)
     print('Direct route, optional backtracking and mouse pathfinding passed')
+    # Simulate a pre-mezzanine save in a now much smaller room. Preserve
+    # existing clearances and reset to a safe square, even from a removed cell.
+    pg.evaluate("""
+     localStorage.setItem(slot, JSON.stringify({
+       id:119,x:3,y:6,seen:[1,19,119,40],found:[1,4,20,30,40],ends:[1]
+     }))
+    """)
+    pg.reload()
+    pg.wait_for_function('ready',timeout=5000)
+    pg.add_script_tag(content=WALKER)
+    pg.keyboard.press('e')
+    assert pg.evaluate("room.id===119 && passable(x,y) && access(41) && access(21) && state.ends[0]===1")
+    pg.evaluate("collectHere();leave();go('lift');key('e');while(floorPick!==22)key('w');key('e');key('e')")
+    pg.wait_for_function("room.id===22")
+    # Real clicks on the offscreen direction tags walk the length of the
+    # 24-tile gallery. The return trip exercises the opposite camera pan.
+    click(458,284)
+    pg.wait_for_function("room.id===122",timeout=8000)
+    pg.keyboard.press('e')
+    pg.wait_for_function("room.id===22")
+    pg.evaluate("draw()")
+    target=pg.evaluate("({x:slots[0].x+slots[0].w/2,y:slots[0].y+slots[0].h/2})")
+    click(target['x'],target['y'])
+    pg.wait_for_function("mode==='lift'",timeout=8000)
+    print('Old save, booth, long corridor and music controls passed')
     assert not errors,errors[:3]
     browser.close()
 

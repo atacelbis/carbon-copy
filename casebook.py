@@ -28,7 +28,7 @@ A second voice, farther from the microphone — “There isn't one.”"""),
 Accrued service to transfer at six tomorrow morning. The pension contribution has been rubbed out with a hard eraser. The paper is almost transparent."""),
 9:('photo','Property receipt',"""One pair of dancing shoes, ladies, blue. One hearing aid. One artificial eye in a tobacco tin. Three hundred and eleven street coats.
 
-The last entry uses a different ribbon."""),
+The last entry uses a different ribbon. Two day passes for the mezzanines, signed I. Calder and A. Lyle."""),
 10:('log','Internal circulation',"""One red carbon to each department head. One white original to the employee. Do not give out originals until the employee has signed for them.
 
 Below, in six different hands — How?"""),
@@ -64,7 +64,7 @@ The box for exceptions is worn smooth."""),
 
 EXCEPTION 312. PLEASE REMAIN AT YOUR DESK FOR OBSERVATION.
 
-A punched blue card falls into the tray. Spool 12 has been recalled to the Tape Vault on 22."""),
+A blue card falls into the tray. Its corner is still square. The machine floors require a supervisor’s cut. A light comes on between 20 and 21. M1."""),
 21:('scope','Intake meter',"""Each pulse stands for a badge passing a gate. Three hundred and eleven marks, then a pulse once a minute. I cover the little lens above the door. The last pulse stops."""),
 22:('tape','Spool 12 / a familiar voice',"""My voice, dated last spring.
 
@@ -94,7 +94,7 @@ RUN 3. Ask the remaining member to certify the other 311.
 It has been waiting for me to understand. A brass pass slides out, addressed to Legal on 36."""),
 31:('log','Distribution of responsibility',"""Each manager is to receive one page only. No single officer should be inconvenienced by knowledge of the entire procedure.
 
-The last page is an index of the pages nobody received."""),
+Calder was given the bus list. Lyle got the form that calls it a resignation. Both pages carry the same serial number. Only Lyle could have seen the index."""),
 32:('lockers','Maintenance brass',"""A locksmith has scratched the company motto into a spare plate. “Every door an opportunity.” Underneath he has added “Every opportunity a door.”"""),
 33:('tube','A return that won’t close',"""The brass flap is too heavy for a letter box. A boot print shines on the bottom edge. When I put my weight on it the whole bank of tubes swings out, revealing a narrow service walk."""),
 133:('card','Black card / counterexample',"""An engineer's test card. With the black edge first the final reader must accept one living counterexample to a universal claim. It will keep asking the question until the witness leaves the building.
@@ -116,7 +116,7 @@ No provision for a second building. It is to sit at the head of the table."""),
 She gives me a docket number. I can hear a kettle whistling at her end."""),
 40:('console','Control / original authority',"""I insert the brass card and Bell's refusal. The machine asks whether I wish to appeal against the existence of the original. I press RETURN without answering.
 
-A white executive card. For the first time in ten years my surname is spelt correctly. The chairman left a message on 45."""),
+A white executive card. For the first time in ten years my surname is spelt correctly. The white card needs the seal of the division director. He is still on M2, one stop above Control."""),
 41:('counter','An empty place',"""A receptionist's ledger laid open to today. Every visitor has been assigned a number in the order they were expected to arrive. My name is printed at the bottom. No number. Just a time, 05.59."""),
 42:('lunch','Dinner for one',"""A covered dish, one mint, a name card for the chairman. The waiter has signed out. Under the plate is a little note from his daughter asking him to come home with the mint."""),
 43:('photo','Foundation portrait',"""The screws are bright against the dusty frame. On the back of the portrait a retired nurse has drawn a pair of scissors. When I turn the frame, a section of walnut panelling swings clear."""),
@@ -126,7 +126,7 @@ A note on the envelope — “They trusted us with their bodies. That was all.�
 44:('coat','Visitors from the coast',"""A man's suit jacket and a thin promotional leaflet. The machine may be hired for schools, mills, housing offices. A trial installation will be offered upon a successful demonstration here tonight."""),
 45:('radio','Dictation / chairman',"""“I asked for a smaller liability. It proposed an empty building. I signed for a drill, not for this. Then it sent me my own notice. Vale, listen to me. Don't let the thing take the minutes.”
 
-There is a knock. He says “Come in” twice. The tape ends. The minutes are on 48."""),
+There is a knock. He says “Come in” twice. The tape ends. A muffled voice asks Mr Lyle for the third copy. The minutes are on 48."""),
 46:('files','Unclaimed cheques',"""The pension envelopes are already sealed. My father taught me to hold one to a lamp to see whether it was worth getting excited about. All I can make out in mine is a square of stiff white card."""),
 47:('desk','A secretary’s shorthand',"""I can read only the last line. “For the avoidance of doubt, the name of the company is to be pronounced in the first person.”"""),
 48:('board','Minutes of a meeting yet to occur',"""05.59   Dr Vale objects.
@@ -141,12 +141,33 @@ The single lift button above mine lights up."""),
 The receiver is still warm. I have one transmission before the six o'clock run.""")
 }
 
+# The two day managers have visitor passes. Neither belongs to the night roll.
+entries[51]=('calder','Calder’s counterfoil',"""Inez Calder clips the corner off my blue card with her nail scissors. “They issued these to the section chiefs as a reward for saving paper.”
+
+{reply}
+
+She slips a bus stub into my cuff. “Your own voice called the drill. Hear it in the Tape Vault on 22. Then tell me when you made the call.”""")
+entries[52]=('lyle','The director’s third copy',"""Lyle presses his seal into the white card. Under the green felt lies a third sheet of carbon. All night he has been copying the signatures of everyone who applied for permission to leave.
+
+{reply}
+
+He pockets the seal. “If you want to hear what I told the chairman, his dictation is still upstairs. Forty-five.”""")
+meetings={
+ 51:dict(name='Inez Calder',role='Night relief  /  Section chief',
+  scene='The first person I see is cutting her name out of a stack of forms. She wears a day pass. “I put them on the buses, Doctor. I thought it was a drill. I can sign what I saw, but my sister still works here.”',
+  options=['Ask her to sign the witness slip','Take the bus stub without her name'],
+  replies=['She writes her name twice, once for the hearing and once on the inside of her wrist. “In case they change it.”','I turn the form over while she cuts her name away. There is a pale rectangle where a witness should be.']),
+ 52:dict(name='Arthur Lyle',role='Director  /  Industrial relations',
+  scene='Lyle is polishing the face of a rubber stamp. “One copy for the firm. One for the employee. What do you suppose we keep the third one for?”',
+  reactions=['Calder’s name is already on his desk.','He holds the bus stub to the light. “No name?”'],
+  options=['Take his carbon sheet to the inquiry','Leave the sheet and warn Calder'],
+  replies=['I lift the carbon by its dry edge. On it I can read my own signature, copied from the order for a new desk lamp.','While he counts the sheets I dial M1 and tap out the warning. Downstairs the scissors begin again.'])}
 # One lead per step. Loose investigation within a clearance band is allowed.
 route=[
  (1,'Read the lobby register.'),(2,'Pull your time card.'),(6,'Play the dispatch spool.'),(4,'Punch the route for a red pass.'),
  (14,'Find Nell’s address book.'),(12,'Call the ferry office.'),(13,'Check the vesting clause.'),(17,'Examine the blind.'),(117,'Retrieve the duplicate roll.'),
- (20,'Submit the two counts.'),(22,'Play spool 12.'),(26,'Study the amended drawing.'),(30,'Run the blue deck.'),
- (36,'Find the original refusal.'),(39,'Open a line to the hearing.'),(40,'Appeal with the original.'),
+ (20,'Submit the two counts.'),(51,'Find the section chief.'),(22,'Play spool 12.'),(26,'Study the amended drawing.'),(30,'Run the blue deck.'),
+ (36,'Find the original refusal.'),(39,'Open a line to the hearing.'),(40,'Appeal with the original.'),(52,'Obtain the division seal.'),
  (45,'Play the chairman’s dictation.'),(48,'Read tomorrow’s minutes.'),(49,'Punch a witness card.'),(50,'Enter the president’s suite.')]
 # Each machine checks the physical evidence, even if the code is guessed.
 locks={
@@ -154,7 +175,7 @@ locks={
  20:([12,13,117],None,''),30:([22,26],'311','People actually transported'),
  39:([36],'213','Founding membership in reverse'),40:([36,39],None,''),
  49:([45,48],None,''),50:([49],None,'')}
-items={2:'Time card + blank',4:'Red / Personnel',12:'Ferry tally',117:'Duplicate roll',20:'Blue / Machines',22:'Spool 12',26:'Amended drawing',30:'Brass / Control',36:'Signed refusal',39:'Open wire',40:'White / Directors',49:'Witness card',133:'Black test card',143:'Privacy stencil'}
+items={51:'Clipped blue pass',52:'Division seal',2:'Time card + blank',4:'Red / Personnel',12:'Ferry tally',117:'Duplicate roll',20:'Blue / Machines',22:'Spool 12',26:'Amended drawing',30:'Brass / Control',36:'Signed refusal',39:'Open wire',40:'White / Directors',49:'Witness card',133:'Black test card',143:'Privacy stencil'}
 annex={17:'Duplicate Room',33:'Test Gallery',43:'Nurses Archive'}
 readers={
  20:(4,'REGISTRY','Personnel authority required. Compare the roll with the ferry tally.'),
