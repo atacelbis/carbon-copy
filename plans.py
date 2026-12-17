@@ -56,7 +56,8 @@ def plan(key):
   record=(0,1) if key==105 else (1,0)
   put(*record,{105:'tube',118:'log',128:'scope',147:'desk'}[key])
   put(3,0,'cards');put(3,1,'files')
-  if key==147:wall=['walnut','sky']
+  if key==147:
+   wall=['walnut','sky'];put(1,1,'chair')
  elif key==304:
   cells=rect(5,4);trim(4,2,1,2)
   start=(2,3);record=(1,1);floor='mist'
@@ -68,7 +69,7 @@ def plan(key):
   start=(4,5);record=(5,2);floor='petrol'
   wall=['sky','sky','sky','walnut','walnut','sky','sky','sky','sky','walnut']
   put(1,0,'plant');put(9,2,'plant');put(7,4,'club')
-  put(4,2,'credenza');put(6,2,'credenza');put(5,1,'club')
+  put(4,2,'banker_s');put(6,2,'credenza');put(5,1,'club')
   put(2,3,'club');put(1,2,'lamp');put(8,0,'globe')
   put(*record,'redbox')
  elif key==320:
@@ -76,7 +77,7 @@ def plan(key):
   start=(4,4);record=(3,1)
   wall=['sky','sky','blinds','clock','transom','glass']
   for x in (0,1,7,8):put(x,0,'files')
-  put(5,0,'fan');put(2,1,'board');put(2,2,'log')
+  put(5,0,'fan');put(2,1,'writing_s');put(2,2,'log')
   put(3,2,'dispatch');put(5,2,'phone');put(7,2,'plant')
   put(*record,'calder')
  elif key==340:
@@ -84,7 +85,7 @@ def plan(key):
   start=(3,6);record=(4,2)
   wall=['walnut','walnut','sky','sky','sky','sky']
   for i in [1,2,3]:put(i,3,'board')
-  put(3,2,'club');put(1,4,'chair_blue');put(0,1,'plant')
+  put(3,2,'club');put(1,4,'chair_blue');put(3,3,'banker_s');put(0,1,'plant')
   put(5,3,'radio');put(6,3,'dispatch');put(7,5,'plant')
   put(6,5,'club');put(6,6,'lamp');put(*record,'lyle')
   floor='cold'

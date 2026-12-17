@@ -83,7 +83,7 @@ function begin(resume){
 }
 function inform(s){notice=s;until=performance.now()+3300;announce(s)}
 function station(){
- return room.objs.find(([a,b,n])=>near(a,b)&&/^(reader|desk|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
+ return room.objs.find(([a,b,n])=>near(a,b)&&/^(reader|desk|typing|writing|banker|phone|water|coat|fan|lunch|photo|crossword|plant|scope|clockin|printer|tape|log|board)/.test(n))
 }
 const asides={water:'A single bubble rises. Someone left two paper cups nested together.',
  coat:'A streetcar transfer falls out of the pocket. No return fare.',
@@ -106,7 +106,7 @@ function focus(){
   return [t,...p.slice(0,2)]
  }
  const s=station()
- if(s)return [s[2].replace('_L',''),s[0],s[1]]
+ if(s)return [/^(typing|writing|banker)_/.test(s[2])?'desk':s[2].replace('_L',''),s[0],s[1]]
  return []
 }
 function prompt(){

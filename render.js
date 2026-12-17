@@ -117,7 +117,7 @@ function showRoom(t){
    const [la,lb]=room.points[0],[da,db]=room.points[1]
    const runner=la===0&&da===0?i===1:lb===0&&db===0?j===1:
     la===0?i===da&&j<=lb||j===lb&&i<=da:j===db&&i<=la||i===la&&j<=db
-   if(runner)material=room.f>40?'ivory':'petrol'
+   if(runner)material=room.f>40?'ivory':room.f<=10||room.f>30?'rust':'petrol'
   }
   if(room.id>=200&&!room.private)material='cold'
   tile('floor_'+material,u,v,t)
@@ -179,6 +179,20 @@ function showRoom(t){
   if(a+b>x+y){
    const [l,top,r,bt]=bounds[n]||[-18,-42,18,6]
    if(u+l<sx+5&&u+r>sx-5&&v+top<sy-3&&v+bt>sy-51)ctx.globalAlpha=.26
+  }
+  if(n.startsWith('banker_')){
+   // Keep the stepped pool local to the shade and blotter, even when mirrored.
+   const near=n.startsWith('banker_s')
+   const cx=u+(near?-11:1)*(n.endsWith('_L')?-1:1),cy=v-(near?31:37)
+   const opacity=ctx.globalAlpha
+   for(const r of [17,12,8]){
+    ctx.globalAlpha=opacity*.065
+    for(let j=-r;j<=r;j+=2){
+     const w=Math.round(Math.sqrt(r*r-j*j))
+     box(cx-w,cy+Math.floor(j/2),w*2,1,gold)
+    }
+   }
+   ctx.globalAlpha=opacity
   }
   if(action?.type==='punch'&&a===action.a&&b===action.b)
    frame('punch',still?7:Math.min(7,Math.floor((t-action.start)/90)),u,v,n.endsWith('_L'))

@@ -1,5 +1,7 @@
 import art as a
 import motion
+import office
+office.draw_kit()
 from pathlib import Path
 from base64 import b64encode
 import json, sys, zipfile
@@ -12,7 +14,7 @@ for pose in ('front','back'):
   for suffix in ('','_L'):
    box=a.assets[f'{pose}{frame}{suffix}'].getbbox()
    assert box[1]==42 and box[3]==93
-   if frame==1:assert box==(17,42,33,93)
+   if frame==1:assert box==(18,42,32,93)
 for name,frames in motion.frames.items():
  assert len(frames)==8 and len({im.tobytes() for im in frames})>=4,name
 for x in (25,29):

@@ -105,11 +105,11 @@ def wall(kind,f):
 def manager(kind,f):
  # Visitors wear a brass clip instead of the white laboratory coat.
  chief=kind=='calder'
- jacket,edge,skin=(34,33,46) if chief else (26,25,45)
- for x in (20,27):
-  rect(x,76,3,15,skin if chief else 2);rect(x,91,5,2,1)
- rect(18,58,14,20,jacket)
- rect(17,60,2,15,edge);rect(31,60,2,15,edge)
+ jacket,edge,skin=(17,16,46) if chief else (26,25,45)
+ for x in (21,27):
+  rect(x,76,3,15,skin if chief else 2);rect(x,91,4,2,1)
+ rect(20,58,10,20,jacket)
+ rect(18,60,2,15,edge);rect(30,60,2,15,edge)
  rect(19,72,12,5,edge)
  rect(21,57,9,3,13);rect(24,58,4,9,13)
  if chief:
@@ -126,10 +126,10 @@ def manager(kind,f):
   rect(23,49,9,1,2);rect(27,49,1,3,2);rect(24,52,7,1,2)
  if f==6:line(25,50,29,50,43)
  shift=1 if f in (2,3,4) else 0
- rect(17,73,4,4,skin)
+ rect(18,73,3,4,skin)
  rect(20,67-shift,11,8,42 if chief else 40)
  rect(21,65-shift,9,8,14);rect(22,67-shift,7,1,5)
- rect(22,69-shift,5,1,7);rect(29,70-shift,4,4,skin)
+ rect(22,69-shift,5,1,7);rect(29,70-shift,3,4,skin)
  a.im=a.im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
 def item(kind,f):
@@ -226,9 +226,13 @@ def item(kind,f):
   for i in (0,3):oval(21+i,54-(f+i)%8,2,2,13)
   rect(19,43,2,9,30)
  if kind=='coat':
-  a.im.alpha_composite(a.assets['chair_blue'])
-  face(4,7,22,14,14,18);face(6,7,22,11,12,19);face(6,7,21,1,13,20)
-  face(3,7,21,4,19,18);face(15,7,20,3,16,18)
+  # A jacket left on a brass valet stand.
+  oval(16,89,18,8,1);oval(17,88,16,7,41);oval(18,88,14,5,56)
+  rect(24,43,3,49,41);rect(25,43,1,48,58);oval(23,40,5,5,56)
+  for u in (17,33):
+   line(25,52,u,47,56);rect(u,44,1,4,58)
+  rect(16,51,11,30,16);rect(14,53,4,23,17);rect(18,50,7,29,18)
+  rect(19,48,5,4,17);rect(19,52,2,23,19);rect(24,54,2,21,17)
  if kind=='card':
   top(4,5,0,17,11,14);top(4,5,0,17,2,19)
   for i in range(6):top(6+i*2,8+(i*3)%6,0,1,2,1)

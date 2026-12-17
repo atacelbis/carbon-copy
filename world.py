@@ -1,7 +1,7 @@
 """Compile the playable tower. All geometry is expressed in grid cells."""
 from random import Random
 from collections import deque
-import art, fittings
+import art, fittings, office
 from tower import FLOORS,ZONES,STOPS,RANKS,rank
 import plans
 import casebook as c
@@ -75,7 +75,10 @@ def compile_room(key):
     n,x,y=ln.split()
     if n!='paper':objects[int(x),int(y)]=n
    feature={4:(0,5),14:(5,2),22:(1,0),30:(7,1)}[floor]
-   if floor==4:main='reader_L'
+   if floor==4:
+    main='reader_L'
+    objects[7,5]='plant';objects.pop((7,4))
+   if floor==14:objects[6,2]='chair'
   elif floor in (1,10,11,21,31,41):
    objects={(0,1):'plant',(0,4):'chair_blue_L',(0,5):'chair_blue_L',(1,0):'clockin',
      (2,2):'counter',(3,2):'counter',(4,2):'counter',(3,1):'chair',(6,0):'plant',(7,4):'water',(6,5):'chair',(1,5):'plant'}
@@ -118,18 +121,7 @@ def compile_room(key):
    objects[5,5]='fan'
    feature=(0,3) if main in fittings.walls else (3,4)
   else:
-   objects={(0,1):'plant',(2,0):'files',(3,0):'cards',(7,1):'water',(7,5):'plant'}
-   for i in range(2 if tier<4 else 1):
-    x=1+i*4
-    y=rng.choice([1,2,3])
-    objects[x,y]=rng.choice(['desk','phone','photo','crossword'])
-    objects[x+1,y]=rng.choice(['fan','log','lunch','phone','desk'])
-    objects[x,y+1]=rng.choice(['chair','chair_blue','coat'])
-    if tier<4:
-     objects[x,y-1]='divider'
-     objects[x+1,y-1]='divider_red' if i else 'divider'
-   if tier==4:objects.update({(5,2):'board',(5,3):'chair',(0,5):'plant',(5,5):'chair_blue'})
-   if floor==12:objects.update({(i,0):'phone' for i in range(1,7)})
+   objects,main=office.layout(floor,feature,main)
   if floor==43 and not annex:
    # The photograph hangs on the concealed panel itself.
    feature=(0,3)
@@ -151,10 +143,11 @@ def compile_room(key):
   fx,fy=feature
   def clear(x,y):
    if (x,y)!=feature:objects.pop((x,y),None)
-  for x in range(min(fx,3),max(fx,3)+1):clear(x,h-2)
-  for y in range(fy+1,h-1):clear(fx,y)
-  if fx==0:
-   for y in range(fy,h-1):clear(1,y)
+  if floor not in office.stations:
+   for x in range(min(fx,3),max(fx,3)+1):clear(x,h-2)
+   for y in range(fy+1,h-1):clear(fx,y)
+   if fx==0:
+    for y in range(fy,h-1):clear(1,y)
  # Wall pieces that replace an existing segment must remain on an edge.
  walls=[]
  for d,count in enumerate((w,h)):
@@ -168,7 +161,7 @@ def compile_room(key):
    if floor==43 and d and not corridor:n='walnut'
    if floor==17 and d and not corridor:n='sky'
    if corridor and ((d==1)==flip):n=['transom','lockers','vent','sky','walnut'][tier]
-   if (x,y) in objects and objects[x,y] in fittings.walls+['door','vent']:
+   if (x,y) in objects and objects[x,y] in fittings.walls+['door','vent','signal1']:
     n=objects.pop((x,y))
    if (x,y)==start and n in ('pillar','lockers'):n='transom'
    if i==0 and n in ('pillar','sky'):n='transom'
@@ -236,6 +229,7 @@ def compile_all():
  rooms={i:plans.plan(i) or compile_room(i) for i in [*STOPS,*(i+100 for i in STOPS),217,233,243,*(300+r["floor"] for r in RANKS)]}
  for room in rooms.values():
   furnish(room)
+  office.align(room)
   check_room(room)
  return dict(rooms=rooms,ranks=RANKS,stops=STOPS,names=FLOORS,zones=ZONES,entries=c.entries,route=c.route,locks=c.locks,items=c.items,meetings=c.meetings,
              annex=c.annex,endings=c.endings,readers=c.readers,film=c.film,extra=fittings.static+fittings.moving,animated=fittings.moving)

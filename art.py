@@ -3,14 +3,14 @@ from PIL import Image, ImageDraw
 import math, json, os
 from pathlib import Path
 os.chdir(Path(__file__).parent)
-# Ink, steel, bone, enamel red, petrol and carpet green.
-pal="""1b2c34 20323a 304650 415963 526f76 769290 92aaa4 b0c0b7
-384951 577475 89958d bcc8bb d0d7c6 e5e7d5 f5f1d9 fffbe8
+# Midnight ink, dove grey, warm bone, enamel, petrol glass and walnut.
+pal="""1d2635 232e41 344053 485469 636d7b 8b9097 aaa9a5 bfb8aa
+414955 676e7f 9b9188 bfb9ad d9ceba eee3cc f5f1d9 fffbe8
 733e42 974043 b64242 d9564e ed7465 f7957c eeb982 f6dc9a
-27414a 324d59 416270 527d88 7198a0 9fbfbb cfddd0 e4eadb
+30394a 344863 4a6481 66829c 8fa7be b1becc d6dce5 e6e7e8
 203c40 315951 417566 518573 629681 89b49a caf1be fffbe8
 513736 77483c 976251 bf8866 d6ae81 efc599 f2ce9f f4ead3
-a4b7a8 527a70 c3d2be 6d8584 95aca9 364e56 608671 385e67
+afa698 677894 d5cec1 777f8a 95aca9 364e56 608671 385e67
 bc8a46 dca35a f2c87a 8c6552 cda175 455765 668794 aec5c5""".split()
 P=[tuple(bytes.fromhex(x)) for x in pal]
 def color(c):return P[c] if isinstance(c,int) else c
@@ -60,14 +60,17 @@ def panel_height(width):
  return width*3
 
 def floor():
- for n,c in [('ivory',12),('mist',7),('petrol',34),('rust',19),('slate',4),('cold',5)]:
+ for n,c in [('ivory',12),('mist',7),('petrol',26),('rust',16),('slate',4),('cold',5)]:
   canvas()
   for x in range(50):
    r=max(24-x,x-25)
    y=81+r//2
    rect(x,y,1,94+(24-r)//2-y,c)
    if n in ('mist','cold','ivory'):dot(x,y,11 if n=='ivory' else (6 if n=='mist' else 51))
-   if n=='petrol' and x%6==2:dot(x,y,49)
+   if n in ('petrol','rust'):
+    if x%6==2:dot(x,y,49 if n=='petrol' else 41)
+    for j in range(y+3,94+(24-r)//2,4):
+     if (x*3+j)%17==0:dot(x,j,49 if n=='petrol' else 41)
   put('floor_'+n)
 
 def wall(n):
@@ -180,7 +183,7 @@ def cabinet(n):
     f(x,z,8,7,5);f(x+2,z-1,4,2,14);f(x+2,z-4,4,1,1)
  elif n=='files':
   for j in range(4):
-   z=53-j*12;f(3,z,18,11,33);f(8,z-2,8,2,13);f(8,z-6,8,2,1)
+   z=53-j*12;f(3,z,18,11,3);f(8,z-2,8,2,13);f(8,z-6,8,2,1)
  elif n=='bank':
   for j in range(3):
    z=53-j*16;f(2,z,20,14,26);f(4,z-3,16,3,1);f(16,z-9,3,2,20)
@@ -261,26 +264,26 @@ def object_tile(n):
 def scientist(back,step):
  canvas()
  # Keep the shoulders and feet fixed while lengthening the head.
- for x,dx in [(20,step),(27,-step)]:
+ for x,dx in [(21,step),(27,-step)]:
   rect(x,76,3,10,1);rect(x+dx*2,85,3,8,1);rect(x,80,1,5,2)
   rect(x+dx*2,91-abs(dx)*(dx<0)*2,4,2,0)
  rect(21,54,8,5,43)
  rect(20,57,10,2,14)
- rect(18,59,14,13,14)
- for x,direction in [(17,step),(30,-step)]:
+ rect(19,59,12,13,14)
+ for x,direction in [(18,step),(29,-step)]:
   rect(x,60,3,14+direction,12);rect(x,61,1,11,7)
   rect(x,74+direction,3,3,45)
- rect(20,61,10,18,14)
- rect(20,64,1,15,7);rect(21,77,9,2,12);rect(29,65,1,11,13)
+ rect(21,61,8,18,14)
+ rect(21,64,1,15,7);rect(21,77,8,2,12);rect(28,65,1,11,13)
  if back:
   rect(21,58,8,1,12)
-  rect(21,69,9,1,7)
+  rect(21,69,8,1,7)
   rect(25,74,1,5,12)
  else:
   shape(22,57,'012210/200002/220022',[1,7,14])
   rect(24,60,2,9,19);rect(24,69,2,1,1)
-  rect(27,63,3,4,26);rect(27,64,3,1,15)
-  rect(22,72,3,1,7);rect(27,72,3,1,7)
+  rect(26,63,3,4,26);rect(26,64,3,1,15)
+  rect(22,72,3,1,7);rect(26,72,3,1,7)
  head(back)
  put(('back' if back else 'front')+str(step+1),True)
 
@@ -293,13 +296,13 @@ def head(back=False,style='vale'):
  if back:
   rect(22,42,8,1,hair)
   rect(20,45,11,9,hair);rect(21,43,9,12,hair)
-  rect(19,46,13,6,hair);rect(21,54,9,2,shade)
+  rect(20,46,11,6,hair);rect(21,54,9,2,shade)
  else:
   rect(21,45,10,10,skin);rect(23,54,7,2,skin)
   rect(21,48,2,6,shade);rect(19,50,3,3,skin)
   rect(23,55,6,1,shade);dot(28,53,shade)
-  rect(19,45,4,5,hair);rect(20,43,11,3,hair);rect(22,42,8,1,hair)
-  rect(19,44,6,3,hair);rect(23,46,1,2,hair)
+  rect(20,45,3,5,hair);rect(20,43,11,3,hair);rect(22,42,8,1,hair)
+  rect(20,44,5,3,hair);rect(23,46,1,2,hair)
   if style=='operator':
    rect(18,46,3,8,hair);rect(24,45,7,2,hair);dot(21,53,14)
   if style=='technician':
@@ -490,8 +493,8 @@ def proportion_sheet():
  text(235,11,'UPRIGHTS   /   1:3',13)
  text(235,23,'50 X 25 FLOOR',7)
  rect(11,36,323,1,4)
- samples=[('wall_door','DOOR','20 X 60'),('tape','TAPE','20 X 60'),('front1','VALE','16 X 51'),
-          ('back1','REVERSE','16 X 51'),('divider_red','SCREEN X2','12 X 36'),('wall_signal0','SIGNAL','25 X 75')]
+ samples=[('wall_door','DOOR','20 X 60'),('tape','TAPE','20 X 60'),('front1','VALE','14 X 51'),
+          ('back1','REVERSE','14 X 51'),('divider_red','SCREEN X2','12 X 36'),('wall_signal0','SIGNAL','25 X 75')]
  for i,(sprite,label,size) in enumerate(samples):
   x=37+i*54
   im.alpha_composite(assets['floor_petrol'],(x-25,37))

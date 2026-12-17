@@ -11,15 +11,15 @@ def base(name):
 def staff(role):
  canvas()
  coat,edge,skin={'operator':(35,33,46),'clerk':(27,26,45),'technician':(57,56,43)}[role]
- for x in (20,27):
+ for x in (21,27):
   rect(x,76,3,15,skin if role=='operator' else 2)
-  rect(x,91,5,2,0)
+  rect(x,91,4,2,0)
  rect(22,54,7,5,skin)
- rect(19,58,12,20,coat)
- for x in (16,31):
+ rect(20,58,10,20,coat)
+ for x in (18,29):
   rect(x,59,3,15,edge);rect(x,74,3,3,skin)
- rect(18,58,14,8,coat)
- rect(19,64,2,13,edge)
+ rect(19,58,12,8,coat)
+ rect(20,64,2,13,edge)
  rect(21,57,8,2,13)
  if role=='operator':
   rect(20,68,10,13,edge);rect(19,72,12,10,coat)
@@ -27,7 +27,7 @@ def staff(role):
   rect(20,68,10,2,2);rect(25,68,2,2,23)
   rect(23,59,4,2,14);dot(25,61,14)
  elif role=='technician':
-  rect(17,59,16,5,coat);rect(16,69,3,2,12);rect(31,69,3,2,12)
+  rect(19,59,12,5,coat);rect(18,69,3,2,12);rect(29,69,3,2,12)
   rect(20,75,11,3,edge)
   rect(23,59,4,2,2);rect(24,60,2,3,2);rect(27,63,3,4,14)
   rect(28,61,1,4,18)
@@ -52,11 +52,11 @@ def walk(i,back=False):
   for p in (-1,0,1):
    line(x+p,76-rise,knee+p,84-lift,2)
    line(knee+p,84-lift,sole+p,91-lift,1)
-  rect(sole-1,91-lift,5,2,0)
+  rect(sole-1,91-lift,4,2,0)
  still=a.assets['back1' if back else 'front1']
  a.im.alpha_composite(still.crop((16,41,34,79)),(16,41-rise))
  for side in (-1,1):
-  x=18 if side==-1 else 31
+  x=19 if side==-1 else 30
   dx=-side*stride
   y=73-rise-abs(dx)//2
   rect(x-1,63-rise,3,15,(0,0,0,0))
@@ -68,9 +68,9 @@ def walk(i,back=False):
 def cup(i):
  base('front1')
  x,y=[(34,68),(35,65),(34,61),(32,58),(30,55),(30,55),(32,58),(34,63)][i]
- rect(30,69,3,9,(0,0,0,0))
+ rect(29,69,3,9,(0,0,0,0))
  for j in (-1,0,1):
-  line(31+j,65,33+j,70,12)
+  line(30+j,65,33+j,70,12)
   line(33+j,70,x+j,y+4,13)
  rect(x+2,y+3,3,3,45)
  rect(x+3,y+1,3,3,14);dot(x+4,y+2,5)

@@ -1,22 +1,22 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14242b">
+<meta name="theme-color" content="#171e2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carbon Copy">
 <title>Carbon Copy • Meridian Plaza</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:#e5e7d5;background:#14242b;font:14px -apple-system,system-ui,sans-serif}
+body{margin:0;color:#eee3cf;background:#171e2b;font:14px -apple-system,system-ui,sans-serif}
 main{width:100%;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #screen{display:grid;place-items:center;min-width:0;min-height:0}
 canvas{display:block;image-rendering:pixelated;touch-action:manipulation;outline:none;max-width:100%;max-height:100%}
 #read{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
 nav{display:none}
-button{color:inherit;background:#304650;border:0;border-radius:3px;box-shadow:inset 0 2px #526f76;
+button{color:inherit;background:#353e50;border:0;border-radius:3px;box-shadow:inset 0 2px #626b7c;
  font:inherit;font-weight:600;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}
-button:active{background:#417566;box-shadow:none}
-button[data-k=e]{background:#f6dc9a;color:#1b2c34;box-shadow:inset 0 2px #fffbe8}
+button:active{background:#8d5147;box-shadow:none}
+button[data-k=e]{background:#f6dc9a;color:#1d2635;box-shadow:inset 0 2px #fffbe8}
 button[data-k=e]:active{background:#ed7465}
 #pad button{display:flex;align-items:center;justify-content:center;gap:4px}
 #pad button::after{content:"";background:#f5f1d9;width:16px;height:16px;
@@ -64,7 +64,7 @@ const announce=text=>{document.getElementById('read').textContent=text}
 const saveStore={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
 ctx.imageSmoothingEnabled=false
-const ink='#1b2c34',cream='#f5f1d9',paper='#e5e7d5',mint='#9fbfbb',sky='#7198a0',red='#ed7465',rust='#973f37',gold='#f6dc9a',pine='#315951',steel='#304650',slate='#526f76'
+const ink='#1d2635',cream='#f5f1d9',paper='#eee3cf',mint='#bbc6d2',sky='#8598b3',red='#ed7465',rust='#973f37',gold='#f6dc9a',pine='#394e6a',steel='#353e50',slate='#626b7c'
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches
 // CSS reserves space for the controls, Safari toolbar and display cutout.
 const stage=document.querySelector('#screen')
