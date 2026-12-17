@@ -6,6 +6,31 @@
 
 ![Meridian Plaza and the Carbon Copy title screen](gallery/start.png)
 
+## Switch homebrew test build
+
+**[Download the Switch ZIP](https://github.com/atacelbis/carbon-copy/raw/refs/heads/main/downloads/Carbon-Copy-Switch.zip)** · [Player guide](switch/PLAY.txt) · [Lift](gallery/switch-lift.png) · [Title screen](gallery/switch-title.png)
+
+This independent [nx.js](https://github.com/TooTallNate/nx.js) build requires a Switch already able to run homebrew .nro applications. A standard retail Switch cannot launch it. The package contains the game, runtime, five radio arrangements and recordings. Physical console compatibility and performance still need testing.
+
+![Switch layout shown in the controller test harness](gallery/switch-lobby.png)
+
+Merge the ZIP's `switch` folder into the SD card root and open Carbon Copy from your homebrew menu with full application memory. Keep the two alternating notebook files in `/switch/carbon-copy/` when updating. These saves are independent of the browser version.
+
+Press **A** twice and follow the green carpet to the door marked **01**. The left panel tracks floors and discoveries. The right panel shows controls for the current scene.
+
+| Input | Action |
+| --- | --- |
+| Stick or D-pad | Walk, browse and select digits |
+| A / B | Confirm or interact / back or pause |
+| X | Toggle notebook |
+| Y | Replay audio, return to title from pause or request a new game at the title |
+| L / R | Tabs, lift banks, cards and film. L erases a digit on a keypad |
+| ZR | Magnify the Switch view. Pan with either stick or the D-pad. B closes zoom |
+| ZL / Minus | Toggle music / all sound |
+| Plus | Pause or resume while exploring. Quit from the Switch title screen |
+
+The desktop HTML version also accepts standard Gamepad API controllers with Nintendo button positions. Press a controller button to switch prompts. The Switch magnifier and quit action are specific to the .nro build.
+
 ## Play on iPhone
 
 Open the hosted **Carbon-Copy.html** page in Safari. Turn the phone sideways for larger text. To launch from an icon, use **Share → Add to Home Screen** and choose **Open as Web App** if offered. Start your investigation from that icon so you keep using the same save storage. Progress stays on the device.
@@ -99,15 +124,28 @@ python test_game.py
 python test_touch.py
 ```
 
-The build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises the four officers’ clearances, the hierarchy tab, both earlier save formats, the independent music switch and a round trip through the long relay gallery.
+The web build generates the art, validates grid coverage and walkable routes, then writes **Carbon-Copy.html**, **tower-plan.json** and **downloads/Carbon-Copy-Meridian.zip**. The browser test uses a local in-memory copy of the HTML, with outside requests blocked. It checks clearance, rejected codes and cards, notebook use, audio, resuming a save, both direct and completionist playthroughs, all four endings and click-to-walk. It also exercises the four officers’ clearances, the hierarchy tab, both earlier save formats, the independent music switch and a round trip through the long relay gallery.
 
 Run `python gallery.py` for fresh gameplay captures and `python soundtrack.py` for the optional MP3 sampler. The latter requires FFmpeg.
+
+### Rebuild the Switch version
+
+Use the Python dependencies above and Node.js 24. Run these commands from the repository root.
+
+```sh
+npm --prefix switch ci --ignore-scripts
+npm --prefix switch run build
+python test_switch.py
+```
+
+The build checks the NRO metadata and compares every embedded game file to its input. The test runs the same entry point in Chromium with simulated controllers and storage. It plays through the tower, exercises controller disconnects and zoom, and reloads after a simulated interrupted save. Run `python test_switch.py --gallery` to refresh the layout captures. These checks do not execute the ARM binary.
 
 | Source | Contents |
 | --- | --- |
 | [tower.py](tower.py), [world.py](world.py), [plans.py](plans.py) | Exterior, departments, room layouts and reachability checks |
 | [art.py](art.py), [fittings.py](fittings.py), [motion.py](motion.py) | Pixel drawings, furniture, character poses and animations |
 | [night.js](night.js), [machines.js](machines.js) | Investigation, travel, saves, puzzles and decisions |
+| [gamepad.js](gamepad.js), [browser.js](browser.js), [switch/](switch/) | Shared controller input, browser controls and Switch platform support |
 | [game.template](game.template), [render.js](render.js), [lettering.js](lettering.js) | Offline shell, rendering, controls and bitmap type |
 | [score.js](score.js), [record.py](record.py) | Web Audio score and optional recording regeneration using FFmpeg with Flite |
 | [casebook.py](casebook.py) | Story, exhibits, puzzle answers and endings. Contains spoilers. |

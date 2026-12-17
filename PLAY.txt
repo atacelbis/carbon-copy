@@ -6,6 +6,11 @@ Extract the ZIP, then open Carbon-Copy.html in a current desktop browser.
 The HTML contains the complete game, including music and voice recordings.
 The two PNG files are a floor directory and an illustrated furniture sheet.
 
+With a standard controller, press a button to show Nintendo-style prompts.
+A confirms, B goes back, X opens the field book and L / R change tabs.
+Use the left stick or D-pad to walk. Plus pauses while exploring.
+The separate Switch homebrew ZIP includes its own player guide.
+
 On iPhone, open the hosted HTML in Safari and rotate to landscape.
 Use Share > Add to Home Screen before you start to keep one save.
 Tap Start, then Enter, then the green door and the gold marker.
