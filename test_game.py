@@ -44,7 +44,7 @@ function collectHere() {
   key('m');key('m');check(mode==='meeting','return from notebook')
   if(!has(3))key('s')
   key('e')
-  check(state.answers[room.f]===Number(!has(3)),'answer')
+  check(state.answers[room.index]===Number(!has(3)),'answer')
  }
  if(mode==='film'){
   key('e');check(mode==='film','wrong frame');key('d');key('m');key('m');key('d');key('e')
@@ -71,10 +71,18 @@ function collectHere() {
 function leave(){
  const before=room.id
  go('exit');key('e')
- check(mode==='play'&&room.id===before-100,'exit')
+ check(mode==='play'&&room.id===before-(before>=300?200:100),'exit')
+}
+function manager(){
+ const f=room.f,gate={4:11,20:21,40:41,49:50}[f]
+ check(!access(gate),'premature promotion')
+ go('suite');key('e');check(room.private&&room.f===f,'same-floor office')
+ collectHere();check(access(gate),'office clearance')
+ leave()
 }
 function visit(f) {
  floor(f);collectHere()
+ if(point('suite'))manager()
  if(point('passage')) {
   key('e');check(room.id===f+200,'secret door')
   collectHere();leave()
@@ -112,7 +120,13 @@ def run(p):
         pg.keyboard.press(k)
     pg.wait_for_function("mode==='play' && room.id===2", timeout=5000)
     pg.wait_for_function("program==='lobby'")
-    pg.evaluate("floor(4);go('record');key('e');check(mode==='play'&&!has(4),'missing evidence');leave();floor(11,true);floor(50,true)")
+    pg.evaluate("""
+      floor(4);go('suite');key('e');check(room.id===104,'locked shift cage')
+      go('record');key('e');check(mode==='play'&&!has(4),'missing evidence')
+      leave();floor(11,true);floor(50,true)
+      check(world.stops.every((f,i)=>f===i+1),'lift order')
+      check(world.ranks.map(r=>r.floor).join(',')==='4,20,40,49','reporting order')
+    """)
     pg.evaluate("visit(1);visit(2);visit(3);floor(6);go('record');key('e')")
     pg.wait_for_function("voice && voice.currentTime>0", timeout=5000)
     pg.keyboard.press('r')
@@ -122,18 +136,24 @@ def run(p):
     pg.wait_for_function('ready',timeout=5000)
     pg.add_script_tag(content=WALKER)
     pg.keyboard.press('e')
-    assert pg.evaluate('mode==="play" && muted && room.id===5 && state.found.length===6 && access(11)')
+    assert pg.evaluate('mode==="play" && muted && room.id===5 && state.found.length===7 && access(11)')
     pg.evaluate("""
       for(const f of [7,8,9,10,11,14,12,13,15,16,17,18,19,20])visit(f)
-      floor(21,true);visit(51)
+      floor(31,true)
       for(let f=21;f<=40;f++)visit(f)
-      floor(41,true);visit(52)
+      floor(50,true)
       for(let f=41;f<=50;f++)visit(f)
       for(let i=0;i<4;i++)transmit(i)
       key('m')
-      for(const n of [107,55,16,22]){
+      for(const n of [107,57,18,24,4]){
        check(listIds().length===n,'book count '+n)
        key('s');key('w');key('d')
+      }
+      key('a');key('e');check(mode==='note'&&page===53,'shift copy')
+      key('e')
+      for(const id of [51,52,54]){
+       key('w');key('e');check(mode==='note'&&page===id,'hierarchy evidence '+id)
+       key('e')
       }
       key('m');check(mode==='decision','notebook return')
     """)
@@ -141,7 +161,7 @@ def run(p):
     pg.reload()
     pg.wait_for_function('ready',timeout=5000)
     pg.add_script_tag(content=WALKER)
-    assert pg.evaluate('saved.ends.length===4 && saved.found.length===55 && saved.answers[51]===0 && saved.id===150')
+    assert pg.evaluate('saved.ends.length===4 && saved.found.length===57 && saved.answers[51]===0 && saved.id===150')
     for k in ['n','Escape','n','e','e']:
         pg.keyboard.press(k)
     assert pg.evaluate('room.id===1 && !state.ends.length && !state.found.length && !access(11)')
@@ -158,8 +178,8 @@ def run(p):
     click(128,239)
     pg.wait_for_function("room.id===1", timeout=5000)
     pg.evaluate("""
-     for(const f of [2,6,4,14,12,13,17,20,51,22,26,30,36,39,40,52,45,48,49,50])visit(f)
-     check(state.found.length===22 && mode==='decision','direct story')
+     for(const f of [2,6,4,14,12,13,17,20,22,26,30,36,39,40,45,48,49,50])visit(f)
+     check(state.found.length===24 && mode==='decision','direct story')
      key('s');key('s');key('e')
      check(mode==='decision','stencil branch locked')
      key('s');key('e');check(mode==='decision','test card branch locked')
@@ -190,7 +210,20 @@ def run(p):
     target=pg.evaluate("({x:slots[0].x+slots[0].w/2,y:slots[0].y+slots[0].h/2})")
     click(target['x'],target['y'])
     pg.wait_for_function("mode==='lift'",timeout=8000)
-    print('Old save, booth, long corridor and music controls passed')
+    # A player in the previous edition's first mezzanine resumes in Calder's
+    # real office. Retain the testimony, the other office and all clearances.
+    pg.evaluate('''localStorage.setItem(slot,JSON.stringify({
+      layout:2,prior:[],id:151,x:4,y:4,seen:[1,4,20,51,151,40,52,152,49],
+      found:[1,4,20,51,30,40,52,49],answers:{51:1,52:0},ends:[2]
+    }))''')
+    pg.reload()
+    pg.wait_for_function('ready',timeout=5000)
+    pg.keyboard.press('e')
+    assert pg.evaluate('''room.id===320 && room.f===20 && passable(x,y) &&
+        access(11) && access(50) && state.seen.includes(340) &&
+        state.seen.every(id=>world.rooms[id]) && state.answers[51]===1 &&
+        state.answers[52]===0 && state.ends[0]===2 && world.stops.length===50''')
+    print('Both legacy saves, booth, long corridor and music controls passed')
     assert not errors,errors[:3]
     browser.close()
 

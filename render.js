@@ -27,7 +27,7 @@ function follow(t){
  const f=move?1-Math.min(1,(t-move.start)/pace):0
  const ax=move?u+(move.u-u)*f:u,ay=move?v+(move.v-v)*f:v
  const extra=Math.max(0,room.w+room.h-15)
- if(room.name==='Section landing'||room.gaps?.length>20&&room.id<100){
+ if(room.gaps?.length>20&&room.id<100){
   panX=0;panY=32;return
  }
  const clamp=(n,b)=>Math.round(Math.max(-b,Math.min(b,n)))
@@ -92,6 +92,17 @@ function atrium(){
   box(u+i,start-1,1,2,'#bc8a46')
  }
 }
+// A bound wool rug, drawn as 2:1 pixel runs under the furniture.
+function rug(){
+ const [u,v]=xy(2,1)
+ for(let y=0;y<100;y++){
+  const lo=Math.max(-2*y,2*y-150),hi=Math.min(2*y,250-2*y)
+  for(const [inset,colour] of [[0,'#513736'],[2,'#8c473f'],[5,'#d6ae81'],[7,'#733e42'],[12,'#974943']]){
+   const width=hi-lo-2*inset
+   if(width>0)box(u+lo+inset,v-12+y,width,1,colour)
+  }
+ }
+}
 function showRoom(t){
  if(move&&t-move.start>=pace)move=null
  if(action&&t-action.start>=1440)action=null
@@ -99,7 +110,7 @@ function showRoom(t){
  for(let j=0;j<room.h;j++)for(let i=0;i<room.w;i++){
   if(gap(room,i,j))continue
   const [u,v]=xy(i,j)
-  if(i===room.w-1||j===room.h-1||gap(room,i+1,j)||gap(room,i,j+1))tile('floor_slate',u,v+8,t)
+  if(i===room.w-1||j===room.h-1||gap(room,i+1,j)||gap(room,i,j+1)||gap(room,i+1,j+1))tile('floor_slate',u,v+8,t)
   let material=room.floor
   if(room.id<100){
    const [la,lb]=room.points[0],[da,db]=room.points[1]
@@ -107,9 +118,10 @@ function showRoom(t){
     la===0?i===da&&j<=lb||j===lb&&i<=da:j===db&&i<=la||i===la&&j<=db
    if(runner)material=room.f>40?'ivory':'petrol'
   }
-  if(room.id>=200)material='cold'
+  if(room.id>=200&&!room.private)material='cold'
   tile('floor_'+material,u,v,t)
  }
+ if(room.id===349)rug()
  if(room.well)atrium()
  const give=room.id<100?room.points[1]:point('exit')
  if(room.id>=100){
@@ -121,7 +133,7 @@ function showRoom(t){
   const [u,v]=xy(a,b)
   let phase=0
   if(['lift','door'].includes(n)){
-   const close=near(a,b)
+   const close=near(a,b)&&(!point('suite')||has(room.f))
    const prev=panels[n]??0,limit=close?7:0
    phase=panels[n]=still?limit:prev+Math.sign(limit-prev)
   }
@@ -155,8 +167,9 @@ function showRoom(t){
  for(const [a,b,n] of objs){
   if(n==='player'){
    hero(sx,sy,t,phase)
-   if(has(51)&&!action&&face==='front'){
-    box(sx+(flip?2:-5),sy-31,3,4,has(52)?gold:sky)
+   if(has(4)&&!action&&face==='front'){
+    const badge=has(52)?3:has(30)?2:has(51)?1:0
+    box(sx+(flip?2:-5),sy-31,3,4,'#'+world.ranks[badge].color)
     box(sx+(flip?2:-5),sy-29,3,1,cream)
    }
    continue
@@ -198,6 +211,15 @@ function showRoom(t){
    marker(mx,height,secret?red:has(room.index)?mint:gold)
    rectHit(mx-9,height-7,19,21,()=>approach(a,b,true))
   }else{
+   if(k==='suite'){
+    const boss=localBoss(),tag=boss.person.split(' ')[1].toUpperCase()
+    const X=u+11,colour=has(room.f)?gold:mint
+    box(X-22,v-95,44,13,ink);center(X,v-92,tag,colour)
+    box(X-4,v-69,9,3,has(room.f)?gold:rust)
+    if(has(room.f)&&!has(boss.record))marker(X,v-105,gold)
+    rectHit(X-22,v-106,44,28,()=>approach(a,b,true))
+    continue
+   }
    const label=k==='lift'?'LIFT':floorCode(room.f)
    const X=u+(a===0?-11:11)
    if(X<16||X>464||v-94<24||v>312){
@@ -210,11 +232,14 @@ function showRoom(t){
    box(X-15,v-94,30,11,k==='lift'?gold:mint);center(X,v-92,label,ink)
   }
  }
- box(0,0,480,24,steel);box(0,0,43,24,rust)
- center(22,5,floorCode(room.f),cream,2)
- print(53,8,floorName(room.f).toUpperCase(),cream)
+ box(0,0,480,24,steel);box(0,0,43,24,'#'+localBoss().color)
+ center(22,5,floorCode(room.f),ink,2)
+ print(53,8,(room.private?room.name:floorName(room.f)).toUpperCase(),cream)
  center(240,8,stamp(),gold)
- right(468,8,room.id<100||room.id>=200?room.name.toUpperCase():room.f>50?'MANAGEMENT':world.zones[band(room.f)],mint)
+ const zone=room.id<100||room.id>=200?room.name:world.zones[band(room.f)]
+ const rankName=localBoss().label.split(' ')[0].toUpperCase()
+ const area=(room.private?localBoss().title:zone).toUpperCase()
+ right(468,8,rankName===area?area:rankName+'   /   '+area,mint)
  const taskId=task()[0]
  box(0,303,480,49,steel);rule(0,303,480,slate)
  print(12,311,t<until&&notice?notice:prompt(),gold)
@@ -227,14 +252,14 @@ function title(){
  box(12,18,249,315,ink);box(12,18,249,4,red)
  print(28,41,'MERIDIAN   /   RESEARCH LABORATORIES',mint)
  wordmark()
- print(29,178,'A NIGHT IN FIFTY-TWO STOREYS',gold)
+ print(29,178,'A NIGHT IN FIFTY STOREYS',gold)
  rule(28,198,216,slate)
  print(28,212,'16 OCT 1958    /    23.17',mint)
  box(28,237,215,25,red);center(136,246,saved?'E   Continue   /   '+floorCode(saved.id%100):'E   Begin night shift',ink)
  rectHit(28,237,215,25,()=>key('e'))
  if(saved)button(28,273,'N   New investigation',cream,()=>key('n'))
  button(28,306,muted?'Q   Sound off':'Q   Sound on',mint,()=>key('q'))
- right(242,306,'02.00',sky)
+ right(242,306,'02.10',sky)
 }
 function modal(title,body,foot='E    Continue'){
  box(38,65,404,222,ink);box(42,69,396,214,paper)
@@ -250,13 +275,13 @@ function liftScreen(){
  box(16,16,448,31,ink)
  print(25,24,'CAR  01',gold,2);print(135,28,'MERIDIAN    /    LIFT DIRECTORY',paper)
  right(452,28,'FROM  '+floorCode(room.f),mint)
- const lead=task()[0]%100
+ const lead=floorOf(task()[0])
  function switchPlate(f,u,v,w,h){
-  const active=f===floorPick,open=access(f),management=f>50
-  const c=active?gold:open?management?'#936448':slate:ink
-  box(u,v,w,h,c);rule(u,v,w,active?cream:management?'#cf9d6f':open?sky:slate)
+  const active=f===floorPick,open=access(f)
+  const c=active?gold:open?slate:ink
+  box(u,v,w,h,c);rule(u,v,w,active?cream:open?sky:slate)
   box(u+6,v+5,5,5,active?rust:lead===f?gold:!open?'#783f38':state.seen.includes(f)?mint:steel)
-  const name=management?floorCode(f)+'   '+floorName(f).toUpperCase():floorCode(f)
+  const name=floorCode(f)
   center(u+w/2,v+4,name,active?ink:open?cream:mint)
   if(!open||lead===f)right(u+w-7,v+4,lead===f?'*':'-',active?rust:lead===f?gold:red)
   rectHit(u,v,w,h,()=>{if(floorPick===f)selectLift();else floorPick=f})
@@ -266,10 +291,17 @@ function liftScreen(){
   center(u+40,54,['GENERAL','PERSONNEL','DATA','CONTROL','BOARD'][i],mint)
   for(let j=0;j<10;j++)switchPlate(i*10+10-j,u,67+j*17,82,15)
  }
- switchPlate(51,23,241,214,17);switchPlate(52,243,241,214,17)
+ // Each column is a department. The four stripes group reporting lines.
+ for(const [i,r] of world.ranks.entries()){
+  const first=i?world.ranks[i-1].last/10:0,u=23+88*first
+  const w=88*(r.last/10-first)-6
+  box(u,241,w,17,rankAt(floorPick)===r?'#'+r.color:ink)
+  rule(u,241,w,'#'+r.color)
+  center(u+w/2,246,['LINE','MIDDLE MANAGEMENT','SENIOR','EXECUTIVE'][i],rankAt(floorPick)===r?ink:'#'+r.color)
+ }
  print(24,269,floorCode(floorPick)+'   '+floorName(floorPick),cream,2)
  const limit=nextGate()
- print(24,293,access(floorPick)?'Clearance accepted.    * Current lead':'Locked. Next clearance at '+floorCode(limit)+' / '+floorName(limit),access(floorPick)?mint:gold)
+ print(24,293,access(floorPick)?rankAt(floorPick).title+'   /   '+rankAt(floorPick).person+'      * Current lead':'Locked. Next clearance at '+floorCode(limit)+' / '+recordPlace(limit),access(floorPick)?mint:gold)
  button(24,319,'E   Go',gold,()=>key('e'));print(95,319,'W S  Floor    A D  Bank',paper)
  button(282,319,'M   Book',mint,()=>key('m'));button(387,319,'ESC  Exit',mint,()=>key('escape'))
 }
@@ -295,7 +327,7 @@ function ride(t){
 
  for(let i=0;i<world.stops.length;i++){
   const id=world.stops[i]
-  box(23+4*i,154,3,id===n?7:4,id===n?gold:id>50?red:slate)
+  box(23+4*i,154,3,id===n?7:4,id===n?gold:id===rankAt(id).floor?'#'+rankAt(id).color:slate)
  }
  print(23,170,'TO  '+floorCode(floorPick)+'   '+floorName(floorPick),mint)
  box(15,207,224,61,'#b68953');box(17,209,220,57,'#d6b780')
@@ -354,7 +386,7 @@ function note(){
  }
  rule(59,297,368,sky)
  button(59,310,'E   '+(backTo==='book'?'Back to notebook':page===50?'Choose transmission':'File in notebook'),rust,()=>key('e'))
- right(426,310,floorCode(page%100)+' / '+floorName(page%100),slate)
+ right(426,310,floorCode(page%100)+' / '+recordPlace(page),slate)
 }
 function pin(){
  const [,,label]=world.locks[page]
@@ -378,14 +410,14 @@ function mapPage(){
  const r=world.rooms[planRoom]
  print(28,84,'TOWER',slate);print(221,84,'SURVEY   /   '+state.seen.length+' OF '+Object.keys(world.rooms).length,slate)
  for(const i of world.stops){
-  const u=i>50?60+(i-51)*64:28+Math.floor((i-1)/10)*32
-  const v=i>50?263:102+(9-(i-1)%10)*16
+  const u=28+Math.floor((i-1)/10)*32
+  const v=102+(9-(i-1)%10)*16
   const seen=state.seen.includes(i)
   box(u,v,28,14,r.f===i?rust:seen?pine:'#c5cdbf')
   center(u+14,v+4,seen?floorCode(i):'--',seen?cream:slate)
   if(has(i))box(u+24,v+1,3,3,gold)
   if(seen)rectHit(u,v,28,14,()=>{
-   const spaces=[i,i+100,i+200].filter(id=>state.seen.includes(id))
+   const spaces=[i,i+100,i+200,i+300].filter(id=>state.seen.includes(id))
    planRoom=spaces[(spaces.indexOf(planRoom)+1)%spaces.length]
   })
  }
@@ -398,23 +430,40 @@ function mapPage(){
   box(u,v,size-1,size-1,blocked?slate:'#c5cdbf')
   const point=r.points.find(([a,b])=>a===i&&b===j)
   if(point&&size<9)box(u,v,5,5,point[2]==='lift'?rust:gold)
-  else if(point)center(u+size/2,v+size/2-4,({lift:'L',record:'*',office:'D',exit:'D'})[point[2]],blocked?cream:ink)
+  else if(point)center(u+size/2,v+size/2-4,({lift:'L',record:'*',office:'D',exit:'D',suite:'D'})[point[2]],blocked?cream:ink)
   if(planRoom===room.id&&x===i&&y===j)box(Math.floor(u+size/2)-3,Math.floor(v+size/2)-3,7,7,rust)
  }
  print(221,98,floorCode(r.f)+'  '+r.name,ink)
  print(28,284,'W/S  Browse   Gold  Filed',rust)
  print(221,284,'L Lift  D Door  * Record  Red You',ink)
 }
+function organisation(){
+ print(29,81,'ORDER 6     /     WHO ANSWERS TO WHOM',slate)
+ right(446,81,'E   Read evidence',rust)
+ world.ranks.forEach((r,i)=>{
+  const u=27+11*(3-i),v=96+52*(3-i),w=425-u+25
+  const filed=has(r.record)
+  box(u,v,w,46,lineIndex===i?'#c3cfc1':'#d5dbca')
+  box(u,v,5,46,'#'+r.color)
+  if(i)box(u+22,v+46,1,6,slate)
+  print(u+12,v+6,r.label.toUpperCase(),ink)
+  right(438,v+6,r.person+'   /   '+floorCode(r.floor),rust)
+  print(u+12,v+19,r.title+'   /   '+r.room,slate)
+  print(u+12,v+32,filed?r.order:'Evidence pending',filed?pine:slate)
+  rectHit(u,v,w,46,()=>{lineIndex=i;if(filed)showNote(r.record,'book')})
+ })
+}
 function book(){
  box(9,9,462,334,paper);rectHit(400,14,60,20,()=>key('m'))
  print(26,22,'VALE   /   FIELD BOOK',ink,2);right(450,25,'M  Close',rust)
- ;['MAP','FINDINGS','ITEMS','TASKS'].forEach((s,i)=>{
-  const u=25+i*108;box(u,50,105,20,i===tab?rust:slate)
-  center(u+52,56,s,cream)
-  rectHit(u,50,105,20,()=>{tab=i;lineIndex=i===3?listIds().indexOf(task()[0]):0})
+ ;['MAP','FINDINGS','ITEMS','TASKS','HIERARCHY'].forEach((s,i)=>{
+  const u=25+i*86;box(u,50,84,20,i===tab?rust:slate)
+  center(u+42,56,s,cream)
+  rectHit(u,50,84,20,()=>{tab=i;lineIndex=i===3?listIds().indexOf(task()[0]):0})
  })
  const ids=listIds()
  if(tab===0)mapPage()
+ else if(tab===4)organisation()
  else{
   const off=Math.min(Math.max(0,lineIndex-5),Math.max(0,ids.length-12))
   if(!ids.length)print(30,104,'The first page is still blank.',slate)
@@ -422,7 +471,7 @@ function book(){
    const y=81+j*18,i=off+j
    if(i===lineIndex)box(25,y,430,17,'#c2cebf')
    const label=tab===1?world.entries[id][1]:tab===2?world.items[id]:world.route.find(([f])=>f===id)[1]
-   print(32,y+5,floorCode(id%100),rust);print(55,y+5,id>100?world.annex[id%100]:floorName(id%100),slate)
+   print(32,y+5,floorCode(id%100),rust);print(55,y+5,recordPlace(id),slate)
    print(182,y+5,(tab===3?(has(id)?'✓  ':'>  '):'')+label,ink)
    if(wire[id])right(446,y+5,'REC',rust)
    rectHit(25,y,430,17,()=>{lineIndex=i;if(has(id))showNote(id,'book')})
@@ -574,15 +623,15 @@ Promise.all(Object.keys(images).map(async n=>{
 })
 
 function meeting(){
- const event=world.meetings[room.f]
+ const event=world.meetings[room.index]
  box(24,26,432,300,paper);box(24,26,432,6,rust)
  box(39,46,71,103,steel)
- const i=world.extra.indexOf(world.entries[room.f][0])
+ const i=world.extra.indexOf(world.entries[room.index][0])
  ctx.drawImage(images.plaza,13,i*108+40,23,33,40,48,69,99)
  print(127,53,event.name,ink,2)
  print(127,81,event.role,pine)
  rule(127,101,301,sky)
- print(127,115,'DAY PASS    /    '+floorCode(room.f),rust)
+ print(127,115,localBoss().label.toUpperCase()+'    /    '+floorCode(room.f),rust)
  const text=event.scene+' '+(event.reactions?.[state.answers[51]]||'')
  paragraph(42,163,text,65,ink,12)
  event.options.forEach((s,i)=>{

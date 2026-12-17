@@ -2,7 +2,7 @@
 from random import Random
 from collections import deque
 import art, fittings
-from tower import FLOORS,ZONES,STOPS
+from tower import FLOORS,ZONES,STOPS,RANKS,rank
 import plans
 import casebook as c
 
@@ -85,7 +85,26 @@ def compile_room(key):
    objects.update({(i,j):'chair' if j==2 else 'chair_blue_L' for i in (1,3,5) for j in [2,4]})
    objects.update({(0,0):'water',(4,0):'counter',(5,0):'fan',(7,0):'plant',(0,6):'plant'})
    feature=(4,3)
-  elif floor in (20,23,24,25,26,28,29,35,39,40,49,50):
+  elif floor==20:
+   # Card Registry. A staffed counter separates the visitor from the files.
+   objects={(i,0):'cards' for i in (1,2,5)}
+   objects.update({(0,2):'files',(0,3):'files',(1,2):'fan',(2,2):'counter',
+                   (3,2):'log',(4,1):'chair',(5,2):'counter',(6,4):'chair_blue',
+                   (6,5):'chair_blue',(1,5):'plant',(3,0):'clockin'})
+   feature=(4,2)
+  elif floor==40:
+   # Controller. One bank of machines opposite a pair of visitors' seats.
+   objects={(0,0):'cpu',(1,0):'tape',(2,0):'bank',(0,3):'printer_L',
+            (3,2):'gauge',(5,2):'gauge',(4,1):'chair',(6,4):'club',(6,5):'club',
+            (6,3):'lamp',(1,5):'plant',(5,0):'sky',(6,0):'sky'}
+   feature=(4,2)
+  elif floor==49:
+   # Certification. The master punch is the only machine allowed upstairs.
+   objects={(1,0):'globe',(2,0):'sky',(4,0):'sky',(5,0):'sky',(6,0):'plant',
+            (0,3):'lamp',(1,3):'club',(1,4):'club',(3,2):'credenza',
+            (5,2):'credenza',(4,1):'club',(6,5):'plant'}
+   feature=(4,2)
+  elif floor in (23,24,25,26,28,29,35,39,50):
    objects={(0,0):'cpu',(1,0):'tape',(2,0):'bank',(0,3):'printer_L',(6,0):'tape',(7,0):'cpu',
             (3,2):'gauge',(4,2):'console',(5,2):'gauge',(5,3):'chair',(6,5):'plant',(1,5):'files'}
    feature=(4,2) if main!='tube' else (0,2)
@@ -117,6 +136,11 @@ def compile_room(key):
    main='portrait'
   if floor==17 and not annex:
    for y in (1,2,4,5):objects[0,y]='sky'
+  if not annex and any(r['floor']==floor for r in RANKS):
+   # Release the private office from the local machine on this same floor.
+   objects[7,0]='door'
+   objects.pop((7,1),None)
+   points.append([7,0,'suite'])
   objects[feature]=main
   points.append([*feature,'record'])
   if floor in c.annex and not annex:
@@ -174,13 +198,45 @@ def check_room(room):
    if 0<=i<w and 0<=j<h and (i,j) not in occupied|reachable:
     reachable.add((i,j));queue.append((i,j))
  if key<100:assert exit_cell in reachable,key
+ if any(k=='suite' for x,y,k in points):assert (7,1) in reachable
  for x,y,t in points:
   assert any(abs(i-x)+abs(j-y)<=1 for i,j in reachable),(key,t,x,y)
 
+def furnish(room):
+ """Keep evidence and walkable tiles intact when changing the finish."""
+ level=room['rank']=rank(room['f'])
+ if 200<=room['id']<300:return
+ # Replace props in-place. Even a corridor without loose furniture gets a
+ # characteristic notice board, frosted panel, slat wall or brass insignia.
+ panel=['jobboard','frost','battens','insignia'][level]
+ for cell in sorted(room['walls'],key=lambda p:abs(p[0]+p[1]-3)):
+  x,y,n,d=cell
+  if x+y and n in ('transom','glass','sky','walnut','vent','blinds','light') and not any(p[:2]==[x,y] for p in room['points']):
+   cell[2]=panel
+   break
+ if room['id']<100:
+  room['floor']=['mist','ivory','cold','petrol'][level]
+  if level>=2:
+   for item in room['objs']:
+    if item[2] in ('chair','chair_blue'):item[2]='club'
+    elif item[2]=='counter':item[2]='credenza'
+    elif item[2]=='water':item[2]='lamp'
+ elif room['id']<200:
+  for item in room['objs']:
+   if any(p[:2]==item[:2] for p in room['points']):continue
+   n=item[2]
+   if level==3:
+    item[2]={'chair':'club','chair_blue':'club','chair_blue_L':'club','water':'lamp',
+             'files':'credenza','cards':'globe','counter':'credenza'}.get(n,n)
+   if level==2 and n=='water':item[2]='lamp'
+ # Distinguish public workrooms, managerial offices and secret rooms.
+ if room['id']>=300:room['private']=True
+
 def compile_all():
- rooms={i:plans.plan(i) or compile_room(i) for i in [*STOPS,*(i+100 for i in STOPS),217,233,243]}
+ rooms={i:plans.plan(i) or compile_room(i) for i in [*STOPS,*(i+100 for i in STOPS),217,233,243,*(300+r["floor"] for r in RANKS)]}
  for room in rooms.values():
+  furnish(room)
   check_room(room)
- return dict(rooms=rooms,stops=STOPS,names=FLOORS,zones=ZONES,entries=c.entries,route=c.route,locks=c.locks,items=c.items,meetings=c.meetings,
+ return dict(rooms=rooms,ranks=RANKS,stops=STOPS,names=FLOORS,zones=ZONES,entries=c.entries,route=c.route,locks=c.locks,items=c.items,meetings=c.meetings,
              annex=c.annex,endings=c.endings,readers=c.readers,film=c.film,extra=fittings.static+fittings.moving,animated=fittings.moving)
 if __name__=='__main__':print(len(compile_all()['rooms']))

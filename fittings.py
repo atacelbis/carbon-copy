@@ -36,7 +36,31 @@ def wall(kind,f):
  if kind=='pillar':
   block(0,0,0,8,7,75,7,5,3);face(1,7,75,2,75,11)
   return
- if kind in ('sky','blinds'):
+ if kind=='jobboard':
+  p(1,70,24,66,7);p(2,57,22,32,2);p(3,56,20,30,43)
+  for x,z,c in [(4,54,13),(13,52,22),(6,40,12),(15,42,14)]:
+   p(x,z,7,11,c);p(x+3,z,1,2,18)
+   for j in (3,6,8):p(x+1,z-j,4,1,5)
+  p(1,22,24,2,17)
+ elif kind=='frost':
+  p(1,72,24,68,2);p(2,70,22,63,27);p(2,58,22,35,29)
+  for z in (57,54,29,26):p(2,z,22,1,30)
+  p(6,47,14,8,33);p(8,44,9,1,37);p(8,42,5,1,37)
+  p(2,20,22,13,26);p(2,10,22,1,7)
+ elif kind in ('battens','insignia'):
+  p(0,72,25,68,40)
+  for x in range(1,25,3):
+   p(x,72,2,68,41);p(x,72,1,68,42)
+  p(0,7,25,1,56)
+  if kind=='insignia':
+   # Meridian's brass monogram on the chairman's walnut panels.
+   for x in range(16):
+    k=min(x,15-x)
+    p(5+x,52-k,1,12 if k<3 else 4,58 if x<8 else 56)
+   p(5,34,16,1,57)
+  else:
+   p(3,50,20,11,26);p(3,50,2,11,29);p(7,46,12,1,14);p(7,43,7,1,7)
+ elif kind in ('sky','blinds'):
   p(0,74,25,70,2);p(2,73,23,67,27)
   for y,c in [(66,28),(53,29),(45,11),(40,44)]:p(2,y,23,8,c)
   for x in range(2,25,6):
@@ -109,6 +133,36 @@ def manager(kind,f):
  a.im=a.im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
 def item(kind,f):
+ if kind in ('credenza','redbox','roster'):
+  case=kind=='roster'
+  block(3,3,0,19,12,17,4 if case else 41,5 if case else 40,2)
+  block(1,1,17,23,16,3,7 if case else 43,4 if case else 42,40)
+  face(2,17,18,22,1,6 if case else 56)
+  for i in (5,14):
+   face(i,15,15,8,11,6 if case else 41);face(i+2,15,13,4,1,2 if case else 56)
+  if case:
+   top(5,5,20,15,11,14);top(5,5,20,15,2,18)
+   for j in range(4):top(6,8+2*j,20,9+j,1,4)
+   block(17,6,20,4,4,3,2,4,2)
+  if kind=='redbox':
+   block(4,4,20,16,10,5,18,17,16);face(4,14,23,16,1,40)
+   for i in (6,16):face(i,14,24,2,3,57)
+   top(9,7,25,6,3,57)
+ if kind=='club':
+  for x in (4,19):
+   for y in (4,17):block(x,y,0,2,2,7,41,40,40)
+  block(2,3,5,20,16,7,34,32,1);block(3,2,10,18,4,14,35,33,32)
+  for x in (3,18):block(x,5,10,3,14,6,41,40,2)
+  for x in (7,12,17):face(x,6,21,1,1,32)
+ if kind=='lamp':
+  oval(15,87,19,9,40);oval(16,86,17,8,56);rect(23,49,3,41,40);rect(24,49,1,40,58)
+  for i in range(14):rect(17-i//3,39+i,16+2*(i//3),1,44 if i>11 else 22)
+  oval(14,49,22,6,23);oval(17,37,16,5,13)
+ if kind=='globe':
+  block(6,5,0,13,12,14,42,41,40)
+  oval(12,47,27,30,56);oval(14,48,23,27,2);oval(15,50,21,22,27)
+  oval(17,53,9,7,36);oval(22,57,6,10,35);oval(29,55,6,5,36)
+  line(15,54,35,67,57);line(20,48,29,75,57)
  if kind in ('calder','lyle'):manager(kind,f)
  if kind=='dispatch':
   block(2,2,0,21,15,17,43,42,41);block(1,1,17,23,17,2,44,42,40)
@@ -179,9 +233,9 @@ def item(kind,f):
   top(4,5,0,17,11,14);top(4,5,0,17,2,19)
   for i in range(6):top(6+i*2,8+(i*3)%6,0,1,2,1)
 
-static=['sill','dispatch','portrait','pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
+static=['jobboard','frost','battens','insignia','club','lamp','credenza','redbox','roster','globe','sill','dispatch','portrait','pillar','sky','blinds','walnut','lockers','clockin','coat','card','counter','board','log','crossword','lunch','photo','radio']
 moving=['express','calder','lyle','lift','tube','water','fan','film','scope']
-walls=['express','sill','portrait','lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
+walls=['jobboard','frost','battens','insignia','express','sill','portrait','lift','tube','pillar','sky','blinds','walnut','lockers','clockin']
 def make():
  sheet=Image.new('RGBA',(400,108*(len(static)+len(moving))))
  for j,n in enumerate(static+moving):
@@ -190,7 +244,7 @@ def make():
    (wall if n in walls else item)(n,f)
    sheet.alpha_composite(a.im,(50*f,108*j))
  sheet.save('plaza.png')
- a.canvas(395,520,0);a.text(14,11,'MERIDIAN PLAZA',14,2);a.text(256,14,'1958  /  EXTENSION KIT',21)
+ a.canvas(395,40+120*((len(moving+static)+6)//7),0);a.text(14,11,'MERIDIAN PLAZA',14,2);a.text(256,14,'1958  /  EXTENSION KIT',21)
  for i,n in enumerate(moving+static):
   x=35+(i%7)*54;y=127+120*(i//7)
   a.im.alpha_composite(a.assets['floor_petrol'],(x-25,y-93))

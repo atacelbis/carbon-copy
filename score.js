@@ -127,7 +127,7 @@ function phrase(context,dest,buffers,song,step,t){
 function currentStation(){
  if(mode==='lift'||mode==='ride')return 'car'
  if(mode==='title'||!room)return 'lobby'
- if(room.f>50)return 'management'
+ if(room.private)return 'management'
  return room.f<=10?'lobby':room.f<=30?'office':'late'
 }
 function music(){

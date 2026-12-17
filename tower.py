@@ -1,4 +1,4 @@
-"""Meridian Plaza. A single lit row represents one storey, including the management mezzanines."""
+"""Meridian Plaza. A single lit row represents one storey."""
 from PIL import Image, ImageDraw
 from random import Random
 import art as a
@@ -8,8 +8,16 @@ FLOORS=['Street Lobby','Time Office','Cloakroom','Punch Office','Mail Sorting','
  'Personnel Intake','Switchboard','Benefits','Personnel','Typing Pool','Infirmary','Adjustments','Compliance','Appeals','Card Registry',
  'Machine Intake','Tape Vault','Test Bench','Cooling Plant','Programming','Microfilm','Custodial','Forecasts','Print Room','Arithmetic',
  'Operations','Building Services','Pneumatics','Night School','Statistics','Legal','Risk Committee','Accounts','Trunk Exchange','Controller',
- 'Directors Hall','Executive Dining','Foundation','Visitors Office','Board Dictation','Treasury','Secretary','Boardroom','Certification','Presidents Suite','Section Chiefs','Division Directors']
-STOPS=[*range(1,21),51,*range(21,41),52,*range(41,51)]
+ 'Directors Hall','Executive Dining','Foundation','Visitors Office','Board Dictation','Treasury','Secretary','Boardroom','Certification','Presidents Suite']
+STOPS=list(range(1,51))
+# Departments describe the work. The reporting chain describes who authorised it.
+RANKS=[
+ dict(label='Line management',title='Shift supervisor',person='Edith Shaw',floor=4,record=53,room='Shift cage',last=10,color='cf7864',order='Check off every name as the workers board.'),
+ dict(label='Middle management',title='Department manager',person='Inez Calder',floor=20,record=51,room='Personnel office',last=30,color='7fb8a5',order='Issue single tickets for a return journey.'),
+ dict(label='Senior management',title='Division director',person='Arthur Lyle',floor=40,record=52,room='Director’s study',last=40,color='83aaca',order='File the boarding slips as resignations.'),
+ dict(label='Executive',title='Board chairman',person='Leonard Voss',floor=49,record=54,room='Chairman’s suite',last=50,color='e6bd72',order='Reduce the pension balance to zero by six.')]
+def rank(f):
+ return next(i for i,r in enumerate(RANKS) if f<=r['last'])
 def skyline(morning=False):
  rng=Random(312)
  im=Image.new('RGB',(480,352))
@@ -45,7 +53,7 @@ def skyline(morning=False):
  def rise(x):return 15-abs(x-369)//5
  for x in range(323,450):
   y=31+rise(x)
-  box(x,y,1,273,'101f2a')
+  box(x,y,1,263,'101f2a')
   box(x,y,1,2,'abaaa0')
  for x in range(325,449):
   side=x<369
@@ -64,23 +72,23 @@ def skyline(morning=False):
      if 12<i<25 and not side:glass='b99e80' if i%4 else 'e0bd8b'
      if u%11<5:glass='415963' if side else '68868b'
     if lit and not morning:glass='c0c8a7' if i%4 else 'f0cf94'
-    if STOPS[-1-i] in (51,52):glass='d99b62' if u%4 else 'f5dd9a'
-    elif STOPS[-1-i]%10==0 and u<18:glass='d96351'
+    level=RANKS[rank(STOPS[-1-i])]
+    if STOPS[-1-i]==level['floor'] and u<18:glass=level['color']
     box(x,yy,1,3,glass)
     box(x,yy+3,1,1,'172730')
-  box(x,y+260,1,10,'223843' if u%8<2 else 'e9ce95')
+  box(x,y+250,1,10,'223843' if u%8<2 else 'e9ce95')
  d.polygon([(323,37),(369,46),(449,30),(403,21)],fill='#374b51')
  for x in range(323,450):box(x,31+rise(x),1,1,'aab7ab')
  box(357,20,48,10,'253843');box(359,19,46,2,'7e8781')
  for x in range(361,403,4):box(x,23,2,5,'112632')
  box(385,8,1,14,'a9afa3');box(384,7,3,2,'ed745a')
  for x in range(313,463):
-  y=304+rise(x)
+  y=294+rise(x)
   box(x,y,1,2,'c6c8ae');box(x,y+2,1,4,'52656a')
   box(x,y+9,1,1,'819491')
   if x%7<3:box(x,y+15,1,rng.randint(1,22),'565853')
  for x in [310,337,432,460]:
-  box(x,296+rise(x),1,18,'142333');box(x-1,294+rise(x),3,3,'ffdfa6')
+  box(x,286+rise(x),1,18,'142333');box(x-1,284+rise(x),3,3,'ffdfa6')
  return im
 def draw():
  sky=skyline()
@@ -89,14 +97,15 @@ def draw():
  a.canvas(480,352,0);a.im.alpha_composite(sky.convert('RGBA'))
  a.rect(0,0,264,352,0)
  a.text(17,18,'MERIDIAN',14,3);a.text(18,44,'OFFICE DIRECTORY   /   OCTOBER 1958',21)
- for i,n in enumerate(ZONES):
-  y=71+i*51
+ for i,n in enumerate(reversed(ZONES)):
+  y=59+i*47
   a.rect(17,y,225,1,4)
-  a.text(17,y+7,'%02d-%02d'%(50-i*10,41-i*10),21)
-  a.text(53,y+7,n,14)
-  for j in range(10):a.text(17+(j%2)*115,y+16+j//2*7,'%02d  %s'%(50-10*i-j,FLOORS[49-10*i-j].upper()),7)
- a.rect(17,323,225,1,56)
- a.text(17,329,'M1  SECTION CHIEFS      /   ABOVE 20',23)
- a.text(17,339,'M2  DIVISION DIRECTORS  /   ABOVE 40',23)
+  a.text(17,y+4,'%02d-%02d'%(50-i*10,41-i*10),21)
+  a.text(53,y+4,n,14)
+  for j in range(10):a.text(17+(j%2)*115,y+12+j//2*7,'%02d  %s'%(50-10*i-j,FLOORS[49-10*i-j].upper()),7)
+ a.rect(17,296,225,1,56)
+ a.text(17,302,'REPORTING ORDER',23)
+ for i,r in enumerate(RANKS):
+  a.text(17,313+i*9,'%02d   %-22s  %s'%(r['floor'],r['title'].upper(),r['person'].upper()),14)
  a.scaled('tower')
 if __name__=='__main__':draw()

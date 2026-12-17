@@ -4,9 +4,14 @@ let durable=true
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{durable=false}}
 const num=n=>String(n).padStart(2,'0')
-const floorCode=f=>f===51?'M1':f===52?'M2':num(f)
+const officer=id=>world.ranks.find(r=>r.record===id)
+const floorOf=id=>officer(id)?.floor??(id%100)
+const floorCode=f=>num(floorOf(f))
+const rankAt=f=>world.ranks.find(r=>f<=r.last)
+const localBoss=()=>rankAt(room.f)
+const recordPlace=id=>officer(id)?.room||(id>100?world.annex[id%100]:floorName(id))
 const stop=f=>world.stops.indexOf(f)
-const band=f=>f>50?f-46:Math.floor((f-1)/10)
+const band=f=>Math.floor((f-1)/10)
 const floorName=f=>world.names[f-1]
 const dirs={w:[0,-1],d:[1,0],s:[0,1],a:[-1,0]}
 const pressed=new Set()
@@ -17,9 +22,9 @@ let page=0,backTo='play',bookFrom='play',tab=0,lineIndex=0,planRoom=1
 let floorPick=1,flight=0,depart=0,code='',digit=0,error='',ending=0
 let slots=[],travel=[],changed=0
 const has=n=>state.found.includes(n)
-// Stop order is physical. Room IDs and old references to floors remain stable.
-const checkpoints=[4,20,51,30,40,52,49]
-const required=f=>f===51?20:f===52?40:f===50?49:[0,4,51,30,52][band(f)]
+// A pass and its endorsement are separate records on the same floor.
+const checkpoints=[4,53,20,51,30,40,52,49,54]
+const required=f=>f===50?54:[0,53,51,30,52][band(f)]
 const access=f=>!required(f)||has(required(f))||state.prior.includes(required(f))
 const nextGate=()=>checkpoints.find(id=>!has(id)&&!state.prior.includes(id))
 let answer=0
@@ -38,7 +43,7 @@ function coda(){
 }
 // Narrative time advances only when a lead is resolved. It never runs out.
 function clockTime(){
- const times=[1397,1401,1408,1429,1463,1481,1493,1514,1540,1552,1570,1578,1585,1612,1650,1679,1705,1721,1733,1760,1783,1794,1799]
+ const times=[1397,1401,1408,1429,1463,1470,1481,1493,1514,1540,1552,1570,1578,1585,1612,1650,1679,1705,1721,1733,1760,1783,1794,1797,1799]
  let i=world.route.findIndex(([id])=>!has(id))
  return times[i<0?times.length-1:i]%1440
 }
@@ -54,8 +59,8 @@ function point(kind){return room.points.find(p=>p[2]===kind)}
 function enter(id,where){
  room=world.rooms[id];[x,y]=where||room.start
  // A save from the old plan can point into a desk, a wall or thin air.
- if(!passable(x,y)||state.layout!==2)[x,y]=room.start
- state.layout=2
+ if(!passable(x,y)||state.layout!==3)[x,y]=room.start
+ state.layout=3
  if(!state.seen.includes(id))state.seen.push(id)
  face=id>100?'back':'front';flip=false;action=move=null;travel=[];notice=''
  changed=performance.now();mode='play';pressed.clear();panels={};save()
@@ -64,7 +69,16 @@ function begin(resume){
  state=resume?saved:{seen:[],found:[],ends:[]}
  state.answers??={}
  state.prior??=[...(has(20)?[51]:[]),...(has(40)?[52]:[])]
- enter(resume?saved.id:1,resume?[saved.x,saved.y]:null)
+ if(resume&&state.layout!==3){
+  // Move legacy landing saves into the department that now houses the office.
+  const migrated=id=>({51:20,52:40,151:320,152:340})[id]??id
+  state.id=migrated(state.id)
+  state.seen=[...new Set(state.seen.map(migrated))]
+  for(const r of world.ranks){
+   if(has(r.floor)&&[53,54].includes(r.record))state.prior.push(r.record)
+  }
+ }
+ enter(resume?state.id:1,resume?[state.x,state.y]:null)
  if(!resume)mode='intro'
 }
 function inform(s){notice=s;until=performance.now()+3300;document.getElementById('read').textContent=s}
@@ -99,10 +113,11 @@ function prompt(){
  const [t]=focus()
  if(!t){
   if(room.id<100)return 'Enter '+floorName(room.f)+' through the green door.'
+  if(point('suite')&&has(room.index)&&!has(localBoss().record))return 'The side door is open. Enter the '+localBoss().room+'.'
   if(has(room.index))return 'Filed. Return to the exit arrow.'+(point('passage')?' Red marks a passage.':'')
   return 'Find the gold marker. Return at the floor arrow.'
  }
- const text={lift:'Call the lift',office:'Enter '+floorName(room.f),exit:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
+ const text={suite:has(room.f)?'Enter '+localBoss().room:'Locked / use the machine first',lift:'Call the lift',office:'Enter '+floorName(room.f),exit:room.id>=200?'Back to '+floorName(room.f):'Return to lift hall',
  record:world.entries[room.index][1],passage:'Slip through to '+world.annex[room.f],reader:'Punch a blank card',desk:'Take a sip of coffee'}
  return 'E  /  '+(text[t]||'Inspect '+t)
 }
@@ -120,13 +135,13 @@ function collect(id){
 }
 function investigate(){
  const id=room.index
- if(id===52&&!has(51)){inform('Visit Section Chiefs on M1 first.');return}
+ if(id===52&&!has(51)){inform('Visit Calder in Personnel on 20 first.');return}
  if(has(id)){showNote(id,'play');return}
  const lock=world.locks[id]
  if(lock){
   const missing=lock[0].find(i=>!has(i))
   if(missing){
-   inform('Missing evidence / '+floorCode(missing%100)+' '+(missing>100?world.annex[missing%100]:floorName(missing)))
+   inform('Missing evidence / '+floorCode(missing%100)+' '+recordPlace(missing))
    tone(140,.19);return
   }
  }
@@ -184,12 +199,17 @@ function use(){
  const [t,a,b]=focus()
  move=null;travel=[];notice=''
  if(t==='lift'){
-  const next=task()[0]%100
+  const next=floorOf(task()[0])
   floorPick=access(next)?next:room.f
   mode='lift';chime()
  }else if(t==='office'){tone(248);enter(100+room.f)}
+ else if(t==='suite'){
+  if(!has(room.f)){inform('Locked. Use the marked machine in this room first.');tone(120);return}
+  tone(265);enter(300+room.f)
+ }
  else if(t==='exit'){
-  if(room.id>=200){
+  if(room.private)enter(100+room.f,[7,1])
+  else if(room.id>=200){
    const office=world.rooms[100+room.f],[a,b]=office.points[1]
    enter(office.id,[a+1,b])
   }
@@ -210,7 +230,7 @@ function walk(c){
  face=dx+dy<0?'back':'front';flip=dx-dy<0;action=null;notice=''
  if(!passable(a,b)){
   if(room.id>=100&&x===room.start[0]&&y===room.start[1]&&dy===1)use()
-  else if(room.points.some(([u,v,t])=>u===a&&v===b&&['office','lift'].includes(t)))use()
+  else if(room.points.some(([u,v,t])=>u===a&&v===b&&['office','lift','suite'].includes(t)))use()
   return
  }
  const [u,v]=project(x,y)
@@ -230,6 +250,7 @@ function noteClose(){
  if(backTo==='book'){mode='book';return}
  if(page===50){mode='decision';choice=0;return}
  mode='play'
+ if(point('suite'))inform('Side door released. Enter the '+localBoss().room+'.')
  if(point('passage')&&has(page))inform('E  /  A narrow opening leads to '+world.annex[room.f]+'.')
 }
 function openBook(){
@@ -238,13 +259,14 @@ function openBook(){
 function listIds(){
  if(tab===0)return state.seen
  if(tab===1)return [...state.found].reverse()
+ if(tab===4)return world.ranks.map(r=>r.record)
  if(tab===2)return state.found.filter(i=>world.items[i])
  return world.route.filter(([id])=>id===task()[0]||has(id)).map(([id])=>id)
 }
 function bookKey(c){
  if(c==='m'||c==='escape'){mode=bookFrom;page=room.index;return}
  if(c==='a'||c==='d'){
-  tab=(tab+(c==='d'?1:3))%4
+  tab=(tab+(c==='d'?1:4))%5
   lineIndex=tab===3?listIds().indexOf(task()[0]):0
   planRoom=room.id
   return
@@ -255,7 +277,8 @@ function bookKey(c){
  if(tab===0){
   planRoom=ids[(ids.indexOf(planRoom)+delta+ids.length)%ids.length]
  }else{
-  lineIndex=(lineIndex+delta+ids.length)%ids.length
+  // The organisation chart runs from the chairman down to the shop floor.
+  lineIndex=(lineIndex+(tab===4?-delta:delta)+ids.length)%ids.length
   if(c==='e'&&has(ids[lineIndex]))showNote(ids[lineIndex],'book')
  }
 }
@@ -310,7 +333,7 @@ function press(c){
   else if(c==='w'||c==='s'){
    floorPick=world.stops[Math.max(0,Math.min(world.stops.length-1,stop(floorPick)+(c==='w'?1:-1)))]
   }else if(c==='a'||c==='d'){
-   const n=floorPick===51?20:floorPick===52?40:floorPick
+   const n=floorPick
    floorPick=Math.max(1,Math.min(50,n+(c==='d'?10:-10)))
   }
   break
@@ -322,7 +345,7 @@ function press(c){
   if(c==='escape')mode='play'
   else if(dirs[c])answer=1-answer
   else if(c==='e'){
-   state.answers[room.f]=answer
+   state.answers[room.index]=answer
    collect(room.index)
   }
   break
