@@ -74,13 +74,15 @@ def make():
         a.assets[key].save('tiles/'+key+'.png')
 
 def lobby(style):
-    # Floor, elevations and luminous ceiling share the game projection.
+    # A 3 by 12 hall: lift on 2, windows on 3 to 5, door A on 8 and B on 11.
     # Keep the near side of the ceiling open so no walkable tile is masked.
     tall=style=='grand'
     top_z=150 if tall else 90
-    base=139 if tall else 117
+    base=120 if tall else 98
+    W=300
+    glass=lambda x:75<=x<150 or 200<=x<225 or 275<=x<300
     canvas(480,352)
-    def xy(x,y,z):return 165+x-y,base+(x+y)//2-z
+    def xy(x,y,z):return 128+x-y,base+(x+y)//2-z
     def plane(x,y,z,w,d,c):
         for i in range(w):
             for j in range(d):
@@ -91,19 +93,20 @@ def lobby(style):
             u,v=xy(x if left else x+i,y+i if left else y,z)
             rect(u-int(left),v,1,h,c)
     # Flamed stone edge and honed terrazzo. Thin metal joints align with piers.
-    pane(0,75,0,225,7,4);pane(225,0,0,75,7,2,True)
-    pane(0,75,0,225,1,7);pane(225,0,0,75,1,5,True)
+    pane(0,75,0,W,7,4);pane(W,0,0,75,7,2,True)
+    pane(0,75,0,W,1,7);pane(W,0,0,75,1,5,True)
     cold=style=='blue'
-    plane(0,0,0,225,75,11 if not cold else 5)
-    for i in range(9):
+    plane(0,0,0,W,75,11 if not cold else 5)
+    for i in range(12):
         for j in range(3):
             c=50 if tall else 12 if not cold else 29
             plane(25*i+1,25*j+1,0,24,24,c)
             if tall:
                 plane(25*i+2,25*j+1,0,23,1,13)
-                if i in (0,1,4,5,7):plane(25*i+2,25*j+3,0,20,3,13)
-    for y in (6,66):plane(0,y,0,225,1,10)
-    for x in (4,76,146,196,221):
+                if i in (0,1,4,5,7,8,10):plane(25*i+2,25*j+3,0,20,3,13)
+    for y in (6,66):plane(0,y,0,W,1,10)
+    piers=(1,43,76,146,196,226,271,296)
+    for x in piers:
         for j in range(19):
             plane(x,j,0,4 if j<12 else 2,1,10 if j<6 else 11)
     # The short return is a dark slatted wall. An inlaid brass mark repeats
@@ -115,10 +118,10 @@ def lobby(style):
     pane(0,0,4,75,4,1,True)
     pane(0,0,top_z,75,6,1,True)
     # Mullions, recessed glass and a deep black spandrel under the upper lights.
-    for x in range(225):
+    for x in range(W):
         c=41 if style=='board' else 2 if tall else 25 if cold else 10
         pane(x,0,top_z,1,top_z,c)
-        if x<75 or 125<=x<150 or 175<=x<200:
+        if not glass(x):
             if x%4==0:pane(x,0,71,1,68,1 if tall or cold else 40)
             elif not cold:pane(x,0,71,1,68,2 if tall else 42)
         else:
@@ -133,24 +136,22 @@ def lobby(style):
             pane(x,0,top_z-64,1,3,11)
             if x%25==0:pane(x,0,top_z-3,1,61,7)
             if x%50==0:pane(x,0,top_z-3,2,61,4)
-    pane(0,0,4,225,4,1)
-    pane(0,0,top_z,225,3,1)
-    for x in (1,43,76,146,193,222):
+    pane(0,0,4,W,4,1)
+    pane(0,0,top_z,W,3,1)
+    for x in piers:
         pane(x,1,top_z,5,top_z,0)
         pane(x,3,top_z,6 if tall else 4,top_z,1)
         pane(x+(6 if tall else 4),0,top_z,3,top_z,3,True)
         pane(x,3,top_z,1,top_z-1,3)
-    # Gridded fluorescent soffit. The top plane ends over the glazing.
+    # Plain plaster soffit, lit from below. The top plane ends over the glazing.
     depth=36 if tall else 9
-    for x in range(225):
+    for x in range(W):
         for y in range(75):
             if x>=depth and y>=depth:continue
             u,v=xy(x,y,top_z)
-            c=4 if x%9==0 or y%9==0 else 30 if x%9==1 or y%9==1 else 15
-            if (x//9,y//9) in ((8,0),(0,3)) and c==15:c=13
-            dot(u,v,c)
-    pane(depth,depth,top_z,225-depth,3,3);pane(depth,depth,top_z,75-depth,3,1,True)
-    pane(depth,depth,top_z-3,225-depth,1,14);pane(depth,depth,top_z-3,75-depth,1,12,True)
+            dot(u,v,14)
+    pane(depth,depth,top_z,W-depth,3,3);pane(depth,depth,top_z,75-depth,3,1,True)
+    pane(depth,depth,top_z-3,W-depth,1,14);pane(depth,depth,top_z-3,75-depth,1,12,True)
     a.im.save('hall_'+style+'.png')
 
 HALLS=['grand','blue','board','standard']

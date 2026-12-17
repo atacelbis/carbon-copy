@@ -29,10 +29,13 @@ with sync_playwright() as p:
         pg.keyboard.press('Escape')
         pg.clock.run_for(400)
         assert pg.evaluate('x')==origin+3
+        for _ in range(2):
+            pg.keyboard.press('d')
+            pg.clock.run_for(600)
         # Reach A with a fast step + use. Wait until the foot lands to enter.
         pg.keyboard.press('d')
         pg.keyboard.press('Enter')
-        assert pg.evaluate('room.id===1 && x===6 && useNext')
+        assert pg.evaluate('room.id===1 && x===8 && useNext')
         pg.clock.run_for(220)
         assert pg.evaluate('room.id===101 && !turn && !useNext')
         pg.close()

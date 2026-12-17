@@ -37,6 +37,22 @@ for shift in (0,1):
   for j in range(-3,4):
    patch.alpha_composite(a.assets['floor_ivory'],(75+25*(i-j),-3+(25*(i+j+shift))//2))
  assert patch.crop((50,65,150,115)).getchannel('A').getextrema()==(255,255)
+# Second wall phase, saved with a tilde. The renderer uses it on odd diagonals.
+first={k:v for k,v in a.assets.items()}
+a.PHASE=1
+for n in a.WALLS:a.wall(n)
+meridian.interior()
+motion.frames['door~']=[motion.door(i) for i in range(8)]
+for k,v in list(a.assets.items()):
+ if k.startswith('wall_') and v is not first.get(k):
+  stem,mirror=(k[:-2],'_L') if k.endswith('_L') else (k,'')
+  a.assets[stem+'~'+mirror]=v;a.assets[k]=first[k]
+  v.save('tiles/'+stem+'~'+mirror+'.png')
+a.PHASE=0
+sheet=a.Image.new('RGBA',(400,len(motion.frames)*108))
+for row,strip in enumerate(motion.frames.values()):
+ for i,frame in enumerate(strip):sheet.alpha_composite(frame,(50*i,108*row))
+sheet.save('motion.png')
 import world, tower, fittings
 tower.draw()
 fittings.make()
