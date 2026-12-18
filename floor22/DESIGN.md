@@ -2,7 +2,7 @@
 
 A day-to-day life sim set in a Madison Avenue advertising agency in October 1958. It is text-first: you explore room by room and talk to people. The game is in the people. Each one has moods, hidden feelings about you and about each other, and schemes you are not told about. Later, the same engine will drive an isometric view built with Carbon Copy's tile pipeline.
 
-Play it by opening `index.html`. Press **N** for your notebook, and **`** (backtick) to see the hidden state the game normally keeps from you.
+Play it by opening `index.html`. Every choice is numbered at the bottom of the page: press the number or click it. Talking takes two steps. First pick a subject, then pick how to say it, where each answer is tagged with its tone. **H** shows how to play, **N** opens your notebook, and **`** (backtick) shows the hidden state the game normally keeps from you.
 
 ## The setting
 
