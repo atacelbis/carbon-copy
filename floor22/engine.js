@@ -541,7 +541,7 @@ function topics(G){
  if(d.favor&&n.favorDay!==G.day)L.push({k:'favor',label:'Ask a favour'})
  for(const p of d.personal){
   if(n.done[p.id])continue
-  if(Object.entries(p.need).every(([k,v])=>n.feel[k]>=v))L.push({k:'personal',p,label:p.label})
+  if(Object.entries(p.need).every(([k,v])=>n.feel[k]>=v))L.push({k:'personal',p,label:'Ask about '+p.label[0].toLowerCase()+p.label.slice(1)})
  }
  const steal=seenPlan(G,'steal_credit')
  if(id==='pruitt'&&steal&&!steal.countered)L.push({k:'warn',plan:steal,label:'Warn him about Friday'})
