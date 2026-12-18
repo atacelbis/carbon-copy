@@ -31,6 +31,10 @@ Press **A** twice and follow the green carpet to the door marked **01**. The lef
 
 The desktop HTML version also accepts standard Gamepad API controllers with Nintendo button positions. Press a controller button to switch prompts. The Switch magnifier and quit action are specific to the .nro build.
 
+## Floor 22 (new, in progress)
+
+A separate game in [floor22/](floor22/): a text-first life sim set in a Madison Avenue advertising agency in October 1958. Ten people have moods, hidden feelings, gossip and schemes, and there is a home life to balance against the office. Open `floor22/index.html` to play. The design and the office plan are in [floor22/DESIGN.md](floor22/DESIGN.md).
+
 ## Play on iPhone
 
 Open the hosted **Carbon-Copy.html** page in Safari. Turn the phone sideways for larger text. To launch from an icon, use **Share → Add to Home Screen** and choose **Open as Web App** if offered. Start your investigation from that icon so you keep using the same save storage. Progress stays on the device.

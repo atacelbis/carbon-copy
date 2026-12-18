@@ -1,0 +1,161 @@
+# Floor 22
+
+A day-to-day life sim set in a Madison Avenue advertising agency in October 1958. It is text-first: you explore room by room and talk to people. The game is in the people. Each one has moods, hidden feelings about you and about each other, and schemes you are not told about. Later, the same engine will drive an isometric view built with Carbon Copy's tile pipeline.
+
+Play it by opening `index.html`. Press **N** for your notebook, and **`** (backtick) to see the hidden state the game normally keeps from you.
+
+## The setting
+
+You are Nick Hale, newly given an office of your own as a copywriter at **Pruitt, Hensley & Dane**. The agency rents the 21st and 22nd floors of the Lassiter Building, 480 Madison Avenue at 49th Street. You live in 6C at the Ardmore on West 86th Street. The IRT runs between the two. Every Friday at three there is a pitch on 22.
+
+### Office plan
+
+```
+LASSITER BUILDING, 480 MADISON AVE
+
+ 22  PARTNERS' FLOOR
+     ┌──────────────┬──────────────┬───────────────┐
+     │ Mr Pruitt's  │ Conference   │ Mr Hensley's  │
+     │ corner office│ room         │ office        │
+     │ (Pruitt)     │ (Fri pitch)  │ (Roy)         │
+     └──────┬───────┴──────┬───────┴───────┬───────┘
+            └──────── Reception 22 ────────┘
+                (Teddy's desk) ── Car 3 (Lou)
+                                     │
+ 21  THE WORKING FLOOR               │
+     ┌────────────┐   ┌──────────────┴─┐   ┌──────────┐
+     │ Typing pool├───┤  Reception 21  ├───┤ Pantry   │
+     │ (Mrs Ashby)│   │  switchboard   │   │ water    │
+     └────────────┘   └───────┬────────┘   │ cooler   │
+                              │            └──────────┘
+              ┌───────────────┴──┐
+              │  Copy bullpen    │───── Art department
+              │  (Frank, Ruth)   │      (Arthur)
+              └───────┬──────────┘
+                      │
+              Your outer office (Dee) ── Your office
+
+  G  Lobby ── Madison Ave at 49th ── Kerrigan's Bar & Grill
+                     │
+                    IRT (30 min) / taxi (20 min)
+                     │
+  THE ARDMORE, W 86th ST
+     Lobby ── automatic lift ── 6th-floor hall ── 6C (you)
+                                     └── 6D (Mrs Greene)
+```
+
+People follow weekday schedules. Lunch empties the floor: the partners go out, Frank and Arthur go to Kerrigan's, and the women eat in the pantry. Roy and Teddy take clients for drinks on set evenings. Lou runs Car 3 from 7.30 until 7 at night.
+
+## The cast
+
+| | Who | What they're like | Hidden ranking (what matters most to them) |
+|---|---|---|---|
+| Walter Pruitt | Senior partner, 61 | Clipped, formal, Yale. Hides every bad day. | Respect, then trust |
+| Roy Hensley | Partner, accounts, 44 | A salesman at all hours. Wants the corner office. | Liking and gratitude; holds grudges hard |
+| Dee Marchetti | Your secretary, 29 | Bensonhurst, sardonic, the office's news service. Mourning the Dodgers. | Liking, then gratitude |
+| Margaret Ashby | Office manager, 52 | Precise, proper, secretly reads romances. | Respect, then trust; disgust weighs heavily |
+| Frank Kowalski | Senior copywriter, 38 | Funny and bitter. Bets on horses. Your rival. Changes his mind often. | Respect; resentment weighs heavily |
+| Ruth Feldman | Junior copywriter, 26 | Earnest, brilliant, three credits from a degree. Rarely credited. | Respect, then trust |
+| Arthur Bell | Art director, 41 | Quiet, exact, easily hurt, slow to forgive. Jazz. | Liking and trust; disgust weighs heavily |
+| Teddy Vance | Junior account man, 25 | Princeton, eager, blurts. Roy's protégé. | Liking, then gratitude |
+| Lou Ortega | Lift operator, 50 | From Ponce. Twenty-two years on Car 3. Hears everything. | Liking and trust |
+| Harriet Greene | Your neighbour, 67 | Retired teacher, widowed, feeds you, notices when you come home. | Liking |
+
+Each person has, in `npcs.js`:
+- **Greetings for nine moods** (elated, happy, content, bored, tired, exhausted, irritable, angry, sad), two each.
+- **Asides** for when they're warm, cold or hostile toward you.
+- **Six grades of reaction** (delighted, pleased, neutral, cool, offended, furious), two each.
+- **Lines on sport and on work**, and a way of opening gossip.
+- **A favour** they can do for you.
+- **A line for confronting you** when they hear you talked about them.
+- **Two personal storylines**, unlocked by trust or liking, with three answers each. Several leave flags that come back later.
+
+## The engine
+
+### Mood
+Each person carries energy, valence, anger and boredom. These produce one of nine moods. Sleep resets them partly. Events, conversations and the news push them around. A proud or guarded person (Pruitt, Roy, Mrs Ashby, Lou) often shows you a calm face when they're not calm. The more they trust you, the more you see.
+
+### Talking
+Every answer you give has a **tone**: warm, joke, formal, flatter, blunt or sympathy. Whether it lands depends on several things:
+- the person's own taste for that tone (Pruitt hates flattery, Roy loves it);
+- their mood (never joke with someone angry; sympathy works on someone sad);
+- how they already feel about you;
+- how long you've kept them talking;
+- your own energy;
+- a little chance, more for fickle people.
+
+When your stress is high, a gentle answer sometimes comes out blunt.
+
+### Hidden feelings and their ranking
+Each person holds seven feelings about you: liking, respect, trust, gratitude, resentment, disgust and fear. They hold the same seven about every colleague. Each person **ranks** them differently: Pruitt runs on respect, Dee on liking, Frank on resentment. Their weighted sum is their attitude toward you. Their strongest feeling decides behaviour:
+- **gratitude** leads them to praise you upstairs;
+- **resentment** leads them to run you down;
+- **disgust** makes them leave the room when you walk in.
+
+You never see the numbers. The notebook gives impressions, and those are blurred by how little the person trusts you.
+
+### Witnesses, rivals and favouritism
+What you say in front of others counts with them too. Praise someone in front of their rival, and the rival resents you. Snap at someone's friend, and the friend remembers. Flattery in front of an audience disgusts the audience.
+
+### Gossip
+What you do becomes a **memory**. The person it was done to keeps it, and so does everyone who saw it. Every hour, people who share a room may pass memories on. The hearer is affected in proportion to how much they trust the teller. Fickle tellers exaggerate, and now and then garble a story into its opposite. A remark you made to Dee on Monday can reach Arthur by Wednesday in a worse form. If it reaches the person you talked about, they come and have it out with you.
+
+### Changing minds
+Overnight, fickle people (Frank most of all) drift in how they feel. Sometimes they reread a recent memory differently: the joke wasn't funny, or the snub wasn't meant. You are not told.
+
+### Schemes
+People start plans without telling you:
+
+| Scheme | Who | What happens |
+|---|---|---|
+| Steal credit | Frank or Roy, if they resent you | At Friday's pitch they claim your work. You can warn Pruitt beforehand, confront them, correct them in the room, or let it go. |
+| Run you down | Anyone who resents or is disgusted by you | Pruitt's respect for you sinks day by day. |
+| Praise you upstairs | Anyone grateful or fond | Pruitt's respect rises. |
+| Resign | Ruth, Arthur, Dee or Teddy, after days of gloom with no reason to stay | They leave at the end of the week. If they trust you, they may tell you first, and you can change their mind. |
+| Alliance | Roy or Frank, if they like you | They come to you with an offer. Taking Roy's is taking sides against Pruitt. |
+| Surprise | Dee, Mrs Greene or Teddy, if they're very fond of you | Something kind is waiting for you somewhere. |
+
+Lou, Dee and Mrs Ashby learn about schemes before anyone else. You find out by asking them what they've heard, by asking Lou to keep an ear out, or by earning Lou's trust until he tells you on the ride up.
+
+### Things that happen without you
+Every morning the paper brings results, and fans' moods follow them:
+- Yale and Princeton on Saturday;
+- the Giants on Sunday;
+- the Rangers;
+- Frank's horses at Aqueduct.
+
+There are also weather, the stock market, IRT delays, office notices (no heating until November, the coffee maker broken, clients on 22, a fire drill) and payday.
+
+Some events are **private** and never announced: someone had bad news from home, didn't sleep, or found ten dollars in a coat. You only see the mood. Ask how they *really* are and, if they trust you, they'll tell you why. Colleagues also feud among themselves, and may ask you to take a side.
+
+### Work and home
+- **Work.** Your copy and Arthur's boards decide Friday's pitch. You can write the copy yourself at your desk, or ask favours of Ruth, Frank, Arthur, Teddy, Roy or Mrs Ashby. Who you thank at the pitch matters a great deal: the person you promised, the person you didn't, and the person whose work you took.
+- **Home life.** This falls when you get home late, drink at Kerrigan's or go in on Saturday. It rises with an early night, dinner with Mrs Greene, or a weekend with the neighbours. Low home life raises your stress, and high stress makes you snap.
+
+## Art direction for the isometric version
+
+The Carbon Copy art is a research lab at night: steel, slate, cold blue light, consoles. Floor 22 keeps the same grid, modular wall and floor tiles, the two-phase wall pattern and the walking figures, but moves toward ordinary 1958 life:
+
+- **Palette.** Warm before cool: teak, walnut, mustard, olive, terracotta, cream plaster and tobacco brown. Use teal and turquoise as accents, not as the base. Avoid slate grey and console blue except in Lou's lift and the street at night.
+- **Light.** Daylight through windows during the day, and pools of warm lamplight in the evening. A different light at each time of day is the main way to show time passing.
+- **Materials.** Wood grain, patterned carpet, linoleum with a fleck, terrazzo in the lobby, venetian blinds and potted plants. Signs of use: ashtrays, coffee rings, coats on hooks, papers on desks.
+- **Furniture.** Lounge chairs with splayed legs, Saarinen-style pedestal tables, steel tanker desks in the bullpen, an executive walnut desk on 22, a bar cart, a water cooler and Remingtons.
+- **People.** More variety in silhouette: hats, cardigans, pencil skirts, shirtsleeves rolled up, a doorman's coat, Mrs Greene's housecoat. Each person has a colour of their own, so you can pick them out across a room.
+- **The apartment.** The first version is a one-bedroom walk-up kitchen and living room. More types of apartment can come later.
+
+## Files
+
+| File | What's in it |
+|---|---|
+| `npcs.js` | The ten people: voices, mood lines, reactions, favours, storylines, approach scenes, scheme hints. |
+| `world.js` | Places, schedules, teams, accounts, how moods take tones, and daily events. |
+| `engine.js` | Everything that happens. Runs in Node and in the browser. |
+| `ui.js`, `index.html` | The text page. |
+| `test.js` | Plays 30 runs of 26 days with a random player and checks nothing breaks. `NICE=1 node test.js` plays a considerate player instead. |
+
+## Next steps
+
+1. Play it and tune: how fast feelings move, how often schemes start, how hard the pitch is.
+2. Write more: a third storyline for each person, more events, more variety in small talk.
+3. Add the isometric view on top of the same engine, starting with floor 21 and the apartment.
+4. Add more apartment types, and a promotion path from copywriter to copy chief.

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floor 22</title>
+<style>
+ :root{--paper:#f1e9d8;--ink:#2a2620;--soft:#6d6457;--rule:#d8cdb6;--teak:#9a5a2e;--olive:#5f6b3a;--teal:#2f6b6b;--red:#a8432f;--mustard:#c9962d}
+ *{box-sizing:border-box}
+ html,body{margin:0;height:100%;background:#d9cfbb;color:var(--ink);font:16px/1.5 "Courier Prime","Courier New",Courier,monospace}
+ #page{max-width:760px;margin:0 auto;min-height:100%;background:var(--paper);display:flex;flex-direction:column;box-shadow:0 0 0 1px #c8bca3,0 10px 40px rgba(60,40,20,.15)}
+ header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 22px 10px;border-bottom:3px double var(--rule);flex-wrap:wrap}
+ header h1{font:700 15px/1 Futura,"Century Gothic","Avenir Next",sans-serif;letter-spacing:.25em;margin:0;color:var(--teak)}
+ header .when{font-size:14px;color:var(--soft)}
+ #bars{display:flex;gap:16px;padding:8px 22px;font-size:13px;color:var(--soft);border-bottom:1px solid var(--rule);flex-wrap:wrap}
+ .bar{display:flex;align-items:center;gap:6px}
+ .bar i{display:inline-block;width:70px;height:7px;background:#e3d8c1;position:relative}
+ .bar i b{position:absolute;inset:0 auto 0 0;background:var(--olive)}
+ .bar.stress i b{background:var(--red)}.bar.home i b{background:var(--teal)}
+ main{flex:1;padding:16px 22px;overflow-y:auto}
+ .place{font:700 13px/1.2 Futura,"Century Gothic","Avenir Next",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin:0 0 6px}
+ .desc{margin:0 0 10px}
+ .people{margin:0 0 12px;color:var(--soft)}
+ .people p{margin:0}
+ #log{border-top:1px dashed var(--rule);padding-top:10px}
+ #log p{margin:0 0 7px}
+ #log .narr{color:var(--soft);font-style:italic}
+ #log .you{color:var(--teal)}
+ #log .you::before{content:"YOU  ";font-weight:700;font-style:normal;letter-spacing:.08em}
+ #log .npc b{color:var(--teak);letter-spacing:.06em;margin-right:8px}
+ #log .old{opacity:.55}
+ nav{border-top:3px double var(--rule);padding:10px 22px 16px}
+ nav .talking{font-size:13px;color:var(--soft);margin-bottom:6px}
+ nav ol{list-style:none;margin:0;padding:0;columns:2;column-gap:20px}
+ nav li{break-inside:avoid;margin:0 0 4px}
+ nav button{all:unset;cursor:pointer;display:block;width:100%;padding:3px 6px;border-radius:2px}
+ nav button:hover,nav button:focus{background:#e6dcc6;outline:none}
+ nav button .k{display:inline-block;width:1.6em;color:var(--mustard);font-weight:700}
+ nav button .tone{font-size:12px;color:var(--soft);margin-left:4px}
+ nav.talk ol{columns:1}
+ footer{display:flex;gap:14px;padding:0 22px 14px;font-size:12px;color:var(--soft)}
+ footer button{all:unset;cursor:pointer;text-decoration:underline}
+ #sheet{position:fixed;inset:0;background:rgba(40,30,20,.35);display:none;align-items:flex-start;justify-content:center;padding:40px 14px;overflow:auto}
+ #sheet .card{background:var(--paper);max-width:680px;width:100%;padding:20px 24px;box-shadow:0 8px 40px rgba(0,0,0,.25)}
+ #sheet h2{font:700 13px/1.2 Futura,"Century Gothic",sans-serif;letter-spacing:.2em;color:var(--teak);margin:0 0 10px}
+ #sheet pre{white-space:pre-wrap;font-size:12px;line-height:1.45}
+ #sheet p{margin:0 0 6px}
+ @media (max-width:560px){nav ol{columns:1}body{font-size:15px}}
+</style>
+</head>
+<body>
+<div id="page">
+ <header><h1>FLOOR 22</h1><span class="when" id="when"></span></header>
+ <div id="bars"></div>
+ <main id="main"></main>
+ <nav id="nav"></nav>
+ <footer><button id="nb">N  Notebook</button><button id="newg">New game</button><span style="flex:1"></span><span>1-9 choose · 0 for 10</span></footer>
+</div>
+<div id="sheet"><div class="card" id="card"></div></div>
+<script src="npcs.js"></script>
+<script src="world.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
