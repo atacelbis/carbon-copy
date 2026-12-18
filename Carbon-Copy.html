@@ -932,11 +932,12 @@ function opsFail(why,addr){
 }
 function spend(m){
  for(let i=0;i<m&&ops.t<OPS_SHIFT;i++){
-  ops.t++
+  // The clock stands still during the tutorial.
+  if(ops.tut<0)ops.t++
   const c=ops.cpu
   if(c.state==='running'){
    c.addr=(c.addr*5+347)%32768
-   if(!ops.checked&&ops.t>=190&&c.job[3].length>1){
+   if(!ops.checked&&ops.tut<0&&ops.t>=190&&c.job[3].length>1){
     // One tape check per night. The unit drops out of ready; reload it and press Start.
     ops.checked=true
     const u=unitOf(c.job[3][1][0]);ops.units[u].stage='loaded';c.state='check';c.unit=u
@@ -948,7 +949,7 @@ function spend(m){
    }else if(c.fault&&c.job[2]-c.left>=c.fault[0])opsFail(c.fault[1],c.fault[2])
   }
   if(ops.printer&&!ops.jam){
-   if(++ops.printed%17===0){ops.jam=true;ops.msg='The 717 has jammed. Clear the forms.';tone(98,.25)}
+   if(++ops.printed%17===0&&ops.tut<0){ops.jam=true;ops.msg='The 717 has jammed. Clear the forms.';tone(98,.25)}
    else if(--ops.printer.left<=0){
     const job=ops.printer.job,late=ops.t>job[6]
     ops.done.push([job[0],late?1:0]);ops.printer=null
@@ -1028,11 +1029,18 @@ function ringKey(i){
 }
 function opsKey(c){
  if(c==='escape'){if(ops.over)ops.closed=true;mode=ops.solo?'title':'play';return}
- if(c==='t'&&ops.solo){ops.tut=0;ops.msg='Tutorial restarted.';return}
+ if(c==='c'){ops.book=!ops.book;return}
+ if(ops.book){if(c==='e')ops.book=false;return}
+ if(c==='t'&&ops.solo){ops.tut=0;[ops.col,ops.row]=OPS_TUTORIAL[0];ops.msg='Tutorial restarted. The clock is stopped.';return}
  if(ops.over){if(c==='e'){ops.closed=true;openOps(ops.solo)}return}
  const rows=[Math.min(5,ops.queue.length),6,11,1][ops.col]
  if(c==='a'||c==='d'){ops.col=(ops.col+(c==='d'?1:3))%4;ops.row=0;if(ops.col===0)ops.row=Math.min(ops.pick,Math.max(0,rows-1));tone(164,.05);return}
  if(c==='w'||c==='s'){if(rows)ops.row=(ops.row+(c==='s'?1:rows-1))%rows;if(ops.col===0)ops.pick=ops.row;tone(164,.05);return}
+ // In the tutorial only the highlighted control works, so a step cannot be skipped.
+ if(ops.tut>=0&&(c==='e'||c==='r')){
+  const [tc,tr]=OPS_TUTORIAL[ops.tut],want=ops.tut===2?'r':'e'
+  if(ops.col!==tc||ops.row!==tr||c!==want){ops.msg=c==='e'&&want==='r'?'Press R, not E, to fit the ring.':'Follow the highlighted step.';tone(98,.08);return}
+ }
  if(c==='r'&&ops.col===1){ringKey(ops.row);opsTutor();return}
  if(c!=='e')return
  if(ops.col===0){
@@ -1060,6 +1068,14 @@ function opsKey(c){
  opsTutor()
 }
 // Guided first job. Each step names the control to use and when it is done.
+// The stop code book kept by the console, as in the programmers' run books.
+const OPS_CODES=[
+ ['00002','Program loaded','The deck is read in and the 704 waits. Check the switches, then press START.'],
+ ['77777','End of job','Output is on tape. Print it on the 717, unload the reels, press RESET.'],
+ ['00411','Sense switch 1 wrong','00411 to 00466: the last two digits are 11 times the switch number. Compare the switches with the run sheet.'],
+ ['01205','File protect','An output reel has no write ring. Unload it, fit the ring with R, load it again.'],
+ ['01012','Tape check','A reel dropped out of ready. Press Load-Rewind and Start on the unit, then START. If a master was lost, the job cannot run.'],
+ ['03301','Master overwritten','A master reel was loaded with its ring in. That reel is lost for the night.']]
 const OPS_TUTORIAL=[
  [0,0,'Run sheets arrive on the left. Press E on TIME OFFICE CLOSE to put its deck in the card reader hopper.',()=>ops.hopper||ops.cpu.job],
  [1,0,'The sheet needs reel TM-58. Press E on unit 1 to thread it.',()=>unitOf('TM-58')>=0],
@@ -1076,13 +1092,16 @@ const OPS_TUTORIAL=[
  [2,6,'That is a whole job. Press Reset before the next deck. The rest of the night is yours.',()=>ops.cpu.state==='idle'&&ops.cleared]]
 function opsTutor(){
  if(ops.tut<0)return
+ const was=ops.tut
  while(ops.tut<OPS_TUTORIAL.length&&OPS_TUTORIAL[ops.tut][3]())ops.tut++
- if(ops.tut>=OPS_TUTORIAL.length){ops.tut=-1;store('cc-ops-tutored',true);ops.msg='Tutorial complete. Press T to see it again.'}
+ // Move the cursor to the next control so E does the right thing.
+ if(ops.tut!==was&&ops.tut<OPS_TUTORIAL.length){[ops.col,ops.row]=OPS_TUTORIAL[ops.tut];if(ops.col===0)ops.pick=ops.row}
+ if(ops.tut>=OPS_TUTORIAL.length){ops.tut=-1;store('cc-ops-tutored',true);ops.msg='Tutorial complete. The clock starts now. Press T to see it again, C for the code book.'}
 }
 function disc(cx,cy,r,c){for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));box(cx-w,cy+j,w*2+1,1,c)}}
 function opsScreen(){
  box(12,12,456,328,steel);box(12,12,456,4,red)
- print(28,28,'IBM 704',cream,2);print(110,33,ops.solo?'OPERATOR':'MACHINE ROOM',mint);right(452,32,'NIGHT RUN   '+clockAt(ops.t),gold)
+ print(28,28,'IBM 704',cream,2);print(110,33,ops.solo?'OPERATOR':'MACHINE ROOM',mint);right(452,32,ops.tut>=0?'TUTORIAL   CLOCK STOPPED':'NIGHT RUN   '+clockAt(ops.t),gold)
  const head=(x,w,s,k)=>{print(x,56,s,ops.col===k?gold:mint);box(x,66,w,1,ops.col===k?gold:slate)}
  const rects={}
  const hit=(x,y,w,h,col,row)=>{rects[col+','+row]=[x,y,w,h];rectHit(x,y,w,h,()=>{ops.col=col;ops.row=row;if(col===0)ops.pick=row;key('e')})}
@@ -1177,16 +1196,30 @@ function opsScreen(){
    const [hx,hy,hw,hh]=r
    box(hx-2,hy-2,hw+4,2,gold);box(hx-2,hy+hh,hw+4,2,gold);box(hx-2,hy,2,hh,gold);box(hx+hw,hy,2,hh,gold)
   }
+  if(r){const [hx,hy,hw]=r;box(hx+hw/2-3,hy-9,7,2,gold);box(hx+hw/2-2,hy-7,5,2,gold);box(hx+hw/2-1,hy-5,3,2,gold)}
   box(26,268,428,40,'#3a3524')
   print(31,271,'TUTORIAL  '+(ops.tut+1)+' / '+OPS_TUTORIAL.length,gold)
   paragraph(31,283,text,72,cream)
-  if(ops.msg)print(28,316,ops.msg.length>58?ops.msg.slice(0,57)+'...':ops.msg,mint)
+  if(ops.msg)print(28,316,ops.msg.length>52?ops.msg.slice(0,51)+'...':ops.msg,mint)
  }else{
   paragraph(28,270,ops.msg,70,cream)
   right(452,296,'ON TIME '+ops.done.filter(d=>!d[1]).length+'   LATE '+ops.done.filter(d=>d[1]===1).length+'   STOPS '+ops.stops,mint)
  }
- if(ops.tut<0)print(28,316,'A/D Panel  W/S Select  E Operate  R Ring'+(ops.solo?'  T Tutorial':''),sky)
+ if(ops.tut<0)print(28,316,'A/D Panel  W/S Select  E Operate  R Ring'+(ops.solo?'  T Tutor':''),sky)
+ button(200,28,'C  Code book',gold,()=>key('c'))
  button(392,316,'ESC  Leave',mint,()=>key('escape'))
+ if(ops.book){
+  box(28,48,424,262,paper);box(28,48,424,3,rust)
+  print(40,56,'STOP CODE BOOK',rust,2)
+  const at=ops.cpu.addr&&['loaded','done','stopped','check'].includes(ops.cpu.state)?octal(ops.cpu.addr):''
+  if(at)right(440,60,'CONSOLE SHOWS '+at,red)
+  OPS_CODES.forEach(([code,name,text],i)=>{
+   const y=82+i*36,on=code===at||(code==='00411'&&at>='00411'&&at<='00466')
+   if(on)box(34,y-3,412,34,'#eadbb4')
+   print(40,y,code,on?red:rust);print(86,y,name.toUpperCase(),ink);paragraph(86,y+10,text,60,'#4a4438',9)
+  })
+  button(40,292,'C or E  Close',rust,()=>key('c'))
+ }
 }
 
 // Day Shift. An ordinary Thursday on one Meridian office floor, 08.15 to 17.45.
@@ -2309,7 +2342,7 @@ function meeting(){
 const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d',Enter:'e',' ':'e',Backspace:'Backspace'}
 document.addEventListener('keydown',e=>{
  const c=aliases[e.key]||e.key.toLowerCase()
- if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrqjot0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
+ if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrqjotc0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
  e.preventDefault()
  padActive=false
  if(e.repeat)return

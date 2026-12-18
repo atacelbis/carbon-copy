@@ -1,7 +1,7 @@
 const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d',Enter:'e',' ':'e',Backspace:'Backspace'}
 document.addEventListener('keydown',e=>{
  const c=aliases[e.key]||e.key.toLowerCase()
- if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrqjot0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
+ if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrqjotc0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
  e.preventDefault()
  padActive=false
  if(e.repeat)return

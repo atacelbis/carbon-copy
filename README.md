@@ -124,7 +124,7 @@ A stopped or reset job goes back on the shelf and can be run again before 06.00.
 
 ### Operate the 704 on its own
 
-Press **O** on the title screen to sit at the console without the investigation. The first time, a 13-step tutorial walks you through one job; press **T** to run it again. The full guide is in [OPERATOR.md](OPERATOR.md).
+Press **O** on the title screen to sit at the console without the investigation. The first time, a 13-step tutorial walks you through one job; press **T** to run it again. The clock is stopped while it runs, and each step highlights the control to use. Press **C** for the stop code book. The full guide is in [OPERATOR.md](OPERATOR.md).
 
 ## Inside Car 01
 

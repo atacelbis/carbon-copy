@@ -82,5 +82,6 @@ The day shift does not change your investigation save.
 
 OPERATE THE 704
 Press O on the title screen to sit at the 704 console on its own. A short
-tutorial runs the first time; T runs it again. R fits or removes a write ring.
+tutorial runs the first time with the clock stopped; T runs it again.
+C opens the stop code book. R fits or removes a write ring.
 OPERATOR.md explains the procedure and every program stop.

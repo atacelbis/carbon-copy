@@ -1,6 +1,6 @@
 # Operating the IBM 704
 
-A guide to the night run in *Carbon Copy*. Open it from the title screen with **O · Operate the 704**, or press **E** at the operator's console in the machine room behind door **01 B** (also 25 B). The first time you use **Operate the 704**, a 13-step tutorial walks you through one complete job. Press **T** to repeat it.
+A guide to the night run in *Carbon Copy*. Open it from the title screen with **O · Operate the 704**, or press **E** at the operator's console in the machine room behind door **01 B** (also 25 B). The first time you use **Operate the 704**, a 13-step tutorial walks you through one complete job. Press **T** to repeat it. The clock stands still during the tutorial, the cursor moves to each control in turn, and only the highlighted control responds. Press **C** at any time for the stop code book; it highlights the code the console is showing.
 
 The procedures follow IBM's *704 Electronic Data-Processing Machine, Manual of Operation* (Form 24-6661-2, 1955). Page numbers refer to that manual.
 
@@ -102,6 +102,7 @@ If you follow every sheet in arrival order without mistakes, you can send up 8 o
 | E | A | Operate the selected control |
 | R | Y | Fit or remove the write ring |
 | T | | Restart the tutorial (Operate the 704 only) |
+| C | | Open or close the stop code book |
 | Esc | B | Leave |
 
 You can also click or tap any control. Tap **RING** on a unit to fit the ring.
