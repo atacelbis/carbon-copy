@@ -19,7 +19,7 @@ function draw(){
  let h=''
  if(V.mode==='weekend')h+=`<p class="place">The weekend</p>`
  else{
-  h+=`<p class="place">${esc(V.place)}</p><p class="desc">${esc(V.desc)}</p>`
+  h+=`<p class="where">${esc(V.where)}</p><p class="place">${esc(V.place)}</p><p class="desc">${esc(V.desc)}</p>`
   if(V.people.length)h+=`<div class="people">${V.people.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`
  }
  h+='<div id="log">'
@@ -34,8 +34,13 @@ function draw(){
  $('main').scrollTop=$('main').scrollHeight
  const nav=$('nav')
  nav.className=V.talking?'talk':''
- nav.innerHTML=`<div class="prompt">${esc(V.prompt)}</div><ol>`+V.actions.map((a,i)=>
-  `<li><button data-i="${i}" class="${a.k==='back'?'back':''}"><span class="k">${i<9?i+1:i===9?0:''}</span>${a.tone?`<span class="tone t-${a.tone}">${TONES[a.tone]}</span>`:''}${esc(a.label)}</button></li>`).join('')+'</ol>'
+ const HEAD={people:'People here',go:'Go',do:'Do'}
+ let out=`<div class="prompt">${esc(V.prompt)}</div>`,group=null
+ V.actions.forEach((a,i)=>{
+  if(i===0||a.g!==group){if(i>0)out+='</ol>';group=a.g;out+=(HEAD[a.g]?`<div class="group">${HEAD[a.g]}</div>`:'')+'<ol>'}
+  out+=`<li><button data-i="${i}" class="${a.k==='back'?'back':''}"><span class="k">${i<9?i+1:i===9?0:''}</span>${a.tone?`<span class="tone t-${a.tone}">${TONES[a.tone]}</span>`:''}${esc(a.label)}</button></li>`
+ })
+ nav.innerHTML=out+'</ol>'
  save()
 }
 function choose(i){

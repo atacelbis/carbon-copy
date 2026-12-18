@@ -14,17 +14,17 @@ for(let seed=1;seed<=30;seed++){
    const pickK=k=>A.findIndex(a=>a.k===k)
    if(!G.talk&&G.mode==='play'){
     const work=G.weekday<5&&G.t<1050,there=['recep21','typing','bullpen','outer','office','art','pantry','recep22','conf','pruitt','hensley'].includes(G.place)
-    const route=work?{apt:'hall6',hall6:'lift_ard',lift_ard:'go',lobby_ard:'w86',w86:'subway',mad49:'lobby_las',lobby_las:'lift_las',lift_las:'ride21'}:{recep21:'lift_las',lift_las:'rideG',lobby_las:'mad49',mad49:'subway',w86:'lobby_ard',lobby_ard:'lift_ard',lift_ard:'go6',hall6:'apt',apt:'sleep'}
+    const route=work?{apt:'hall6',hall6:'ride1',lobby_ard:'w86',w86:'subway',mad49:'lobby_las',lobby_las:'ride21',lift_las:'go'}:{recep21:'rideG',recep22:'rideG',lift_las:G.liftAt.lift_las==='G'?'go':'rideG',lobby_las:'mad49',mad49:'subway',w86:'lobby_ard',lobby_ard:'ride6',hall6:'apt',apt:'sleep'}
     const r=route[G.place]
     if(r&&Math.random()<.85){
      let j=-1
      if(r==='subway'||r==='sleep')j=pickK(r)
-     else if(r.startsWith('ride')){j=A.findIndex(a=>a.k==='ride'&&a.f===r.slice(4));if(j<0)j=pickK('go')}
-     else if(r==='go'||r==='go6'){const f=G.liftAt[G.place];j=(G.place==='lift_ard'&&((work&&f!=='1')||(!work&&f!=='6')))?A.findIndex(a=>a.k==='ride'):pickK('go')}
+     else if(r.startsWith('ride')){const f=r.slice(4);j=A.findIndex(a=>a.k==='lift'&&a.f===f)}
+     else if(r==='go'||r==='go6')j=pickK('go')
      else j=A.findIndex(a=>a.to===r)
      if(j>=0)i=j
     }else if(there&&Math.random()<.5){const t=pickK('talk');if(t>=0)i=t}
-    if(G.weekday===4&&G.t>=880&&G.t<945&&there){const j=A.findIndex(a=>a.to==='conf'||a.to==='recep22'||(a.k==='ride'&&a.f==='22')||a.to==='lift_las');if(j>=0&&G.place!=='conf')i=j;else if(G.place==='conf')i=pickK('wait')}
+    if(G.weekday===4&&G.t>=880&&G.t<945&&there){const j=A.findIndex(a=>a.to==='conf'||(a.k==='lift'&&a.f==='22')||(a.k==='go'&&a.to==='recep22')||a.to==='recep21');if(j>=0&&G.place!=='conf')i=j;else if(G.place==='conf')i=pickK('wait')}
    }
    if(G.talk&&process.env.NICE){const T=G.talk;if(T.stage==="opts"||T.stage==="pitch"){const pref=["sympathy","warm","formal"];let j=A.findIndex(a=>pref.includes(a.tone));const cr=A.findIndex(a=>/team|Ruth|Arthur|Frank gave/.test(a.label));if(T.stage==="pitch")j=cr>=0?cr:0;if(j>=0)i=j}else if(T.stage==="menu"&&Math.random()<.3)i=A.length-1;else if(T.stage==="vent")i=0}
    E.act(G,i)

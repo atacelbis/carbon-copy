@@ -8,7 +8,7 @@ const PLACES={
  // Home
  apt:{name:'Your apartment, 6C',area:'ardmore',exits:['hall6'],
   desc:{morning:'Grey light through the blind. The radiator knocks like a visitor. Yesterday\'s shirt is on the chair.',day:'Quiet. The refrigerator hums in a key of its own.',evening:'The lamp makes a small warm island. The rest of the room waits.',night:'Dark, but for the sign of the drugstore across the street, blinking pink on the ceiling.'}},
- hall6:{name:'Sixth-floor hall',area:'ardmore',exits:['apt','lift_ard'],
+ hall6:{name:'The sixth-floor hall',area:'ardmore',exits:['apt','lift_ard'],
   desc:{any:'Brown linoleum, a rubber plant nobody owns, and a smell of somebody\'s onions. Mrs Greene\'s door, 6D, is opposite yours.'}},
  lift_ard:{name:'The Ardmore lift',area:'ardmore',lift:{floors:{'1':'lobby_ard','6':'hall6'}},
   desc:{any:'An automatic car with a brass gate and a mirror that has seen better tenants. It thinks about each floor before committing.'}},

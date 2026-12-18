@@ -49,6 +49,7 @@ const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v))
 const hash=n=>{n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);return (n^(n>>>15))>>>0}
 const fmt=(s,v)=>s.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m)
 const short=id=>N.NPCS[id].short
+const floorName=f=>f==='G'||f==='1'?'the lobby':f==='6'?'the sixth floor':'floor '+f
 const surname=id=>N.NPCS[id].name.split(' ').pop()
 const clock=t=>{t=((t%1440)+1440)%1440;const h=Math.floor(t/60),m=t%60,h12=h%12||12;return h12+'.'+String(m).padStart(2,'0')+(h<12?' am':' pm')}
 const phase=t=>t<660?'morning':t<1020?'day':t<1260?'evening':'night'
@@ -809,30 +810,42 @@ function actions(G){
   if(T.stage==='vent')return T.opts.map(o=>({k:'say',label:o.label})).concat(back)
   return T.opts.map(o=>({k:'say',label:o.text,tone:o.tone})).concat(back)
  }
- const P=W.PLACES[G.place],A=[]
- for(const id in G.npcs)if(G.npcs[id].loc===G.place)A.push({k:'talk',id,label:'Talk to '+short(id)})
+ const P=W.PLACES[G.place],A=[],ppl=[],go=[],doo=[]
+ const lc=s=>s.replace(/^(The|Your) /,m=>m.toLowerCase())
+ for(const id in G.npcs)if(G.npcs[id].loc===G.place)ppl.push({k:'talk',id,label:'Talk to '+short(id),g:'people'})
  if(P.lift){
+  // Inside Car 3: stepping out is always the first choice.
   const at=G.liftAt[G.place]
-  for(const f in P.lift.floors)if(f!==at)A.push({k:'ride',f,label:'Ride to '+(f==='G'?'the lobby':f==='1'?'the lobby':'floor '+f)})
-  A.push({k:'go',to:P.lift.floors[at],label:'Step out at '+W.PLACES[P.lift.floors[at]].name.replace(/^The /,'the ')})
+  go.push({k:'go',to:P.lift.floors[at],label:'Step out at '+floorName(at),g:'go'})
+  for(const f in P.lift.floors)if(f!==at)go.push({k:'lift',L:G.place,f,label:(f==='G'||Number(f)<Number(at)?'Ride down to ':'Ride up to ')+floorName(f),g:'go'})
  }else for(const e of P.exits){
   const Q=W.PLACES[e]
-  A.push({k:'go',to:e,label:Q.lift?'Take the lift':'Go to '+Q.name.replace(/^The /,'the ')})
+  if(!Q.lift){go.push({k:'go',to:e,label:'Go to '+lc(Q.name),g:'go'});continue}
+  const here=Object.keys(Q.lift.floors).find(f=>Q.lift.floors[f]===G.place)
+  for(const f in Q.lift.floors)if(f!==here){
+   const down=f==='G'||f==='1'||Number(f)<Number(here)
+   go.push({k:'lift',L:e,f,label:`Take ${e==='lift_las'?'Car 3':'the lift'} ${down?'down':'up'} to ${floorName(f)}`,g:'go'})
+  }
  }
- if(P.travel){A.push({k:'subway',to:P.travel,label:'Take the IRT '+(P.travel==='mad49'?'downtown':'uptown')+' (30 min, 15¢)'});A.push({k:'taxi',to:P.travel,label:'Take a taxi (20 min, $1.40)'})}
- if(P.stand&&G.you.paper!==G.day)A.push({k:'paper',label:'Buy the Times (5¢)'})
- if(G.you.paper===G.day)A.push({k:'read',label:'Read the paper'})
- if(P.desk&&G.weekday<5){A.push({k:'work',label:`Work on the ${G.week.acct} copy (1 hour)`});A.push({k:'layout',label:'Rough out layouts yourself (1 hour)'})}
- if(P.coffee)A.push({k:'coffee',label:'Get a coffee'})
- if(G.place==='mad49'&&G.weekday===3&&G.t>=1170&&G.flags.five_spot!=null&&!G.flags.five_spot_went)A.push({k:'fivespot',label:'Take a cab down to the Five Spot to meet Arthur ($1.40)'})
- if(G.place==='kerrigans'){A.push({k:'drink',label:'Have a drink (60¢)'});A.push({k:'eat',label:'Have the chop and a beer (95¢)'})}
+ if(P.travel){go.push({k:'subway',to:P.travel,label:'Take the IRT '+(P.travel==='mad49'?'downtown to Madison Avenue':'uptown to West 86th Street')+' (30 min, 15¢)',g:'go'});go.push({k:'taxi',to:P.travel,label:'Take a taxi (20 min, $1.40)',g:'go'})}
+ if(G.place==='mad49'&&G.weekday===3&&G.t>=1170&&G.flags.five_spot!=null&&!G.flags.five_spot_went)go.push({k:'fivespot',label:'Take a cab down to the Five Spot to meet Arthur ($1.40)',g:'go'})
+ if(P.stand&&G.you.paper!==G.day)doo.push({k:'paper',label:'Buy the Times (5¢)'})
+ if(G.you.paper===G.day)doo.push({k:'read',label:'Read the paper'})
+ if(P.desk&&G.weekday<5){doo.push({k:'work',label:`Work on the ${G.week.acct} copy (1 hour)`});doo.push({k:'layout',label:'Rough out layouts yourself (1 hour)'})}
+ if(P.coffee)doo.push({k:'coffee',label:'Get a coffee'})
+ if(G.place==='kerrigans'){doo.push({k:'drink',label:'Have a drink (60¢)'});doo.push({k:'eat',label:'Have the chop and a beer (95¢)'})}
  if(G.place==='apt'){
-  if(G.t<660&&!G.flags['ate'+G.day])A.push({k:'breakfast',label:'Make breakfast'})
-  if(G.t>=1020)A.push({k:'dinner',label:'Cook something'})
-  A.push({k:'radio',label:'Listen to the radio'})
-  if(G.t>=1140||G.t<300)A.push({k:'sleep',label:G.t<1260?'Turn in early':'Go to bed'})
+  if(G.t<660&&!G.flags['ate'+G.day])doo.push({k:'breakfast',label:'Make breakfast'})
+  if(G.t>=1020)doo.push({k:'dinner',label:'Cook something'})
+  doo.push({k:'radio',label:'Listen to the radio'})
+  if(G.t>=1140||G.t<300)doo.push({k:'sleep',label:G.t<1260?'Turn in early':'Go to bed'})
  }
- A.push({k:'wait',label:'Wait a quarter of an hour'})
+ for(const d of doo)d.g='do'
+ // The way back to where you came from goes last, so the first choice moves you on.
+ const back=x=>x.to===G.came||(x.k==='lift'&&W.PLACES[x.L].lift.floors[x.f]===G.came)?1:0
+ if(!P.lift)go.sort((a,b)=>back(a)-back(b))
+ if(P.lift)A.push(...go,...ppl,...doo);else A.push(...ppl,...go,...doo)
+ A.push({k:'wait',label:'Wait a quarter of an hour',g:'do'})
  return A
 }
 function act(G,i){
@@ -842,6 +855,7 @@ function act(G,i){
  if(a.k==='say'){choose(G,i);return}
  const y=G.you
  if(a.k==='talk'){startTalk(G,a.id);return}
+ if(a.k==='go'||a.k==='lift'||a.k==='subway'||a.k==='taxi')G.came=W.PLACES[G.place].lift?G.came:G.place
  if(a.k==='go'){
   if(G.log.length>8)G.log.splice(0,G.log.length-8)
   const Q=W.PLACES[a.to]
@@ -849,11 +863,16 @@ function act(G,i){
   else{pass(G,W.PLACES[G.place].lift?1:2);G.place=a.to}
   placeAll(G);arriveCheck(G);surpriseCheck(G);return
  }
- if(a.k==='ride'){
-  const was=G.liftAt[G.place];G.liftAt[G.place]=a.f
+ if(a.k==='lift'){
+  if(G.log.length>8)G.log.splice(0,G.log.length-8)
+  const Q=W.PLACES[a.L],lou=a.L==='lift_las'&&G.npcs.lou.loc==='lift_las'
   pass(G,2)
-  narr(G,G.place==='lift_las'?(G.npcs.lou.loc==='lift_las'?'Lou swings the lever. The needle sweeps round to '+(a.f==='G'?'the lobby':a.f)+'.':'The night car whines up the shaft on its own.'):'The car thinks about it, then goes.')
-  return
+  if(a.L==='lift_ard'){narr(G,'The Ardmore lift thinks about it, then creaks '+(a.f==='1'?'down to the lobby.':'up to the sixth floor.'));G.place=Q.lift.floors[a.f]}
+  else if(lou){
+   const was=G.place;G.liftAt.lift_las=a.f;G.place='lift_las'
+   narr(G,(W.PLACES[was].lift?'':'You step into Car 3. ')+'Lou swings the lever. The needle sweeps round to '+floorName(a.f)+'.')
+  }else{narr(G,'The night car whines along the shaft on its own.');G.place=Q.lift.floors[a.f]}
+  placeAll(G);arriveCheck(G);surpriseCheck(G);return
  }
  if(a.k==='subway'||a.k==='taxi'){
   if(a.k==='taxi'&&y.money<1.4){narr(G,'You haven\'t the fare.');return}
@@ -919,10 +938,19 @@ function view(G){
   T.stage==='pitch'?'What do you say?':
   T.kind==='approach'?`${who} is waiting for an answer. How do you respond?`:
   `Step 2 of 2: how do you say it? The tone matters as much as the words.`
- return {prompt,stage:T?T.stage:null,date:dateText(G),time:clock(G.t),place:P.name,desc,people,log:G.log,actions:actions(G),
+ return {prompt,where:whereText(G.place),stage:T?T.stage:null,date:dateText(G),time:clock(G.t),place:P.name,desc,people,log:G.log,actions:actions(G),
   talking:G.talk?N.NPCS[G.talk.id].name:null,mode:G.mode,
   you:{energy:Math.round(y.energy),stress:Math.round(y.stress),home:Math.round(y.home),money:y.money.toFixed(2)},
   week:{acct:G.week.acct,copy:G.week.copy,art:G.week.art}}
+}
+function whereText(pl){
+ const P=W.PLACES[pl]
+ if(P.area==='ardmore')return pl==='lobby_ard'?'The Ardmore, West 86th Street · ground floor':'The Ardmore, West 86th Street · sixth floor'
+ if(P.area==='agency')return 'Pruitt, Hensley & Dane, Lassiter Building · floor '+P.floor
+ if(pl==='lobby_las')return 'The Lassiter Building, 480 Madison Avenue · ground floor'
+ if(pl==='lift_las')return 'The Lassiter Building · in the lift'
+ if(pl==='w86')return 'Upper West Side, outside your building'
+ return 'Midtown, outside the office'
 }
 // Your notebook: impressions, not numbers. The less someone trusts you, the
 // less you can read them.
