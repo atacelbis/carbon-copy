@@ -548,7 +548,7 @@ function topics(G){
  if(id==='pruitt'&&G.flags.set_record)L.push({k:'record',label:'Set the record straight about the pitch'})
  const mine=G.plans.find(p=>!p.done&&p.seen&&p.owner===id&&['steal_credit','badmouth'].includes(p.type))
  if(mine)L.push({k:'confront',plan:mine,label:'Tell them you know what they\'re up to'})
- L.push({k:'bye',label:'Leave it there'})
+ L.push({k:'bye',label:'Say goodbye'})
  return L
 }
 function sportsOpts(G,id){
@@ -568,7 +568,7 @@ function openTopic(G,tp){
  const T=G.talk,id=T.id,d=N.NPCS[id],n=G.npcs[id]
  T.topic=tp
  const v=vars(G,id)
- if(tp.k==='bye'){narr(G,'You leave it there.');G.talk=null;return}
+ if(tp.k==='bye'){narr(G,'You say goodbye.');G.talk=null;return}
  let opts
  if(tp.k==='small')opts=[{tone:'warm',text:'How are you keeping?',base:.3},{tone:'joke',text:'Another day, another dollar. Less taxes.',base:.2},{tone:'formal',text:'Good day. I trust all is well.',base:.2}]
  if(tp.k==='sports')opts=sportsOpts(G,id)
@@ -805,8 +805,9 @@ function actions(G){
  if(G.talk){
   const T=G.talk
   if(T.stage==='menu')return topics(G).map(t=>({k:'say',label:t.label}))
-  if(T.stage==='vent')return T.opts.map(o=>({k:'say',label:o.label}))
-  return T.opts.map(o=>({k:'say',label:o.text,tone:o.tone}))
+  const back=T.kind==='approach'||T.stage==='pitch'||(T.topic&&T.topic.k==='personal')?[]:[{k:'back',label:'Back'}]
+  if(T.stage==='vent')return T.opts.map(o=>({k:'say',label:o.label})).concat(back)
+  return T.opts.map(o=>({k:'say',label:o.text,tone:o.tone})).concat(back)
  }
  const P=W.PLACES[G.place],A=[]
  for(const id in G.npcs)if(G.npcs[id].loc===G.place)A.push({k:'talk',id,label:'Talk to '+short(id)})
@@ -837,6 +838,7 @@ function actions(G){
 function act(G,i){
  const a=actions(G)[i];if(!a)return
  if(a.k==='wk'){weekend(G,['rest','office','neighbours'][i]);return}
+ if(a.k==='back'){G.talk.stage='menu';G.talk.topic=null;G.talk.ventTarget=null;return}
  if(a.k==='say'){choose(G,i);return}
  const y=G.you
  if(a.k==='talk'){startTalk(G,a.id);return}
@@ -910,7 +912,14 @@ function view(G){
   people.push(sm==='content'&&act?`${d.short} is ${act}.`:fmt(N.CUES[sm],{n:d.short})+(act?` ${d.short} is ${act}.`:''))
  }
  const y=G.you
- return {date:dateText(G),time:clock(G.t),place:P.name,desc,people,log:G.log,actions:actions(G),
+ const T=G.talk,who=T&&short(T.id)
+ const prompt=G.mode==='weekend'?'How will you spend the weekend?':!T?'What do you do?':
+  T.stage==='menu'?`Talking to ${who}. Step 1 of 2: what do you want to talk about?`:
+  T.stage==='vent'?'Who do you want to complain about?':
+  T.stage==='pitch'?'What do you say?':
+  T.kind==='approach'?`${who} is waiting for an answer. How do you respond?`:
+  `Step 2 of 2: how do you say it? The tone matters as much as the words.`
+ return {prompt,stage:T?T.stage:null,date:dateText(G),time:clock(G.t),place:P.name,desc,people,log:G.log,actions:actions(G),
   talking:G.talk?N.NPCS[G.talk.id].name:null,mode:G.mode,
   you:{energy:Math.round(y.energy),stress:Math.round(y.stress),home:Math.round(y.home),money:y.money.toFixed(2)},
   week:{acct:G.week.acct,copy:G.week.copy,art:G.week.art}}
