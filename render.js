@@ -282,6 +282,7 @@ function title(){
  rectHit(28,237,215,25,()=>key('e'))
  if(saved)button(28,273,'N   New investigation',cream,()=>key('n'))
  button(saved?168:28,273,'D   Day shift',gold,()=>key('d'))
+ button(28,290,'O   Operate the 704',gold,()=>key('o'))
  button(28,306,muted?'Q   Sound off':'Q   Sound on',mint,()=>key('q'))
  right(242,306,'02.10',sky)
 }

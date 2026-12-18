@@ -1,7 +1,7 @@
 const aliases={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d',Enter:'e',' ':'e',Backspace:'Backspace'}
 document.addEventListener('keydown',e=>{
  const c=aliases[e.key]||e.key.toLowerCase()
- if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrqj0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
+ if(e.ctrlKey||e.metaKey||e.altKey||!(/^[wasdemnrqjot0-9]$/.test(c)||['escape','Backspace'].includes(c)))return
  e.preventDefault()
  padActive=false
  if(e.repeat)return
@@ -29,6 +29,7 @@ function updateControls(){
  if(mode==='pause')bind(backButton,'n','Title')
  if(mode==='title'&&saved)bind(bookButton,'n','New')
  else if(mode==='note'&&wire[page])bind(bookButton,'r','Replay')
+ else if(mode==='ops')bind(bookButton,'r','Ring')
  else if(['title','pause','ride','intro','note'].includes(mode))bind(bookButton,'j',musicOff?'Music +':'Music −')
  else bind(bookButton,'m',mode==='book'?'Close':'Book')
  bind(soundButton,'q',muted?'Unmute':'Mute')

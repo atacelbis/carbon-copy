@@ -109,14 +109,22 @@ Door **B** in the street lobby opens on Meridian's IBM 704. Press **E** at the o
 
 ![Running the night schedule from the 704 console](gallery/night-run.png)
 
-The 704 runs one program at a time. Twelve decks arrive during the night, each with a run sheet. A sheet lists the reels the program needs, whether each reel takes a write ring and which sense switches must be down.
+The 704 runs one program at a time. Twelve decks arrive during the night, each with a run sheet listing its reels, which reels take a write ring and which sense switches go down. The procedure follows IBM's 1955 *704 Manual of Operation* (Form 24-6661-2):
 
-- Select a run sheet, then press **E** on an empty 727 tape unit to load its next reel. Every reel goes on without its ring and the **File Protect** light shows. Press **E** again to fit the ring and once more to unload the reel.
-- Set the six sense switches on the console and press **E** on the run sheet for **Load Cards**.
-- Wrong switches end in a program stop. An output reel without its ring causes a file-protect stop. A master reel left with its ring in is overwritten, and later jobs that need it fail.
-- Output goes to tape. Press **E** on the **717** printer to mount the next output tape and print it off-line at 150 lines a minute. Clear any jam the same way.
+1. Pick a run sheet. Its deck goes in the card reader hopper.
+2. On each 727 named on the sheet, thread the reel (3 min). Fit the write ring with **R** only on output reels, before Load-Rewind. Then press Load-Rewind and Start until the unit shows **READY**.
+3. Set the six sense switches.
+4. Press **RESET**, then **LOAD CARDS**. The console stops at address 00002 with the program read in.
+5. Press **START**. Watch the instruction counter. A stop shows an octal address; [OPERATOR.md](OPERATOR.md) lists what each one means.
+6. At 77777 the job is done. Unload the reels and print the output tape on the 717.
 
-Each step costs operator minutes. Loading a reel takes 4, fitting a ring 1, unloading 2, Load Cards 3 and changing the printer tape 3. Expect one tape check per night, which you clear by reseating the reel. The procedures follow IBM's 1955 *704 Manual of Operation* (Form 24-6661-2).
+A stopped or reset job goes back on the shelf and can be run again before 06.00. A master reel mounted with its ring is overwritten and lost for the night.
+
+![The operator tutorial](gallery/operator-tutorial.png)
+
+### Operate the 704 on its own
+
+Press **O** on the title screen to sit at the console without the investigation. The first time, a 13-step tutorial walks you through one job; press **T** to run it again. The full guide is in [OPERATOR.md](OPERATOR.md).
 
 ## Inside Car 01
 

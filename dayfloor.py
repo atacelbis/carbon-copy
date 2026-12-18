@@ -16,17 +16,17 @@ def plan():
     for x in range(5):objects[x,0]='tape'
     objects.update({(1,2):'cpu',(2,2):'cpu',(3,2):'core',(4,2):'printer_L'})
     objects[1,4]='console';objects[1,5]=sprite('swivel','n')
-    for y in range(0,6):objects[5,y]='divider'
+    for y in range(0,6):objects[5,y]='partition_L'
     for x in range(0,5):
-        if x!=3:objects[x,6]='divider'
-    objects[5,6]='divider'
+        if x!=3:objects[x,6]='partition'
+    objects[5,6]='partition_c'
     # Managers' offices behind glass partitions, with a door gap in each front.
     offices=[]
     for i,x0 in enumerate((6,11,16,21)):
         if x0+4<W:
-            for y in range(4):objects[x0+4,y]='divider'
+            for y in range(4):objects[x0+4,y]='partition_L'
         for x in range(x0,min(x0+5,W)):
-            if x!=x0+2:objects[x,4]='divider'
+            if x!=x0+2:objects[x,4]='partition_c' if x==x0+4 else 'partition'
         objects[x0+1,1]=sprite('banker','s');objects[x0+1,0]=sprite('leather','s')
         objects[x0+1,2]=sprite('visitor','n')
         objects[x0+3,0]='files'
@@ -79,8 +79,26 @@ LOOKS=[
  ('shirt_blue','technician',{57:28,56:26,0:1}),
 ]
 
+def partition():
+    # A full-bay glazed office partition on the tile's centre line, so a run of
+    # them joins up. The mirror runs along y; the corner carries both.
+    import art as a
+    from art import canvas, face, block
+    canvas()
+    block(0,11,0,25,2,4,5,3,2)
+    face(0,13,22,25,18,26);face(0,13,22,25,2,25)
+    face(0,13,44,25,22,27);face(0,13,44,25,2,5)
+    for x in (0,12,24):face(x,13,46,1,46,3)
+    for x in range(2,24,4):face(x,13,40,1,8,28)
+    a.assets['partition']=a.im.copy()
+    a.assets['partition_L']=a.im.transpose(a.Image.Transpose.FLIP_LEFT_RIGHT)
+    corner=a.assets['partition_L'].copy();corner.alpha_composite(a.assets['partition'])
+    a.assets['partition_c']=corner
+    for n in ('partition','partition_L','partition_c'):a.assets[n].save('tiles/'+n+'.png')
+
 def sprites():
     import art as a, motion
+    partition()
     for key,role,swap in LOOKS:
         im=motion.staff(role)
         table={a.P[k]:a.P[v] for k,v in swap.items()}

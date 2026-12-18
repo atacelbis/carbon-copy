@@ -199,6 +199,7 @@ function phrase(context,dest,buffers,song,step,t){
 function currentStation(){
  if(mode==='lift'||mode==='ride')return 'car'
  if(mode==='title'||mode==='reset'||mode==='intro')return 'title'
+ if(mode==='ops'&&!room)return 'late'
  if(!room||room.f===1)return 'opening'
  if(room.private)return 'management'
  return room.f<=10?'lobby':room.f<=30?'office':'late'

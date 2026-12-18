@@ -337,6 +337,7 @@ function press(c){
   if(c==='e')begin(!!saved)
   if(c==='n'&&saved)mode='reset'
   if(c==='d'){day=null;startDay()}
+  if(c==='o'){day=null;operate()}
   break
  case 'reset':
   if(c==='e')begin(false)

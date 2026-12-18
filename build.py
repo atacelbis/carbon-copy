@@ -87,7 +87,7 @@ print('Built',len(game['rooms']),'spaces and',len(game['entries']),'records')
 release=Path('downloads/Carbon-Copy-Meridian.zip')
 release.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(release,'w') as z:
- for name in ['Carbon-Copy.html','PLAY.txt','tower.png','furnishings.png','office-kit.png']:
+ for name in ['Carbon-Copy.html','PLAY.txt','OPERATOR.md','tower.png','furnishings.png','office-kit.png']:
   info=zipfile.ZipInfo(name,(1980,1,1,0,0,0))
   info.create_system=3
   info.external_attr=0o100644<<16

@@ -79,3 +79,8 @@ Press D on the title screen (R on a controller) to spend an ordinary working
 day on floor 12. Walk up to anyone and press E to see what they are doing.
 R changes the clock speed. Esc pauses; N then returns to the title screen.
 The day shift does not change your investigation save.
+
+OPERATE THE 704
+Press O on the title screen to sit at the 704 console on its own. A short
+tutorial runs the first time; T runs it again. R fits or removes a write ring.
+OPERATOR.md explains the procedure and every program stop.
