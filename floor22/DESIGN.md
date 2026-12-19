@@ -164,6 +164,11 @@ The Carbon Copy art is a research lab at night: steel, slate, cold blue light, c
 - **Materials.** Wood grain, patterned carpet, linoleum with a fleck, terrazzo in the lobby, venetian blinds and potted plants. Signs of use: ashtrays, coffee rings, coats on hooks, papers on desks.
 - **Furniture.** Lounge chairs with splayed legs, Saarinen-style pedestal tables, drawing boards and parallel rules in the drafting room, a model table under a lamp, an executive walnut desk on 22, a bar cart, a water cooler and Remingtons.
 - **People.** More variety in silhouette: hats, cardigans, pencil skirts, shirtsleeves rolled up, a doorman's coat, Mrs Greene's housecoat. Each person has a colour of their own, so you can pick them out across a room.
+- **Scale.** The concept doubles the module to a 64x32 diamond, with walls 88 px high and people about 44 px tall, which is close to Habbo's scale. That leaves room for wood grain, blinds, faces and props. The current map is 32x16.
+- **Evening.** Night is a darkening pass with banded lamp light, ordered-dithered between bands, and lit windows across the street.
+
+The concept sheet is `art/concept.png` (drawn by `art/concept.py`): palette, floors, walls, furniture, the cast, and Nick's office by day and in the evening.
+
 - **The apartment.** The first version is a one-bedroom walk-up kitchen and living room. More types of apartment can come later.
 
 ## Files
