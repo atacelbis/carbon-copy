@@ -34,7 +34,12 @@
  #log .you{color:var(--teal)}
  #log .you::before{content:"YOU  ";font-weight:700;font-style:normal;letter-spacing:.08em}
  #log .npc b{color:var(--teak);letter-spacing:.06em;margin-right:8px}
- #log .old{opacity:.55}
+ .earlier{margin:0 0 10px;font-size:13px;color:var(--soft)}
+ .earlier summary{cursor:pointer;font-size:12px;letter-spacing:.08em;text-transform:uppercase;list-style:none}
+ .earlier summary::before{content:"▸ "}.earlier[open] summary::before{content:"▾ "}
+ .earlier .scroll{max-height:140px;overflow-y:auto;border:1px solid var(--rule);background:#ebe2cf;padding:6px 8px;margin-top:4px;opacity:.85}
+ .earlier .scroll p{margin:0 0 4px;max-width:100%}
+ .now p{margin:0 0 7px}
  /* Conversation screen */
  .who{display:flex;gap:14px;align-items:center;padding-bottom:10px;border-bottom:1px dashed var(--rule);margin-bottom:10px}
  .who canvas{width:96px;height:96px;image-rendering:pixelated;border:2px solid var(--ink);flex:none}

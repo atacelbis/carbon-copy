@@ -5,7 +5,7 @@ const E=window.F22,N=window.F22NPCS,V=window.F22View
 const KEY='floor22-save'
 const TONES={warm:['Warm','friendly, open'],joke:['Joke','light, teasing'],formal:['Formal','proper, correct'],flatter:['Flatter','laying it on'],blunt:['Blunt','straight, no padding'],sympathy:['Kind','gentle, understanding']}
 let G=load()||E.newGame(Date.now()&0xffffffff)
-let seen=0,busy=false
+let seen=0,busy=false // seen: the number of the last line before your latest choice
 const $=id=>document.getElementById(id)
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
 const view=V.create($('map'))
@@ -20,6 +20,15 @@ function lineHTML(l,old,conv){
  if(l.who==='you')return `<p class="you${o}">${esc(l.text)}</p>`
  return conv?`<p class="npc${o}">${esc(l.text)}</p>`:`<p class="npc${o}"><b>${esc(N.NPCS[l.who].short.toUpperCase())}</b>${esc(l.text)}</p>`
 }
+// What happened since your last choice is shown plainly. Everything before it
+// goes into a small scrolling log above, so it's there if you want it.
+function split(lines,conv){
+ const old=lines.filter(l=>(l.n||0)<=seen),now=lines.filter(l=>(l.n||0)>seen)
+ let h=''
+ if(old.length)h+=`<details class="earlier"><summary>Earlier (${old.length})</summary><div class="scroll">`+old.map(l=>lineHTML(l,false,conv)).join('')+'</div></details>'
+ h+=`<div class="now">`+now.map(l=>lineHTML(l,false,conv)).join('')+'</div>'
+ return h
+}
 function draw(){
  const V2=E.view(G)
  $('when').textContent=V2.date+' · '+V2.time
@@ -29,22 +38,19 @@ function draw(){
   // The conversation screen: who, how they look, what's been said, how it landed.
   const C=V2.conv
   h+=`<div class="who"><canvas id="face" width="96" height="96"></canvas><div><h2>${esc(C.name)}</h2><p class="role">${esc(C.role)}</p><p class="cue">${esc(C.cue)}</p></div></div><div class="lines">`
-  const start=V2.log.length-C.lines.length
-  C.lines.forEach((l,i)=>h+=lineHTML(l,start+i<seen,true))
-  h+='</div>'
+  h+=split(C.lines,true)+'</div>'
   if(C.last)h+=`<p class="reaction r-${C.last.out}">${esc(C.last.cue)}</p>`
  }else if(V2.mode==='weekend'){
   h+=`<p class="place">The weekend</p><div id="log">`+V2.log.map(l=>lineHTML(l,false)).join('')+'</div>'
  }else{
   h+=`<p class="where">${esc(V2.where)}</p><p class="place">${esc(V2.place)}</p><p class="desc">${esc(V2.desc)}</p>`
   if(V2.people.length)h+=`<div class="people">${V2.people.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`
-  h+='<div id="log">'
-  V2.log.slice(-30).forEach((l,i,arr)=>h+=lineHTML(l,V2.log.length-arr.length+i<seen))
-  h+='</div>'
+  h+='<div id="log">'+split(V2.log,false)+'</div>'
  }
  $('main').innerHTML=h
  if(V2.conv)V.portrait($('face'),V2.conv.id,V2.conv.mood)
- $('main').scrollTop=$('main').scrollHeight
+ $('main').scrollTop=0
+ document.querySelectorAll('.earlier .scroll').forEach(e=>e.scrollTop=e.scrollHeight)
  drawNav(V2)
  save()
 }
@@ -77,9 +83,8 @@ function drawNav(V2){
 async function choose(i){
  if(busy){view.skip();return}
  const A=E.view(G).actions;if(!A[i])return
- seen=G.log.length
+ seen=G.logN||0
  E.act(G,i)
- if(G.log.length<seen)seen=0
  // Nick walks first; the words come when he gets there.
  busy=true;$('nav').className='busy'
  await view.show(G)
@@ -119,6 +124,7 @@ $('hp').onclick=help
 $('newg').onclick=async()=>{if(confirm('Start a new game? This week will be lost.')){G=E.newGame(Date.now()&0xffffffff);seen=0;await view.show(G,{animate:false});draw()}}
 window.F22G=()=>G
 window.F22Busy=()=>busy
+seen=Math.max(0,(G.logN||0)-3)
 view.show(G,{animate:false}).then(draw)
 draw()
 if(!localStorage.getItem('floor22-helped')){localStorage.setItem('floor22-helped','1');help()}

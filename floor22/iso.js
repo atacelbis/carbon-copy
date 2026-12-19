@@ -216,7 +216,7 @@ function create(canvas){
   if(G&&map.rooms[G.place]){const r=map.rooms[G.place];c.globalAlpha=.10;for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)floorTile(c,x,y,'#fff6d8');c.globalAlpha=1}
   // Room names, painted on the floor.
   c.font='bold 7px sans-serif';c.textAlign='center'
-  for(const id in map.rooms){const r=map.rooms[id],[lx,ly]=P(r.x+r.w/2,r.y+r.h-.6);c.fillStyle=id===(G&&G.place)?'rgba(154,90,46,.9)':'rgba(42,38,32,.38)';c.fillText(LABEL[id]||id,lx,ly)}
+  for(const id in map.rooms){const r=map.rooms[id],[lx,ly]=P(r.x+r.w/2,r.y+r.h-.6);c.fillStyle=id===(G&&G.place)?'rgba(154,90,46,.9)':id==='office'||id==='apt'?'rgba(47,107,107,.9)':'rgba(42,38,32,.38)';c.fillText(LABEL[id]||id,lx,ly)}
   const items=[]
   const doorAt=(a,b)=>map.doors.some(([p,q])=>(p[0]===a[0]&&p[1]===a[1]&&q[0]===b[0]&&q[1]===b[1])||(q[0]===a[0]&&q[1]===a[1]&&p[0]===b[0]&&p[1]===b[1]))
   for(const id in map.rooms){

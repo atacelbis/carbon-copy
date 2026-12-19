@@ -53,7 +53,8 @@ const floorName=f=>f==='G'||f==='1'?'the lobby':f==='6'?'the sixth floor':'floor
 const surname=id=>N.NPCS[id].name.split(' ').pop()
 const clock=t=>{t=((t%1440)+1440)%1440;const h=Math.floor(t/60),m=t%60,h12=h%12||12;return h12+'.'+String(m).padStart(2,'0')+(h<12?' am':' pm')}
 const phase=t=>t<660?'morning':t<1020?'day':t<1260?'evening':'night'
-function say(G,text,who=null){G.log.push({who,text,t:G.t})}
+// Every line gets a number, so the page can tell what's new since your last choice.
+function say(G,text,who=null){G.logN=(G.logN||0)+1;G.log.push({who,text,t:G.t,n:G.logN});if(G.log.length>120)G.log.splice(0,G.log.length-100)}
 const narr=(G,text)=>say(G,text,null)
 
 function dateText(G){
@@ -305,7 +306,7 @@ function newGame(seed){
 }
 function startDay(G){
  G.weekday=G.day%7
- G.t=420;G.place='apt';G.liftAt.lift_ard='6';G.log=[];G.talk=null
+ G.t=420;G.place='apt';G.liftAt.lift_ard='6';G.talk=null
  G.you.coffee=0;G.you.paper=-1
  G.flags.no_coffee=false
  if(G.you.hangover){G.you.energy=clamp(G.you.energy-20);G.you.hangover=0}
@@ -861,14 +862,12 @@ function act(G,i){
  if(a.k==='talk'){startTalk(G,a.id);return}
  if(a.k==='go'||a.k==='lift'||a.k==='subway'||a.k==='taxi')G.came=W.PLACES[G.place].lift?G.came:G.place
  if(a.k==='go'){
-  if(G.log.length>8)G.log.splice(0,G.log.length-8)
   const Q=W.PLACES[a.to]
   if(Q.lift){G.liftAt[a.to]=Object.keys(Q.lift.floors).find(f=>Q.lift.floors[f]===G.place);pass(G,1);G.place=a.to;narr(G,Q.name+'.')}
   else{pass(G,W.PLACES[G.place].lift?1:2);G.place=a.to}
   placeAll(G);arriveCheck(G);surpriseCheck(G);return
  }
  if(a.k==='lift'){
-  if(G.log.length>8)G.log.splice(0,G.log.length-8)
   const Q=W.PLACES[a.L],lou=a.L==='lift_las'&&G.npcs.lou.loc==='lift_las'
   pass(G,2)
   if(a.L==='lift_ard'){narr(G,'The Ardmore lift thinks about it, then creaks '+(a.f==='1'?'down to the lobby.':'up to the sixth floor.'));G.place=Q.lift.floors[a.f]}
