@@ -54,7 +54,22 @@ def text(x, y, s, c, sz=1):
                     if int(row) & (4 >> i): rect(x + i * sz, y + j * sz, sz, sz, c)
         x += 4 * sz
 assets = {}
-def put(name, mirror=False):
+def selout(img):
+    """A 1 px outline in each edge pixel's own colour, darkened and snapped back to the palette."""
+    import numpy as np
+    a = np.array(img); A = a[..., 3] > 0; out = a.copy()
+    pal = np.array(P, float)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        src = np.roll(np.roll(a, dy, 0), dx, 1)
+        m = (~A) & (src[..., 3] > 0) & (out[..., 3] == 0)
+        if not m.any(): continue
+        dark = src[m, :3].astype(float) * .62
+        idx = ((dark[:, None, :] - pal[None]) ** 2).sum(-1).argmin(1)
+        out[m, :3] = pal[idx].astype(np.uint8); out[m, 3] = 255
+    return Image.fromarray(out)
+def put(name, mirror=False, edge=True):
+    global im
+    if edge: im = selout(im)
     assets[name] = im.copy()
     if mirror: assets[name + '_L'] = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 PHASE = 0
@@ -80,7 +95,7 @@ def floor_tile(name, f):
         for y in range(81 + r // 2, 94 + (24 - r) // 2):
             X, Y2 = x - 25, 2 * (y - 81)
             dot(x, y, f((X + Y2) / 2, (Y2 - X) / 2, x, y))
-    put('floor_' + name)
+    put('floor_' + name, edge=False)
 def floors():
     def oak(u, v, x, y):  # boards five units wide, staggered joints
         b = int(v // 5)
@@ -145,7 +160,7 @@ def wall(n):
     if n == 'board':
         f(5, 64, 15, 26, 41); f(6, 63, 13, 24, 40)
         for z in range(60, 40, -3): f(7, z, 4 + (z % 7), 1, 14)
-    put('wall_' + n, True)
+    put('wall_' + n, True, edge=False)
 def text_on_wall(x, z, s):
     for k, ch in enumerate(s):
         if ch in abc:
