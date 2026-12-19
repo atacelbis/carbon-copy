@@ -70,10 +70,6 @@ End of day: a ledger screen between days, like a pause. It shows what you did, w
 - Conversation screen: the person's portrait (expression follows the mood they let you see), name and role, the conversation so far in speech bubbles, and a verdict on your last answer in plain words with a few pips (for example "Pleased", "Cools a little"). Step 1 shows subject cards (gold for personal storylines, red for showdowns, small notes warning of risk). Step 2 shows answer cards, each tagged with its tone. Always offer Back.
 - Keys: H help, N notebook, backtick shows the hidden state for debugging.
 
-=== ART ===
-Isometric pixel art in a strict style: 2:1 projection with every diagonal stepping 2 pixels across for 1 down; one 50x25 pixel floor diamond per tile; walls 75 pixels high; people about 51 pixels tall and slim; each piece of furniture fits in one tile; flat colour with three tones per surface (light top, mid left face, dark right face, light from the top left); a 1-pixel outline on furniture and people in a darker shade of their own colour, never black; floors and walls unoutlined with only sparse regular patterns (board seams, dots on a grid), no random noise. Draw it in code on a canvas, scaled up with nearest-neighbour so pixels stay square.
-Palette: warm civilian mid-century, not scientific. Woods #513736 #77483c #976251 #bf8866 #d6ae81 #c99a62; plaster #e9ddc2 #d3c3a0 #b7a47f; olive #7d7a3a #5d5b2d #9c9752; terracotta #b8573a #8a3f2a #d4774f; mustard and brass #d4a23c #a87c26 #dca35a #f2c87a; teal accents #3f8a84 #7bbcae; sky #cfe3e0 #9fc2c8; navy and darks #1d2635 #2f3a4f #344053; skin #efc599 #bf8866 #976251 #77483c. Background around the rooms is dark navy #1d2635. The light changes with the time of day, with warm lamplight in the evening.
-
 === QUALITY BAR ===
 - Choices must never be confusing: always say where you are, keep the way back last, and never make the player guess which step of a conversation they are on.
 - Every question a person is asked gets a real answer, not "Sure."
@@ -85,6 +81,6 @@ Palette: warm civilian mid-century, not scientific. Woods #513736 #77483c #97625
 3. Talking: subjects, tones, outcomes, witnesses, memories and gossip, and the conversation screen.
 4. Feelings, mind changes, schemes, approaches and world events, plus the notebook and the debug view.
 5. Work and home: the weekly presentation, the 704, favours and credit, money, home life, the end-of-day ledger and weekends.
-6. The isometric map strip with walking, pathfinding and portraits, in the art style above.
+6. The isometric map strip with walking, pathfinding and portraits.
 7. The Node test, balancing passes and a help screen.
 ```
