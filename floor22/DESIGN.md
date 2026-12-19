@@ -164,8 +164,9 @@ The Carbon Copy art is a research lab at night: steel, slate, cold blue light, c
 - **Materials.** Wood grain, patterned carpet, linoleum with a fleck, terrazzo in the lobby, venetian blinds and potted plants. Signs of use: ashtrays, coffee rings, coats on hooks, papers on desks.
 - **Furniture.** Lounge chairs with splayed legs, Saarinen-style pedestal tables, drawing boards and parallel rules in the drafting room, a model table under a lamp, an executive walnut desk on 22, a bar cart, a water cooler and Remingtons.
 - **People.** More variety in silhouette: hats, cardigans, pencil skirts, shirtsleeves rolled up, a doorman's coat, Mrs Greene's housecoat. Each person has a colour of their own, so you can pick them out across a room.
-- **Scale.** The concept doubles the module to a 64x32 diamond, with walls 88 px high and people about 44 px tall, which is close to Habbo's scale. That leaves room for wood grain, blinds, faces and props. The current map is 32x16.
-- **Evening.** Night is a darkening pass with banded lamp light, ordered-dithered between bands, and lit windows across the street.
+- **Grid.** One cell is a 64x32 diamond, close to Habbo's scale. Floor tiles cover 2x2 cells, every piece of furniture fits in one 1x1 cell, and a wall panel is one cell wide and three cells high (96 px). People are about 44 px tall. The current game map is 32x16.
+- **Shading.** Light from the top left: tops lightest, left faces mid, right faces dark. Every object has a 1 px outline and a soft, dithered contact shadow, and the floor darkens where it meets the walls.
+- **Light.** By day, sunlight falls through the windows in soft patches and the windows bloom. In the evening the room drops to a cool dark, and each lamp throws a warm falloff with a glow around the shade, banded and ordered-dithered so it stays pixel art. Lit windows show across the street.
 
 The concept sheet is `art/concept.png` (drawn by `art/concept.py`): palette, floors, walls, furniture, the cast, and Nick's office by day and in the evening.
 
