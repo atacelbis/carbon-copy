@@ -42,6 +42,7 @@ def dith(v, x, y, n): return math.floor(v * n + BAYER[y % 4][x % 4] / 16) / n
 LIT = (246, 206, 128)
 FACE = {'left': .86, 'right': .70}
 NIGHT = False
+EDGES = True
 
 # --- scale ------------------------------------------------------------------
 TW = TH = UNIT = WALL = 0; K = 1.0
@@ -98,6 +99,17 @@ class Canvas:
         left = top if left is None else left; right = left if right is None else right
         s.faceY(x, x + w, y + d, z, z + hh, t(left)); s.faceX(y, y + d, x + w, z, z + hh, t(right))
         s.floor(x, y, x + w, y + d, t(top), z + hh)
+        if EDGES and hh >= 3:
+            s.edge(s.S(x, y + d, z + hh), s.S(x + w, y + d, z + hh), 1.18)
+            s.edge(s.S(x + w, y + d, z + hh), s.S(x + w, y, z + hh), 1.1)
+            s.edge(s.S(x + w, y + d, z + hh - 1), s.S(x + w, y + d, z), .72)
+    def edge(s, a, b, f):
+        n = max(abs(b[0] - a[0]), abs(b[1] - a[1]), 1)
+        for k in range(n + 1):
+            x, y = round(a[0] + (b[0] - a[0]) * k / n), round(a[1] + (b[1] - a[1]) * k / n)
+            if 0 <= x < s.w and 0 <= y < s.h:
+                r, g, bb, al = s.px[x, y]
+                if al: s.px[x, y] = (min(255, int(r * f)), min(255, int(g * f)), min(255, int(bb * f)), al)
     def shadow(s, x, y, w, d, k=.66, m=.26):
         px = s.im.load()
         xs = [s.S(a, b) for a in (x - m, x + w + m) for b in (y - m, y + d + m)]
@@ -216,6 +228,51 @@ LOOK = {
  'hattie':  dict(suit='c98a9a', skirt='c98a9a', skin='f0ccb0', hair='d6d0c6', style='bun'),
 }
 def person(s, cx, fy, L):
+    if K >= .8: return person_big(s, cx, fy, L)
+    return person_small(s, cx, fy, L)
+def person_big(s, cx, fy, L):
+    """About 40 px at a 56x28 cell: a big head and a chunky body, three-quarter view."""
+    R, Pt = s.rect, s.put
+    skin, hair, suit = col(L['skin']), col(L['hair']), col(L['suit'])
+    sd, kd = sh(suit, .74), sh(skin, .84)
+    # legs and shoes (11 px)
+    if 'skirt' in L:
+        sk = col(L['skirt'])
+        R(cx - 4, fy - 6, 3, 5, skin); R(cx + 1, fy - 6, 3, 5, kd)
+        R(cx - 6, fy - 13, 12, 7, sk); R(cx + 1, fy - 13, 5, 7, sh(sk, .78))
+    else:
+        tr = col(L.get('trousers', L['suit']))
+        R(cx - 5, fy - 12, 5, 11, tr); R(cx + 1, fy - 12, 5, 11, sh(tr, .74)); R(cx, fy - 12, 1, 6, sh(tr, .6))
+    R(cx - 6, fy - 2, 6, 2, 'ink'); R(cx + 1, fy - 2, 5, 2, 'ink'); R(cx - 5, fy - 2, 2, 1, 'charcoal')
+    # torso (13 px)
+    yt = fy - 25
+    R(cx - 7, yt, 14, 13, suit); R(cx + 2, yt, 5, 13, sd); R(cx - 7, yt, 1, 13, sh(suit, 1.12))
+    if L.get('turtle'): R(cx - 2, yt, 4, 13, col(L['turtle']))
+    elif 'tie' in L:
+        R(cx - 2, yt, 4, 6, 'linen'); R(cx - 1, yt + 1, 2, 7, col(L['tie'])); Pt(cx - 3, yt, sh(suit, 1.15)); Pt(cx + 2, yt, sd)
+    elif 'skirt' in L: R(cx - 2, yt, 4, 2, 'linen')
+    else: R(cx - 2, yt, 4, 3, sh(suit, 1.1)); R(cx - 1, yt + 3, 1, 8, 'brass')
+    # arms
+    R(cx - 9, yt + 1, 2, 10, sh(suit, 1.04)); R(cx + 7, yt + 1, 2, 10, sh(suit, .66))
+    R(cx - 9, yt + 11, 2, 2, skin); R(cx + 7, yt + 11, 2, 2, kd)
+    # head (13 px): big, as Habbo draws it
+    yh = yt - 13
+    R(cx - 2, yt - 1, 4, 1, kd)
+    R(cx - 6, yh, 12, 12, skin); R(cx + 3, yh + 1, 3, 11, kd); R(cx - 7, yh + 3, 1, 6, skin); R(cx + 6, yh + 4, 1, 4, kd)
+    ey = yh + 6
+    if L.get('glasses'):
+        R(cx - 5, ey - 1, 4, 3, 'ink'); R(cx, ey - 1, 4, 3, 'ink'); R(cx - 4, ey, 2, 1, 'linen'); R(cx + 1, ey, 2, 1, 'linen'); R(cx - 1, ey, 1, 1, 'ink')
+    else:
+        R(cx - 4, ey, 1, 2, 'ink'); R(cx + 1, ey, 1, 2, 'ink')
+    R(cx - 2, ey + 4, 3, 1, sh(skin, .7))
+    st = L['style']; hd = sh(hair, .78)
+    if st == 'bald': R(cx - 7, yh + 4, 2, 4, hair); R(cx + 5, yh + 4, 2, 4, hd); R(cx - 4, yh, 6, 1, sh(skin, 1.06))
+    elif st == 'cap': R(cx - 7, yh - 3, 14, 5, suit); R(cx + 2, yh - 3, 5, 5, sd); R(cx - 7, yh + 1, 14, 1, 'brass'); R(cx - 8, yh + 2, 9, 1, 'ink')
+    elif st == 'bun': R(cx - 7, yh - 1, 14, 4, hair); R(cx - 7, yh + 3, 2, 4, hair); R(cx - 2, yh - 5, 5, 4, hair); R(cx + 3, yh - 1, 4, 4, hd)
+    elif st == 'bob': R(cx - 7, yh - 2, 14, 5, hair); R(cx - 8, yh + 2, 3, 9, hair); R(cx + 5, yh + 2, 3, 9, hd); R(cx - 4, yh + 3, 5, 1, hair)
+    elif st == 'bouffant': R(cx - 7, yh - 5, 14, 8, hair); R(cx - 8, yh, 3, 10, hair); R(cx + 5, yh, 3, 10, hd); R(cx - 4, yh - 6, 8, 1, hair); R(cx - 4, yh - 4, 3, 1, sh(hair, 1.9))
+    else: R(cx - 7, yh - 2, 14, 5, hair); R(cx - 7, yh + 3, 2, 3, hair); R(cx + 2, yh - 2, 5, 4, hd); R(cx - 5, yh + 3, 4, 1, hair)
+def person_small(s, cx, fy, L):
     """Height follows the scale: 28 px at 40x20, 22 px at 32x16."""
     R, Pt = s.rect, s.put
     Hh = round(44 * K)
@@ -279,7 +336,7 @@ def tulip(c, i, j):
 def plant(c, i, j):
     x, y = c.S(i + .5, j + .5)
     c.rect(x - P(8), y - P(14), P(16), P(14), 'terracotta'); c.rect(x + P(3), y - P(14), P(5), P(14), 'terracotta_d')
-    for k in range(7):
+    for k in range(7 if K < .8 else 12):
         a = h(k, 7) * 6.28; r = P(3 + h(k, 8) * 9); lx, ly = int(x + math.cos(a) * r), int(y - P(20) - h(k, 9) * P(24))
         c.ell(lx, ly, P(5), P(3), 'leaf_d'); c.ell(lx - 1, ly - 1, P(4), P(2), 'leaf')
 def cabinet(c, i, j):
@@ -423,8 +480,8 @@ def lineup(scale):
         c.ox = n * cw + cw // 2
         c.floor(0, 0, 1, 1, lambda x, y: 'plaster_d' if min(x, y, 1 - x, 1 - y) < PX() * 2 else 'plaster')
         c.obj(fn, 0, 0, shadow=(.1, .1, .8, .8))
-    p = Canvas(len(LOOK) * (cw // 2 + 4), round(44 * K) + 8, 0, 0)
-    for n, L in enumerate(LOOK.values()): person(p, n * (cw // 2 + 4) + cw // 4 + 2, round(44 * K) + 4, L)
+    p = Canvas(len(LOOK) * (cw // 2 + 4), round(44 * K) + 14, 0, 0)
+    for n, L in enumerate(LOOK.values()): person(p, n * (cw // 2 + 4) + cw // 4 + 2, round(44 * K) + 11, L)
     outline(p.im)
     out = Image.new('RGB', (max(c.w, p.w), c.h + p.h + 4), col('cream'))
     out.paste(c.im, (0, 0), c.im); out.paste(p.im, (0, c.h + 4), p.im)
@@ -432,14 +489,14 @@ def lineup(scale):
 
 if __name__ == '__main__':
     shots = []
-    for cell, zoom in ((40, 3), (32, 4)):
+    for cell, zoom in ((56, 3),):
         set_scale(cell)
         day, eve, lu = office(False), office(True), lineup(cell)
         for im, name in ((day, 'day'), (eve, 'evening'), (lu, 'kit')):
             im.save(OUT / f'office{cell}-{name}.png')
             im.resize((im.width * zoom, im.height * zoom), Image.NEAREST).save(OUT / f'office{cell}-{name}@{zoom}x.png')
         shots.append((cell, zoom, day, eve, lu))
-    # side by side, both at roughly the same on-screen size
+    raise SystemExit
     rows = []
     for cell, zoom, day, eve, lu in shots:
         z = 2 if cell == 40 else 2.5
