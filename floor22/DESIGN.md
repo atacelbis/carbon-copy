@@ -132,6 +132,22 @@ Some events are **private** and never announced: someone had bad news from home,
 - **Work.** Your copy and Arthur's boards decide Friday's pitch. You can write the copy yourself at your desk, or ask favours of Ruth, Frank, Arthur, Teddy, Roy or Mrs Ashby. Who you thank at the pitch matters a great deal: the person you promised, the person you didn't, and the person whose work you took.
 - **Home life.** This falls when you get home late, drink at Kerrigan's or go in on Saturday. It rises with an early night, dinner with Mrs Greene, or a weekend with the neighbours. Low home life raises your stress, and high stress makes you snap.
 
+## The map view
+
+You don't steer. The left half of the screen is an isometric view of wherever Nick is, and the right half has the choices. Choose a place and Nick walks there along a real path, through doors and round desks. Choose a lift and he walks to the lift; the other floor comes up with him stepping out of it. Choose a person and he walks over and stands beside them. Everyone else walks their own timetable in the same view, so you see the typing pool fill at nine, the pantry at lunch, and Frank leave for Kerrigan's.
+
+Floor 21, floor 22 and the Ardmore's sixth floor have maps (`maps.js`). The street, the lobbies and Kerrigan's show a stage card for now. The art is placeholder, drawn in code (`iso.js`), and the light changes with the time of day. Any key skips a walk.
+
+## The dialogue screen
+
+When you talk to someone, the right half becomes a conversation:
+- **Their portrait,** which shows the mood they let you see: brows down when angry, heavy eyes when tired.
+- **Their name, role and how they look.**
+- **This conversation only,** in speech bubbles.
+- **How your last answer landed:** lights up, looks pleased, takes it in, cools a little, stiffens, goes white. Guarded people like Pruitt and Roy often give nothing away unless they trust you.
+
+Step 1 shows subjects as cards. Gold cards are personal subjects that only open up with liking or trust, red cards are showdowns, and small notes warn you where a subject carries a risk. Step 2 shows answers as cards, each tagged with its tone and a short description of it.
+
 ## Art direction for the isometric version
 
 The Carbon Copy art is a research lab at night: steel, slate, cold blue light, consoles. Floor 22 keeps the same grid, modular wall and floor tiles, the two-phase wall pattern and the walking figures, but moves toward ordinary 1958 life:
@@ -150,7 +166,9 @@ The Carbon Copy art is a research lab at night: steel, slate, cold blue light, c
 | `npcs.js` | The ten people: voices, mood lines, reactions, favours, storylines, approach scenes, scheme hints. |
 | `world.js` | Places, schedules, teams, accounts, how moods take tones, and daily events. |
 | `engine.js` | Everything that happens. Runs in Node and in the browser. |
-| `ui.js`, `index.html` | The text page. |
+| `maps.js` | Floor plans for the map view, and what each person looks like. |
+| `iso.js` | The isometric map, walking, and the portraits. |
+| `ui.js`, `index.html` | The page: map, text, conversation screen, choices. |
 | `test.js` | Plays 30 runs of 26 days with a random player and checks nothing breaks. `NICE=1 node test.js` plays a considerate player instead. |
 
 ## Next steps

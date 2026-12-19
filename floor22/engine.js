@@ -485,6 +485,7 @@ function judge(G,n,tone,base){
 }
 const outcomeOf=s=>s>=2.6?'delighted':s>=1.2?'pleased':s>=-.4?'neutral':s>=-1.6?'cool':s>=-3?'offended':'furious'
 const rank=o=>OUTS.indexOf(o)
+const REACT_CUE={delighted:'{n} lights up.',pleased:'{n} looks pleased.',neutral:'{n} takes it in.',cool:'{n} cools a little.',offended:'{n} stiffens.',furious:'{n} goes white.'}
 const OUT_FX={delighted:{liking:7,val:8,anger:-10},pleased:{liking:3,val:3,anger:-4},neutral:{},
  cool:{liking:-2,anger:6},offended:{liking:-5,resentment:5,anger:18,val:-5},furious:{liking:-8,resentment:10,disgust:4,anger:30,val:-10}}
 function applyOutcome(G,n,out,tone){
@@ -512,7 +513,7 @@ function applyOutcome(G,n,out,tone){
 function startTalk(G,id,ap=null){
  const n=G.npcs[id],d=N.NPCS[id]
  n.conv=0;n.met=true
- G.talk={id,stage:'menu',ap}
+ G.talk={id,stage:'menu',ap,logStart:G.log.length,last:null}
  if(ap){
   const A=N.APPROACH[ap.kind]
   const line=ap.kind==='confront'?d.confront:ap.kind==='alliance'?A[id]:A.line
@@ -542,7 +543,7 @@ function topics(G){
  if(d.favor&&n.favorDay!==G.day)L.push({k:'favor',label:'Ask a favour'})
  for(const p of d.personal){
   if(n.done[p.id])continue
-  if(Object.entries(p.need).every(([k,v])=>n.feel[k]>=v))L.push({k:'personal',p,label:'Ask about '+p.label[0].toLowerCase()+p.label.slice(1)})
+  if(Object.entries(p.need).every(([k,v])=>n.feel[k]>=v))L.push({k:'personal',p,label:'Ask about '+p.label})
  }
  const steal=seenPlan(G,'steal_credit')
  if(id==='pruitt'&&steal&&!steal.countered)L.push({k:'warn',plan:steal,label:'Warn him about Friday'})
@@ -613,6 +614,9 @@ function resolve(G,o){
  if(T.ventTarget){const tie=attitude(G,n,T.ventTarget);base+=clamp(-tie/30,-2,2)}
  const out=outcomeOf(judge(G,n,tone,base)),good=rank(out)>=3
  applyOutcome(G,n,out,tone)
+ // What you can read in their face. Guarded people give little away.
+ const guarded=d.traits.mask>.55&&n.feel.trust<50&&out!=='delighted'&&out!=='furious'
+ T.last={out:guarded?'hidden':out,tone,cue:guarded?`${short(id)}'s face gives nothing away.`:fmt(REACT_CUE[out],{n:short(id)})}
  const react=()=>say(G,fmt(pick(G,d.react[out]),v),id)
  const scripted=T.kind==='approach'||tp.k==='personal'
  if(scripted){
@@ -805,7 +809,7 @@ function actions(G){
  if(G.mode==='weekend')return [{k:'wk',label:'Rest at home'},{k:'wk',label:'Go into the office on Saturday'},{k:'wk',label:'Spend Saturday with Mrs Greene and the neighbours'}]
  if(G.talk){
   const T=G.talk
-  if(T.stage==='menu')return topics(G).map(t=>({k:'say',label:t.label}))
+  if(T.stage==='menu')return topics(G).map(t=>({k:'say',label:t.label,topic:t.k}))
   const back=T.kind==='approach'||T.stage==='pitch'||(T.topic&&T.topic.k==='personal')?[]:[{k:'back',label:'Back'}]
   if(T.stage==='vent')return T.opts.map(o=>({k:'say',label:o.label})).concat(back)
   return T.opts.map(o=>({k:'say',label:o.text,tone:o.tone})).concat(back)
@@ -938,7 +942,8 @@ function view(G){
   T.stage==='pitch'?'What do you say?':
   T.kind==='approach'?`${who} is waiting for an answer. How do you respond?`:
   `Step 2 of 2: how do you say it? The tone matters as much as the words.`
- return {prompt,where:whereText(G.place),stage:T?T.stage:null,date:dateText(G),time:clock(G.t),place:P.name,desc,people,log:G.log,actions:actions(G),
+ const conv=T?{id:T.id,name:N.NPCS[T.id].name,role:N.NPCS[T.id].role,mood:surface(G,G.npcs[T.id]),cue:fmt(N.CUES[surface(G,G.npcs[T.id])],{n:short(T.id)}),lines:G.log.slice(T.logStart||0),last:T.last}:null
+ return {conv,prompt,where:whereText(G.place),stage:T?T.stage:null,date:dateText(G),time:clock(G.t),place:P.name,desc,people,log:G.log,actions:actions(G),
   talking:G.talk?N.NPCS[G.talk.id].name:null,mode:G.mode,
   you:{energy:Math.round(y.energy),stress:Math.round(y.stress),home:Math.round(y.home),money:y.money.toFixed(2)},
   week:{acct:G.week.acct,copy:G.week.copy,art:G.week.art}}
