@@ -29,3 +29,10 @@ Small pixel icons in front of each choice, so you can see what a choice does bef
 - Keep the icons 12 to 16 pixels, in the same warm palette as the map.
 - Show the same icon on the map, over the door or lift it belongs to, so the choice and the place line up. Hovering a choice could make that door blink on the map.
 - Keep the number keys exactly as they are. The icons only add information.
+
+## Not getting lost
+
+Asked for after getting lost looking for your own office.
+- A floor directory in the notebook (or on a key), like the brass board in the Lassiter lobby: which room is on which floor, and who sits where.
+- A "Go to…" shortcut for places you've already been: "Go to your office" from anywhere in the building, and Nick walks the whole route, lift included, while the clock runs.
+- On the map, a small marker on your next obvious goal: your desk in the morning, the conference room before the Friday pitch, home in the evening.
