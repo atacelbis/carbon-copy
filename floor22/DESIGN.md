@@ -164,11 +164,7 @@ The Carbon Copy art is a research lab at night: steel, slate, cold blue light, c
 - **Materials.** Wood grain, patterned carpet, linoleum with a fleck, terrazzo in the lobby, venetian blinds and potted plants. Signs of use: ashtrays, coffee rings, coats on hooks, papers on desks.
 - **Furniture.** Lounge chairs with splayed legs, Saarinen-style pedestal tables, drawing boards and parallel rules in the drafting room, a model table under a lamp, an executive walnut desk on 22, a bar cart, a water cooler and Remingtons.
 - **People.** More variety in silhouette: hats, cardigans, pencil skirts, shirtsleeves rolled up, a doorman's coat, Mrs Greene's housecoat. Each person has a colour of their own, so you can pick them out across a room.
-- **Grid.** Floor tiles cover 2x2 cells, every piece of furniture fits in one 1x1 cell, and a wall panel is one cell wide and three cell-heights high. The cell size is being chosen between 40x20 (walls 60 px, people 28 px) and 32x16 (walls 48 px, people 22 px, the current game map's size). `art/concept.py` draws both from the same code with `set_scale`, with little texture so it reads at that size; people are drawn for their size rather than shrunk.
-- **Shading.** Light from the top left: tops lightest, left faces mid, right faces dark. Every object has a 1 px outline and a soft, dithered contact shadow, and the floor darkens where it meets the walls.
-- **Light.** By day, sunlight falls through the windows in soft patches and the windows bloom. In the evening the room drops to a cool dark, and each lamp throws a warm falloff with a glow around the shade, banded and ordered-dithered so it stays pixel art. Lit windows show across the street.
-
-The concept sheet is `art/concept.png` (drawn by `art/concept.py`): Nick's office by day and in the evening, the furniture and the cast, at both cell sizes.
+- **Method.** Floor 22 uses Carbon Copy's own pixel system (`art/kit.py`): one 50x25 diamond per bay, uprights three times the panel width (walls 75 px), people about 51 px tall, built with Carbon Copy's block/face/top primitives on the native grid, flat tones and no outlines. The palette is Carbon Copy's 64 colours plus warm civilian ones (oak, olive, terracotta, mustard, plaster, teal). The earlier experiments in `art/concept.py` (bigger cells, outlines, glow lighting) were set aside.
 
 - **The apartment.** The first version is a one-bedroom walk-up kitchen and living room. More types of apartment can come later.
 
