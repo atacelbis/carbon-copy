@@ -100,9 +100,11 @@ class Canvas:
         s.faceY(x, x + w, y + d, z, z + hh, t(left)); s.faceX(y, y + d, x + w, z, z + hh, t(right))
         s.floor(x, y, x + w, y + d, t(top), z + hh)
         if EDGES and hh >= 3:
-            s.edge(s.S(x, y + d, z + hh), s.S(x + w, y + d, z + hh), 1.18)
-            s.edge(s.S(x + w, y + d, z + hh), s.S(x + w, y, z + hh), 1.1)
-            s.edge(s.S(x + w, y + d, z + hh - 1), s.S(x + w, y + d, z), .72)
+            # dark inner edges, as the reference art draws them, with a light line just inside the top
+            s.edge(s.S(x, y + d, z + hh), s.S(x + w, y + d, z + hh), .55)
+            s.edge(s.S(x + w, y + d, z + hh), s.S(x + w, y, z + hh), .55)
+            s.edge(s.S(x + w, y + d, z + hh - 1), s.S(x + w, y + d, z), .58)
+            if w > .3 and d > .3: s.edge(s.S(x + .06, y + d - .06, z + hh), s.S(x + w - .06, y + d - .06, z + hh), 1.15)
     def edge(s, a, b, f):
         n = max(abs(b[0] - a[0]), abs(b[1] - a[1]), 1)
         for k in range(n + 1):
@@ -123,10 +125,12 @@ class Canvas:
                 f = k + (1 - k) * dith(dd / m, sx, sy, 3)
                 r, g, bb, al = px[sx, sy]
                 if al: px[sx, sy] = (int(r * f), int(g * f), int(bb * f), al)
-    def obj(s, fn, *a, shadow=None):
+    def obj(s, fn, *a, shadow=None, drop=0):
+        s.oy += drop  # drop: draw on a lower floor, this many px down
         if shadow: s.shadow(*shadow)
         L = Canvas(s.w, s.h, s.ox, s.oy, s)
         r = fn(L, *a)
+        s.oy -= drop
         outline(L.im)
         s.im.alpha_composite(L.im); s.cover.paste(255, mask=L.im.split()[3])
         return r
@@ -136,7 +140,7 @@ def outline(im):
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         src = np.roll(np.roll(a, dy, 0), dx, 1); sA = src[..., 3] > 0
         m = (~A) & sA & (out[..., 3] == 0)
-        out[m, :3] = (src[m, :3] * .42 + np.array(C['ink']) * .2).astype(np.uint8); out[m, 3] = 255
+        out[m, :3] = (src[m, :3] * .22 + np.array(C['ink']) * .5).astype(np.uint8); out[m, 3] = 255
     im.paste(Image.fromarray(out))
 
 # --- floors: tiles cover 2x2 cells, few pixels of texture ---------------------------
@@ -161,8 +165,8 @@ def rug(x0, y0, x1, y1):
 def lino(base, fl):
     def t(x, y):
         if seam(x / 2) or seam(y / 2, 2): return sh(base, .88)
-        r = h(math.floor(x * 2 * TW / 2), math.floor(y * 2 * TW / 2))
-        return fl[int(r * 997) % len(fl)] if r < .02 else base
+        r = h(math.floor(x * 2 * TW), math.floor(y * 2 * TW))
+        return fl[int(r * 997) % len(fl)] if r < .006 else base
     return t
 def terrazzo(x, y):
     if seam(x / 2) or seam(y / 2, 2): return 'brass'
@@ -438,7 +442,7 @@ def office(evening=False):
             c.obj(lambda L: person(L, *L.S(x, y), LOOK[who]), shadow=(x - .18, y - .18, .36, .36))
     return light(c, lights)
 
-def light(c, lights):
+def light(c, lights, bg='cream'):
     base = np.array(c.im.convert('RGB')).astype(float)
     A = np.array(c.im.split()[3]) > 0
     hh, w = base.shape[:2]
@@ -451,7 +455,7 @@ def light(c, lights):
         bloom = np.array(Image.fromarray((sky * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6 * K))).astype(float) / 255
         rgb = rgb + (np.floor(bloom * 4 + bay) / 4)[..., None] * np.array([40, 38, 30])
     else:
-        L = np.zeros_like(base) + np.array([.30, .31, .46])
+        L = np.zeros_like(base) + np.array([.42, .38, .46])
         for (sx, sy), rad, colr, st in lights:
             d = np.sqrt((X - sx) ** 2 + ((Y - sy) * 1.7) ** 2) / rad
             f = np.floor(np.clip(1 - d, 0, 1) ** 1.5 * st * 6 + bay) / 6
@@ -465,8 +469,137 @@ def light(c, lights):
         glow = np.floor(np.clip(b1 * .9 + b2 * 1.6, 0, 1) * 5 + bay) / 5
         rgb = rgb + glow[..., None] * np.array([150, 105, 45])
     rgb = np.clip(rgb, 0, 255).astype(np.uint8)
-    out = Image.new('RGB', (w, hh), col('cream')); out.paste(Image.fromarray(rgb), mask=Image.fromarray((A * 255).astype(np.uint8)))
+    out = Image.new('RGB', (w, hh), col(bg)); out.paste(Image.fromarray(rgb), mask=Image.fromarray((A * 255).astype(np.uint8)))
     return out
+
+# --- floor 21: reception, the drafting room and a sunken lounge ------------------------
+VOID = '0f0d0c'
+def tiles(x, y):  # warm reception tile, 2x2 cells, dark grout
+    if seam(x / 2, 1.5) or seam(y / 2, 3): return 'walnut_l'
+    return 'oak' if (math.floor(x / 2) + math.floor(y / 2)) % 2 else 'teak_l'
+def counter(c, i, j, prop=None):
+    hgt = P(30)
+    c.box(i, j + .2, 1, .6, 0, hgt, 'walnut', lambda a, z: 'tobacco' if seam(a * 3, 1.5) or z < 2 else 'walnut', 'tobacco')
+    c.box(i, j + .14, 1, .72, hgt, max(2, P(4)), 'teak_l', 'teak', 'walnut')
+    z = hgt + max(2, P(4)); x, y = c.S(i + .5, j + .45, z)
+    if prop == 'phone': c.rect(x - P(5), y - P(5), P(10), P(5), 'ink'); c.rect(x - P(6), y - P(7), P(12), P(2), 'charcoal')
+    elif prop == 'bell': c.ell(x, y - P(2), P(3), P(3), 'brass'); c.put(x, y - P(5), 'brass')
+    elif prop == 'flowers':
+        c.rect(x - P(3), y - P(10), P(6), P(10), 'teal')
+        for k in range(6): c.ell(x - P(6) + int(h(k, 3) * P(12)), y - P(12) - int(h(k, 4) * P(12)), P(2), P(2), 'linen' if k % 2 else 'leaf')
+    elif prop == 'book': c.floor(i + .3, j + .3, i + .7, j + .6, lambda a, b: 'linen' if (b - j) > .45 else 'terracotta_d', z)
+def sidelamp(c, i, j):
+    c.box(i + .25, j + .25, .5, .5, 0, P(18), 'walnut_l', 'walnut', 'tobacco')
+    x, y = c.S(i + .5, j + .5, P(18))
+    c.ell(x, y - P(2), P(5), P(3), 'brass'); c.rect(x - P(2), y - P(14), P(4), P(12), 'brass')
+    return lamp_shade(c, x, y - P(14), P(18), P(12))
+def rail(c, i, j):
+    for px_ in (i + .06, i + .94): c.box(px_ - .04, j + .86, .08, .08, 0, P(22), 'brass')
+    c.box(i, j + .85, 1, .1, P(22), max(2, P(3)), 'brass', 'mustard_d', 'mustard_d')
+    for k in range(1, 4): c.box(i + k * .25 - .02, j + .88, .04, .04, 0, P(22), 'mustard_d')
+def sconce(c, y, z):
+    x, yy = c.S(.02, y, z)
+    c.rect(x - 1, yy - P(2), 3, P(8), 'brass')
+    return lamp_shade(c, x + 1, yy - P(4), P(12), P(9))
+
+AW, AH, BW, BH = 12, 7, 6, 3  # room A is 12x7; the lounge is 6x3 in front of its left half, one step down
+def back_wall(t, z):
+    if t >= 6: return window(t, z)
+    if 1.85 < t < 5.15 and WALL * .55 < z < WALL * .7:  # the firm's name, brass on walnut
+        if z < WALL * .56 + 1 or z > WALL * .69 - 1 or t < 1.9 or t > 5.1: return 'walnut'
+        return 'brass' if (fr(t * 3.2) < .7 and fr(t * 16) < .55 and abs(z - WALL * .625) < WALL * .03) else 'walnut'
+    if abs(t - .9) < .25 and WALL * .45 < z < WALL * .78: return frame(t - .9, z, .25)
+    return plaster(t, z)
+def frame(dt, z, half):
+    if abs(dt) > half - .03 or z < WALL * .47 or z > WALL * .76: return 'walnut'
+    return 'teal_l' if abs(z - WALL * .58) < 1 or abs(dt) < .015 else 'linen'
+def left_wall(t, z):
+    if 1.1 < t < 1.9 and z < WALL * .74:  # the lift: brass frame, steel doors
+        if t < 1.16 or t > 1.84 or z > WALL * .7: return 'brass'
+        if abs(t - 1.5) < .012: return 'ink'
+        return 'steel_l' if fr(t * 6) > .1 else 'steel'
+    if abs(t - 1.5) < .14 and WALL * .76 < z < WALL * .86: return 'brass' if abs(t - 1.5) > .1 or z < WALL * .78 else 'linen'  # floor dial
+    if 2.55 < t < 3.45 and WALL * .4 < z < WALL * .78:  # directory board
+        if t < 2.6 or t > 3.4 or z < WALL * .42 or z > WALL * .76: return 'walnut'
+        return 'linen' if (z % 5 == 0 and .2 < fr(t * 1.2) < .8) else 'tobacco'
+    if 4.15 < t < 4.85 and z < WALL * .76: return wall_left(t, z)  # the door through to the offices
+    if abs(t - 6) < .25 and WALL * .45 < z < WALL * .78: return frame(t - 6, z, .25)
+    return plaster(t, z)
+def lounge_wall(t, z):
+    if abs(t - 8.5) < .3 and WALL * .4 < z < WALL * .8: return frame(t - 8.5, z, .3)
+    return plaster(t, z)
+
+def floor21(evening=False):
+    global NIGHT; NIGHT = evening
+    pad, T = 14, .22
+    step, slab = P(10), P(12)
+    w = int((AW + AH + BH) * TW) + 2 * pad; hgt = int((AW + AH) * TH) + WALL + 2 * pad + slab + step + 20
+    c = Canvas(w, hgt, int((AH + BH) * TW) + pad, WALL + pad + 6)
+    # slab edges in cream, like a model cut from card
+    c.faceY(BW, AW, AH, -slab, 0, lambda a, z: 'cream' if z > 1 else 'plaster_d', .95)
+    c.faceX(0, AH, AW, -slab, 0, lambda a, z: 'cream' if z > 1 else 'plaster_d', .8)
+    c.faceY(0, BW, AH + BH, -slab - step, -step, lambda a, z: 'cream' if z > 1 else 'plaster_d', .95)
+    c.faceX(AH, AH + BH, BW, -slab - step, -step, lambda a, z: 'cream' if z > 1 else 'plaster_d', .8)
+    # walls first, floors over their feet
+    c.faceY(0, AW, 0, 0, WALL, back_wall, .96)
+    c.faceX(0, AH, 0, 0, WALL, left_wall, .88)
+    c.faceX(AH, AH + BH, 0, -step, WALL, lambda t, z: lounge_wall(t + AH, z - step) if z >= step else 'walnut', .88)
+    sunlit = lambda x, y: (not NIGHT) and x > 6 and y < 3 and .14 < fr(x - y * .45) < .86
+    c.floor(0, 0, 6, AH, tiles, ao=True)
+    c.floor(6, 0, AW, AH, lino('plaster', ['teal', 'terracotta', 'tobacco']), ao=True, sun=sunlit)
+    c.floor(0, AH, BW, AH + BH, parquet, z=-step, ao=True)
+    c.floor(.6, AH + .5, 5.4, AH + 2.6, rug(.6, AH + .5, 5.4, AH + 2.6), z=-step)
+    c.faceY(0, BW, AH, -step, 0, lambda a, z: 'teak' if z < step - 2 else 'teak_l', .9)  # the step down
+    # wall ends and caps, with dark edges
+    c.faceX(-T, 0, AW, 0, WALL, lambda a, z: 'cream', .72); c.faceY(-T, 0, AH + BH, -step, WALL, lambda a, z: 'cream', .86)
+    cap = [c.S(-T, -T, WALL), c.S(AW, -T, WALL), c.S(AW, 0, WALL), c.S(0, 0, WALL), c.S(0, AH + BH, WALL), c.S(-T, AH + BH, WALL)]
+    c.poly(cap, 'cream')
+    for a, b in zip(cap, cap[1:] + cap[:1]): c.d.line((a, b), c4(sh('walnut', .8)), 1)
+    lights = []
+    A = [  # room A, on the floor
+        (0, 0, plant, ()), (5, 0, plant, ()),
+        (2, 3, counter, ('book',)), (3, 3, counter, ('phone',)), (4, 3, counter, ('bell',)), (5, 3, counter, ('flowers',)),
+        (2, 1, cabinet, ()),
+        (7, 0, drafting, ()), (9, 0, drafting, ()), (11, 0, planchest, ()), (11, 1, cabinet, ()), (11, 2, bookcase_r, ()),
+        (7, 2, stool, ()), (9, 2, stool, ()),
+        (10, 5, model, ()), (8, 6, floorlamp, ()), (11, 4, plant, ()),
+        (0, 4, coatrack, ()),
+        (0, 6, rail, ()), (1, 6, rail, ()), (2, 6, rail, ()), (3, 6, rail, ()),
+    ]
+    B = [  # the lounge, one step down
+        (0, AH, sidelamp, ()), (1, AH, lounge, ('mustard',)), (2, AH, tulip, ()), (3, AH, lounge, ('terracotta',)), (4, AH, sidelamp, ()),
+        (5, AH + 2, plant, ()), (0, AH + 2, plant, ()),
+    ]
+    P_A = [(3.5, 2.35, 'margaret'), (0.55, 1.6, 'lou'), (7.5, 1.6, 'ruth'), (9.6, 1.7, 'frank'), (6.4, 4.4, 'hensley'), (7.2, 4.9, 'teddy'),
+           (5.2, 5.6, 'nick'), (10.6, 4.5, 'arthur'), (3.0, 4.6, 'dee')]
+    P_B = [(2.6, AH + 2.0, 'pruitt')]
+    seq = [(i + j + .5, 0, (i, j, fn, a, 0)) for i, j, fn, a in A] + [(i + j + .5, 0, (i, j, fn, a, step)) for i, j, fn, a in B]
+    seq += [(x + y, 1, (x, y, who, 0)) for x, y, who in P_A] + [(x + y, 1, (x, y, who, step)) for x, y, who in P_B]
+    for _, kind, it in sorted(seq, key=lambda q: (q[0], q[1])):
+        if kind == 0:
+            i, j, fn, a, dr = it
+            small = fn in (stool, coatrack, floorlamp, plant, tulip, sidelamp)
+            shd = None if fn is rail else (i + .3, j + .3, .4, .4) if small else (i + .08, j + .08, .84, .84)
+            r = c.obj(fn, i, j, *a, shadow=shd, drop=dr)
+            if fn in (floorlamp, sidelamp): lights.append(((r[0], r[1] + dr), 130 * K, (1.0, .78, .42), 1.0))
+            if fn is drafting: lights.append((r, 70 * K, (1.0, .82, .5), .7))
+        else:
+            x, y, who, dr = it
+            c.obj(lambda L: person(L, *L.S(x, y), LOOK[who]), shadow=(x - .18, y - .18, .36, .36), drop=dr)
+    for y in (AH + .6, AH + 2.4):
+        r = c.obj(sconce, y, WALL * .62 - step); lights.append((r, 90 * K, (1.0, .8, .45), .8))
+    r = c.obj(sconce, 4.0, WALL * .62); lights.append((r, 80 * K, (1.0, .8, .45), .7))
+    lights.append((c.S(4, 3.5, P(40)), 160 * K, (1.0, .85, .55), .55))  # the reception desk under a ceiling light
+    return light(c, lights, VOID)
+def bookcase_r(c, i, j):  # a bookcase against the back wall, facing the room
+    hgt = P(64); sh_ = hgt // 3
+    def shelves(a, z):
+        u = a / .9
+        if u < .06 or u > .94 or z % sh_ == 0 or z >= hgt - 1: return 'walnut'
+        k = math.floor(u * 9 + (z // sh_) * 2.3)
+        if z % sh_ > sh_ * (.6 + .3 * h(k, z // sh_)): return 'tobacco'
+        return ['terracotta', 'olive', 'navy', 'mustard_d', 'teal', 'linen'][int(h(k, z // sh_, 3) * 6)]
+    c.box(i + .05, j + .04, .9, .36, 0, hgt, 'walnut_l', shelves, 'walnut')
 
 # --- output ----------------------------------------------------------------------
 FONT = ImageFont.load_default()
@@ -488,26 +621,9 @@ def lineup(scale):
     return out
 
 if __name__ == '__main__':
-    shots = []
-    for cell, zoom in ((56, 3),):
-        set_scale(cell)
-        day, eve, lu = office(False), office(True), lineup(cell)
-        for im, name in ((day, 'day'), (eve, 'evening'), (lu, 'kit')):
-            im.save(OUT / f'office{cell}-{name}.png')
-            im.resize((im.width * zoom, im.height * zoom), Image.NEAREST).save(OUT / f'office{cell}-{name}@{zoom}x.png')
-        shots.append((cell, zoom, day, eve, lu))
-    raise SystemExit
-    rows = []
-    for cell, zoom, day, eve, lu in shots:
-        z = 2 if cell == 40 else 2.5
-        r = [im.resize((int(im.width * z), int(im.height * z)), Image.NEAREST) for im in (day, eve)]
-        k = lu.resize((int(lu.width * z), int(lu.height * z)), Image.NEAREST)
-        rows.append((cell, r, k))
-    Wd = max(r[0].width + r[1].width + 30 for _, r, _ in rows)
-    Ht = sum(r[0].height + k.height + 60 for _, r, k in rows)
-    sheet = Image.new('RGB', (Wd + 40, Ht + 30), col('cream')); y = 10
-    for cell, r, k in rows:
-        label(sheet, 20, y, f'CELL {cell}x{cell // 2}: walls {3 * cell // 2} px, people {round(44 * cell / 64)} px  (shown at {2 if cell == 40 else 2.5}x)', 'terracotta_d'); y += 18
-        sheet.paste(r[0], (20, y)); sheet.paste(r[1], (40 + r[0].width, y)); y += r[0].height + 8
-        sheet.paste(k, (20, y)); y += k.height + 30
-    sheet.save(OUT / 'concept.png')
+    set_scale(56)
+    for ev, n in ((False, 'day'), (True, 'evening')):
+        im = floor21(ev); im.save(OUT / f'floor21-{n}.png')
+        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(OUT / f'floor21-{n}@2x.png')
+        im = office(ev); im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(OUT / f'office56-{n}@3x.png')
+    lu = lineup(56); lu.resize((lu.width * 3, lu.height * 3), Image.NEAREST).save(OUT / 'office56-kit@3x.png')
