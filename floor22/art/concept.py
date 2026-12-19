@@ -281,9 +281,9 @@ def person_small(s, cx, fy, L):
     R, Pt = s.rect, s.put
     Hh = round(44 * K)
     skin, hair, suit = col(L['skin']), col(L['hair']), col(L['suit'])
-    bw = max(5, round(Hh * .28)) | 0; bw += bw % 2  # even body width
-    hw = bw - 2                                      # head width
-    leg = round(Hh * .36); tor = round(Hh * .33); hd = max(4, round(Hh * .2))
+    bw = max(5, round(Hh * .3)) | 0; bw += bw % 2  # even body width
+    hw = bw                                      # head width
+    leg = round(Hh * .3); tor = round(Hh * .3); hd = max(4, round(Hh * .3))  # big head, as in the 56 px figures
     x0 = cx - bw // 2
     ytor = fy - leg - tor; yhd = ytor - 1 - hd
     if 'skirt' in L:
@@ -621,9 +621,8 @@ def lineup(scale):
     return out
 
 if __name__ == '__main__':
-    set_scale(56)
+    set_scale(40)
     for ev, n in ((False, 'day'), (True, 'evening')):
-        im = floor21(ev); im.save(OUT / f'floor21-{n}.png')
-        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(OUT / f'floor21-{n}@2x.png')
-        im = office(ev); im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(OUT / f'office56-{n}@3x.png')
-    lu = lineup(56); lu.resize((lu.width * 3, lu.height * 3), Image.NEAREST).save(OUT / 'office56-kit@3x.png')
+        im = floor21(ev); im.save(OUT / f'floor21-40-{n}.png')
+        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(OUT / f'floor21-40-{n}@2x.png')
+    lu = lineup(40); lu.resize((lu.width * 3, lu.height * 3), Image.NEAREST).save(OUT / 'kit40@3x.png')
