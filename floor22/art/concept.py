@@ -232,6 +232,64 @@ LOOK = {
  'hattie':  dict(suit='c98a9a', skirt='c98a9a', skin='f0ccb0', hair='d6d0c6', style='bun'),
 }
 def person(s, cx, fy, L):
+    return person_r(s, cx, fy, L)
+def person_r(s, cx, fy, L):
+    """Proportions measured off a 1:1 classic hotel-game banner: head (with hair) about a third,
+    torso a third, legs a third; 46 px tall on a 64x32 cell, head 11 px wide, torso 13."""
+    R, Pt = s.rect, s.put
+    Hh = round(46 * K)
+    u = lambda f: max(1, round(Hh * f))
+    skin, hair, suit = col(L['skin']), col(L['hair']), col(L['suit'])
+    sd, kd = sh(suit, .74), sh(skin, .84)
+    shoe, leg, tor, hd, hr = u(.04), u(.30), u(.35), u(.25), u(.07)
+    bw = u(.28); hw = u(.24)
+    x0, hx = cx - bw // 2, cx - hw // 2
+    yl = fy - shoe - leg; yt = yl - tor; yh = yt - hd
+    # legs
+    if 'skirt' in L:
+        sk = col(L['skirt']); ks = leg * 6 // 10
+        R(x0, yl, bw, ks, sk); R(x0 + bw // 2, yl, bw - bw // 2, ks, sh(sk, .78))
+        R(x0 + 1, yl + ks, max(1, bw // 3), leg - ks, skin); R(x0 + bw - 1 - max(1, bw // 3), yl + ks, max(1, bw // 3), leg - ks, kd)
+    else:
+        tr = col(L.get('trousers', L['suit'])); g = 1 if bw >= 8 else 0
+        R(x0, yl, bw // 2, leg, tr); R(x0 + bw // 2 + g, yl, bw - bw // 2 - g, leg, sh(tr, .74))
+    R(x0 - (1 if bw > 9 else 0), fy - shoe, bw // 2, shoe, 'ink'); R(x0 + bw // 2 + 1, fy - shoe, bw - bw // 2, shoe, 'ink')
+    # torso, a little wider at the shoulders
+    R(x0, yt, bw, tor, suit); R(x0 + bw // 2 + 1, yt, bw - bw // 2 - 1, tor, sd); R(x0, yt, 1, tor, sh(suit, 1.12))
+    R(x0, yl - 1, bw, 1, sh(suit, .6))
+    mid = cx - 1
+    if L.get('turtle'): R(mid, yt, 2, tor - 1, col(L['turtle']))
+    elif 'tie' in L:
+        R(mid - (1 if bw > 10 else 0), yt, 2 + (2 if bw > 10 else 0), max(2, tor // 3), 'linen'); R(mid, yt + 1, max(1, bw // 8), max(2, tor * 2 // 3), col(L['tie']))
+    elif 'skirt' in L: R(mid, yt, 2, max(1, tor // 6), 'linen')
+    elif L.get('style') == 'cap':
+        for k in range(3): Pt(cx - 2, yt + 2 + k * max(2, tor // 4), 'brass'); Pt(cx + 1, yt + 2 + k * max(2, tor // 4), 'brass')
+    # arms hang the length of the torso, hands at the hips
+    aw = 2 if Hh >= 40 else 1; ah = tor - max(1, tor // 6)
+    R(x0 - aw, yt + 1, aw, ah, sh(suit, 1.04)); R(x0 + bw, yt + 1, aw, ah, sh(suit, .62))
+    R(x0 - aw, yt + 1 + ah, aw, max(1, aw), skin); R(x0 + bw, yt + 1 + ah, aw, max(1, aw), kd)
+    # neck and head
+    R(cx - 1, yt - 1, 2, 1, kd)
+    R(hx, yh, hw, hd - 1, skin); R(hx + hw - max(1, hw // 4), yh + 1, max(1, hw // 4), hd - 2, kd)
+    if hw >= 9: R(hx - 1, yh + hd // 3, 1, hd // 3, skin)
+    ey = yh + hd // 2; eh = 2 if Hh >= 40 else 1
+    if L.get('glasses'):
+        R(hx + 1, ey - 1, hw - 2, 1, 'ink'); R(hx + 1, ey, 1, eh, 'ink'); R(hx + hw // 2 + 1, ey, 1, eh, 'ink'); R(hx + hw - 2, ey, 1, eh, 'ink')
+    R(hx + max(1, hw // 4), ey, 1, eh, 'ink'); R(hx + hw - 1 - max(2, hw // 3), ey, 1, eh, 'ink')
+    if Hh >= 40: R(hx + hw // 2 - 1, ey + 3, 2, 1, sh(skin, .7))
+    # hair
+    st = L['style']; hd2 = sh(hair, .78); top = yh - hr
+    if st == 'bald':
+        R(hx, yh + 1, 1, hd // 2, hair); R(hx + hw - 1, yh + 1, 1, hd // 2, hd2)
+    elif st == 'cap':
+        R(hx - 1, top - 1, hw + 2, hr + 2, suit); R(hx + hw // 2, top - 1, hw - hw // 2 + 1, hr + 2, sd); R(hx - 1, yh + 1, hw + 2, 1, 'brass'); R(hx - 2, yh + 2, hw // 2 + 2, 1, 'ink')
+    else:
+        R(hx - 1, top, hw + 2, hr + 1, hair); R(hx + hw // 2 + 1, top, hw - hw // 2, hr + 1, hd2)
+        if st == 'bun': R(cx - 2, top - u(.06), 4, u(.06), hair)
+        if st == 'bouffant': R(hx - 1, top - u(.05), hw + 2, u(.05), hair); R(hx - 2, yh, 2, hd * 2 // 3, hair); R(hx + hw, yh, 2, hd * 2 // 3, hd2)
+        if st == 'bob': R(hx - 1, yh, 2, hd * 2 // 3, hair); R(hx + hw - 1, yh, 2, hd * 2 // 3, hd2)
+        if st == 'short': R(hx, yh + 1, 1, max(1, hd // 4), hair)
+def _person_old(s, cx, fy, L):
     if K >= .8: return person_big(s, cx, fy, L)
     return person_small(s, cx, fy, L)
 def person_big(s, cx, fy, L):
@@ -613,16 +671,16 @@ def lineup(scale):
         c.ox = n * cw + cw // 2
         c.floor(0, 0, 1, 1, lambda x, y: 'plaster_d' if min(x, y, 1 - x, 1 - y) < PX() * 2 else 'plaster')
         c.obj(fn, 0, 0, shadow=(.1, .1, .8, .8))
-    p = Canvas(len(LOOK) * (cw // 2 + 4), round(44 * K) + 14, 0, 0)
-    for n, L in enumerate(LOOK.values()): person(p, n * (cw // 2 + 4) + cw // 4 + 2, round(44 * K) + 11, L)
+    p = Canvas(len(LOOK) * (cw // 2 + 4), round(46 * K) + 16, 0, 0)
+    for n, L in enumerate(LOOK.values()): person(p, n * (cw // 2 + 4) + cw // 4 + 2, round(46 * K) + 12, L)
     outline(p.im)
     out = Image.new('RGB', (max(c.w, p.w), c.h + p.h + 4), col('cream'))
     out.paste(c.im, (0, 0), c.im); out.paste(p.im, (0, c.h + 4), p.im)
     return out
 
 if __name__ == '__main__':
-    set_scale(40)
-    for ev, n in ((False, 'day'), (True, 'evening')):
-        im = floor21(ev); im.save(OUT / f'floor21-40-{n}.png')
-        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(OUT / f'floor21-40-{n}@2x.png')
-    lu = lineup(40); lu.resize((lu.width * 3, lu.height * 3), Image.NEAREST).save(OUT / 'kit40@3x.png')
+    for cell in (64, 40):
+        set_scale(cell)
+        for ev, n in ((False, 'day'), (True, 'evening')):
+            im = floor21(ev); im.save(OUT / f'floor21-{cell}-{n}.png')
+        lineup(cell).save(OUT / f'kit{cell}.png')
