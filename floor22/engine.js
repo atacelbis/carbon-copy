@@ -49,7 +49,8 @@ const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v))
 const hash=n=>{n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);return (n^(n>>>15))>>>0}
 const fmt=(s,v)=>s.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m)
 const short=id=>N.NPCS[id].short
-const floorName=f=>f==='G'||f==='1'?'the lobby':f==='6'?'the sixth floor':'floor '+f
+const cap=s=>s[0].toUpperCase()+s.slice(1)
+const floorName=f=>f==='G'||f==='1'?'the lobby':f==='6'?'the sixth floor':f==='20'?'floor 20, the computer':'floor '+f
 const surname=id=>N.NPCS[id].name.split(' ').pop()
 const clock=t=>{t=((t%1440)+1440)%1440;const h=Math.floor(t/60),m=t%60,h12=h%12||12;return h12+'.'+String(m).padStart(2,'0')+(h<12?' am':' pm')}
 const phase=t=>t<660?'morning':t<1020?'day':t<1260?'evening':'night'
@@ -62,8 +63,8 @@ function dateText(G){
  return W.DAYS[G.weekday]+' '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear()
 }
 function vars(G,id){
- const v={acct:G.week.acct,name:'Hale'}
- const h=G.results.horses;v.horse=h?h.opp:'Copy Boy'
+ const v={acct:G.week.acct,client:G.week.client||'the client',name:'Hale'}
+ const h=G.results.horses;v.horse=h?h.opp:'Plumb Line'
  const d=id&&N.NPCS[id];if(d&&d.team&&G.results[d.team])v.opp=G.results[d.team].opp
  if(d&&d.team)v.T=W.TEAMS[d.team].name
  return v
@@ -289,7 +290,7 @@ function newGame(seed){
   liftAt:{lift_ard:'6',lift_las:'G'},
   you:{energy:85,stress:20,home:60,money:42,paper:-1,coffee:0,drinks:0,hangover:0,homeAt:1080,wins:0,losses:0},
   npcs:{},flags:{},log:[],talk:null,approach:[],plans:[],events:[],results:{},
-  week:{n:0,acct:W.ACCOUNTS[0],copy:0,art:0,contrib:{},pitched:false,result:null},
+  week:{n:0,acct:W.ACCOUNTS[0][0],client:W.ACCOUNTS[0][1],copy:0,art:0,contrib:{},pitched:false,result:null},
   hidden:[],memId:0,history:[]}
  for(const id in N.NPCS){
   const d=N.NPCS[id],ties={}
@@ -327,13 +328,15 @@ function startDay(G){
   let tot=pool.reduce((s,e)=>s+(used.has(e.id)?0:e.w),0),r=rand(G)*tot
   for(const e of pool){if(used.has(e.id))continue;r-=e.w;if(r<=0){used.add(e.id);applyEvent(G,e);break}}
  }
+ if(G.week.calc!=null&&G.week.calc<G.day&&!G.week.calcDone){G.week.calcDone=true;G.week.copy=clamp(G.week.copy+15);G.morning=(G.morning||[]).concat(['The 704 printout for '+G.week.acct+' is on your desk: four inches of fanfold, and the frame checks out.'])}
  consequences(G)
  buildSchedules(G)
  planDay(G)
  placeAll(G)
  G.approach=G.approach.filter(a=>G.day-a.day<3)
  narr(G,dateText(G)+'. '+clock(G.t)+'.')
- if(G.day===0)narr(G,'Your first week as a copywriter with an office of your own at Pruitt, Hensley & Dane, 480 Madison Avenue. The account this week is '+G.week.acct+'. The pitch is Friday at three, on 22.')
+ if(G.morning){for(const m of G.morning)narr(G,m);G.morning=null}
+ if(G.day===0)narr(G,'Your first week as a project architect with an office of your own at Pruitt, Hensley & Dane, Architects, 112 East 46th Street. This week\'s job is '+G.week.acct+'. The client presentation is Friday at three, on 22. The IBM 704 on 20 will check your structural sums overnight.')
 }
 // Choices come back the next morning.
 function consequences(G){
@@ -418,8 +421,8 @@ function nightSummary(G,o){
  else if(o.bed>1380)notes.push('You got in late. Mrs Greene\'s light was still on.')
  else if(o.homeAt<1110)notes.push('You were home before dark.')
  if(o.drank)notes.push('You\'ll feel those drinks in the morning.')
- if(G.weekday===4&&G.week.result)notes.push(`${G.week.acct}: the account was ${G.week.result}.`)
- if(G.flags.missedPitch===G.day)notes.push('You missed the pitch.')
+ if(G.weekday===4&&G.week.result)notes.push(`${cap(G.week.acct)}: ${G.week.result==='won'?'the client signed':'the client went elsewhere'}.`)
+ if(G.flags.missedPitch===G.day)notes.push('You missed the presentation.')
  if(G.weekday===4)notes.push('Rent is due on Fridays.')
  const ledger=T.ledger.reduce((m,[k,v])=>{const e=m.find(x=>x[0]===k);if(e){e[1]+=v;e[2]++}else m.push([k,v,1]);return m},[])
  return {date:dateText(G),bedtime:clock(o.bed),ledger,start:T.money,end:y.money,talks,
@@ -436,7 +439,7 @@ function nextMorning(G){
 function weekSummary(G){
  const w=G.week
  narr(G,'Friday night. The week is over.')
- if(w.result)narr(G,w.acct+': '+(w.result==='won'?'the account was won.':'the account was lost.'))
+ if(w.result)narr(G,cap(w.acct)+': '+(w.result==='won'?'the client signed.':'the client went elsewhere.'))
  for(const id of OFFICE)if(G.flags['leaving_'+id]===true)narr(G,N.NPCS[id].name+' handed in their notice this afternoon.')
  narr(G,'How will you spend the weekend?')
 }
@@ -449,12 +452,12 @@ function weekend(G,choice){
   for(const o in G.npcs)if(o!==id&&G.npcs[o].ties[id].liking>50)change(G.npcs[o],{val:-20})}
  const n=G.week.n+1
  G.history.push({...G.week})
- G.week={n,acct:W.ACCOUNTS[n%W.ACCOUNTS.length],copy:G.week.next||0,art:0,contrib:{},pitched:false,result:null}
+ G.week={n,acct:W.ACCOUNTS[n%W.ACCOUNTS.length][0],client:W.ACCOUNTS[n%W.ACCOUNTS.length][1],copy:G.week.next||0,art:0,contrib:{},pitched:false,result:null}
  for(const p of G.plans)if(p.type==='steal_credit')p.done=true
  G.mode='play';G.day+=3
  startDay(G)
  for(const id of OFFICE)if(G.flags['left_'+id]&&G.flags['left_'+id+'_told']!==true){G.flags['left_'+id+'_told']=true;narr(G,N.NPCS[id].name+' has gone. Their desk was cleared over the weekend.')}
- narr(G,'This week: '+G.week.acct+'. The pitch is Friday at three.')
+ narr(G,'This week: '+G.week.acct+'. The client presentation is Friday at three.')
 }
 
 // --- plans -----------------------------------------------------------------
@@ -581,7 +584,7 @@ function topics(G){
  }
  const steal=seenPlan(G,'steal_credit')
  if(id==='pruitt'&&steal&&!steal.countered)L.push({k:'warn',plan:steal,label:'Warn him about Friday'})
- if(id==='pruitt'&&G.flags.set_record)L.push({k:'record',label:'Set the record straight about the pitch'})
+ if(id==='pruitt'&&G.flags.set_record)L.push({k:'record',label:'Set the record straight about the presentation'})
  const mine=G.plans.find(p=>!p.done&&p.seen&&p.owner===id&&['steal_credit','badmouth'].includes(p.type))
  if(mine)L.push({k:'confront',plan:mine,label:'Tell them you know what they\'re up to'})
  L.push({k:'bye',label:'Say goodbye'})
@@ -614,8 +617,8 @@ function openTopic(G,tp){
  if(tp.k==='praise')opts=[{tone:'warm',text:'That was fine work. I mean it.',base:.6},{tone:'flatter',text:'You\'re the best in the building.',base:.2}]
  if(tp.k==='favor')opts=[{tone:'warm',text:fmt(d.favor.ask,v),base:.4},{tone:'blunt',text:'I need something from you. '+fmt(d.favor.ask,v),base:-.2}]
  if(tp.k==='personal'){say(G,fmt(tp.p.prompt,v),id);opts=tp.p.options}
- if(tp.k==='warn')opts=[{tone:'formal',text:'Sir, about Friday. The copy is mine, and Ruth\'s where it\'s hers.',base:.6},{tone:'blunt',text:'Someone means to take credit for my work on Friday.',base:.2}]
- if(tp.k==='record')opts=[{tone:'formal',text:'Sir, about the pitch. Those lines were mine.',base:.4},{tone:'blunt',text:'You were told a story on Friday. It wasn\'t true.',base:0}]
+ if(tp.k==='warn')opts=[{tone:'formal',text:'Sir, about Friday. The design is mine, and the details are Ruth\'s where they\'re hers.',base:.6},{tone:'blunt',text:'Someone means to take credit for my work on Friday.',base:.2}]
+ if(tp.k==='record')opts=[{tone:'formal',text:'Sir, about the presentation. That design was mine.',base:.4},{tone:'blunt',text:'You were told a story on Friday. It wasn\'t true.',base:0}]
  if(tp.k==='confront')opts=[{tone:'blunt',text:'I know what you\'re planning. Drop it.',base:0},{tone:'warm',text:'Whatever\'s going on, let\'s settle it between us.',base:.4}]
  if(tp.k==='vent'){
   T.stage='vent'
@@ -732,7 +735,7 @@ function gossipTo(G,id,out,tone){
  if(revealPlan(G,id))return
  const about=n.mem.filter(m=>m.via&&G.day-m.day<4).sort((a,b)=>Math.abs(b.w)-Math.abs(a.w))[0]
  if(about&&(tone==='blunt'||rand(G)<.6)){
-  const what={kind:'how nice you were to',rude:'how you spoke to',praised:'what you said about',badmouthed:'what you said about',credit_taken:'the credit you took from',credit_given:'how you credited',sided:'whose side you took against',late:'what time you got in',drunk:'how much you drank at Kerrigan\'s',lied:'what you told',betrayed:'what you did to',flattered:'how you buttered up',helped:'how you helped',blamed:'the pitch'}[about.kind]||'you'
+  const what={kind:'how nice you were to',rude:'how you spoke to',praised:'what you said about',badmouthed:'what you said about',credit_taken:'the credit you took from',credit_given:'how you credited',sided:'whose side you took against',late:'what time you got in',drunk:'how much you drank at Kerrigan\'s',lied:'what you told',betrayed:'what you did to',flattered:'how you buttered up',helped:'how you helped',blamed:'the presentation'}[about.kind]||'you'
   say(G,`${short(about.via)} was telling me about ${what}${about.target?' '+short(about.target):''}.`,id)
   return
  }
@@ -772,21 +775,21 @@ function pitchStart(G){
  w.pitched=true
  const pr=G.npcs.pruitt,s=w.copy*.55+w.art*.45+rand(G)*25+attitude(G,pr)/8-(w.art<10?10:0)
  w.result=s>=60?'won':'lost'
- narr(G,`Three o'clock. The ${w.acct} people sit along one side of the walnut table. Pruitt at the head, Hensley pacing, Teddy holding the easel steady.`)
- narr(G,w.art<10?'The boards are rough pencil sketches. You see the client notice.':w.art<40?'Arthur\'s boards are decent, if hurried.':'Arthur\'s boards are beautiful. The client leans forward.')
- narr(G,w.copy<30?'The copy is thin, and you know it.':w.copy<70?'The copy holds up.':'The copy sings. Someone at the table laughs in the right place.')
- narr(G,w.result==='won'?'The client\'s man puts his pen down. "Gentlemen, I think we have an agency."':'The client\'s man thanks everyone very much for their time. Everyone knows what that means.')
+ narr(G,`Three o'clock. The ${w.client} people sit along one side of the walnut table. Pruitt at the head, Hensley pacing, Teddy holding the easel steady.`)
+ narr(G,w.art<10?'There is no model, only a sketch on tracing paper. You see the client notice.':w.art<40?'The model is decent, if hurried.':'Arthur\'s model sits under the lamp like a jewel. The client leans in.')
+ narr(G,w.copy<30?'The drawings are thin, and you know it.':w.copy<70?'The drawings hold up.':'The drawings sing. The client\'s engineer nods at the sections.')
+ narr(G,w.result==='won'?'The client\'s man puts his pen down. "Gentlemen, I think we have an architect."':'The client\'s man thanks everyone very much for their time. Everyone knows what that means.')
  const mood=w.result==='won'?{val:18}:{val:-15}
  for(const id of OFFICE)change(G.npcs[id],mood)
- if(w.result==='won'){G.you.wins++;changeYou(G,{money:25,stress:-10},'Bonus: account won');change(G.npcs.hensley,{val:15});change(G.npcs.pruitt,{respect:4})}
+ if(w.result==='won'){G.you.wins++;changeYou(G,{money:25,stress:-10},'Bonus: the client signed');change(G.npcs.hensley,{val:15});change(G.npcs.pruitt,{respect:4})}
  else{G.you.losses++;changeYou(G,{stress:12});change(G.npcs.pruitt,{anger:20});if(attitude(G,G.npcs.hensley)<0)record(G,'blamed',null,1,true)}
  const steal=G.plans.find(p=>!p.done&&p.type==='steal_credit')
  G.talk={id:'pruitt',stage:'pitch',kind:'pitch'}
  if(steal&&!steal.countered&&G.npcs[steal.owner].loc==='conf'){
   G.talk.steal=steal
-  say(G,steal.owner==='frank'?'Glad the headline landed. Took me all week, that one.':'My boys worked day and night on that copy. Didn\'t you, Teddy?',steal.owner)
+  say(G,steal.owner==='frank'?'Glad the elevations landed. Took me all week, those.':'My boys worked day and night on those drawings. Didn\'t you, Teddy?',steal.owner)
   narr(G,'Every head turns to '+short(steal.owner)+'. It was your work.')
-  G.talk.opts=[{k:'letgo',text:'(Say nothing.)'},{k:'correct',text:'"Actually, those are my lines. Some of them are Ruth\'s."'},{k:'later',text:'(Smile. Deal with it afterwards.)'}]
+  G.talk.opts=[{k:'letgo',text:'(Say nothing.)'},{k:'correct',text:'"Actually, that\'s my design. Some of the details are Ruth\'s."'},{k:'later',text:'(Smile. Deal with it afterwards.)'}]
   return
  }
  if(steal&&steal.countered)narr(G,`${short(steal.owner)} opens his mouth, catches Pruitt's eye, and closes it again.`)
@@ -794,11 +797,11 @@ function pitchStart(G){
 }
 function creditOpts(G){
  const c=G.week.contrib,T=G.talk
- narr(G,'Pruitt turns to you. "Hale. Your account. Who do we thank?"')
+ narr(G,'Pruitt turns to you. "Hale. Your job. Who do we thank?"')
  T.opts=[]
- if(c.ruth)T.opts.push({k:'ruth',text:'"The body copy is Ruth Feldman\'s. She should take a bow."'})
- if(c.arthur)T.opts.push({k:'arthur',text:'"Arthur\'s boards carried it."'})
- if(c.frank)T.opts.push({k:'frank',text:'"Frank gave me the headline."'})
+ if(c.ruth)T.opts.push({k:'ruth',text:'"The details are Ruth Feldman\'s. She should take a bow."'})
+ if(c.arthur)T.opts.push({k:'arthur',text:'"Arthur\'s model carried it."'})
+ if(c.frank)T.opts.push({k:'frank',text:'"Frank drew the elevations."'})
  T.opts.push({k:'team',text:'"It was the whole team."'},{k:'self',text:'"Thank you. I\'m proud of this one."'})
 }
 function pitchChoice(G,o){
@@ -845,7 +848,7 @@ function pitchAbsent(G){
  if(w.result==='won')G.you.wins++;else G.you.losses++
  for(const id of OFFICE)change(G.npcs[id],w.result==='won'?{val:12}:{val:-15})
  G.flags.missedPitch=G.day
- narr(G,'Somewhere above you, the pitch went ahead without you.')
+ narr(G,'Somewhere above you, the presentation went ahead without you.')
 }
 
 // --- doing things ----------------------------------------------------------
@@ -876,12 +879,13 @@ function actions(G){
    go.push({k:'lift',L:e,f,label:`Take ${e==='lift_las'?'Car 3':'the lift'} ${down?'down':'up'} to ${floorName(f)}`,g:'go'})
   }
  }
- if(P.travel){go.push({k:'subway',to:P.travel,label:'Take the IRT '+(P.travel==='mad49'?'downtown to Madison Avenue':'uptown to West 86th Street')+' (30 min, 15¢)',g:'go'});go.push({k:'taxi',to:P.travel,label:'Take a taxi (20 min, $1.40)',g:'go'})}
+ if(P.travel){go.push({k:'subway',to:P.travel,label:'Take the IRT '+(P.travel==='mad49'?'and the shuttle to Grand Central':'uptown to West 86th Street')+' (30 min, 15¢)',g:'go'});go.push({k:'taxi',to:P.travel,label:'Take a taxi (20 min, $1.40)',g:'go'})}
  if(G.place==='mad49'&&G.weekday===3&&G.t>=1170&&G.flags.five_spot!=null&&!G.flags.five_spot_went)go.push({k:'fivespot',label:'Take a cab down to the Five Spot to meet Arthur ($1.40)',g:'go'})
  if(P.stand&&G.you.paper!==G.day)doo.push({k:'paper',label:'Buy the Times (5¢)'})
  if(G.you.paper===G.day)doo.push({k:'read',label:'Read the paper'})
- if(P.desk&&G.weekday<5){doo.push({k:'work',label:`Work on the ${G.week.acct} copy (1 hour)`});doo.push({k:'layout',label:'Rough out layouts yourself (1 hour)'})}
+ if(P.desk&&G.weekday<5){doo.push({k:'work',label:`Work on the drawings for ${G.week.acct} (1 hour)`});doo.push({k:'layout',label:'Knock up a rough model yourself (1 hour)'})}
  if(P.coffee)doo.push({k:'coffee',label:'Get a coffee'})
+ if(P.machine&&G.weekday<5){if(!G.week.calc)doo.push({k:'calc',label:`Hand in the structural calculations for ${G.week.acct} (printout tomorrow)`});doo.push({k:'watch',label:'Watch the tape units for a while'})}
  if(G.place==='kerrigans'){doo.push({k:'drink',label:'Have a drink (60¢)'});doo.push({k:'eat',label:'Have the chop and a beer (95¢)'})}
  if(G.place==='apt'){
   if(G.t<660&&!G.flags['ate'+G.day])doo.push({k:'breakfast',label:'Make breakfast'})
@@ -940,10 +944,10 @@ function act(G,i){
  if(a.k==='work'){
   const gain=Math.round(8+y.energy/12-y.stress/25)
   G.week.copy=clamp(G.week.copy+gain);changeYou(G,{energy:-10,stress:5});pass(G,60)
-  narr(G,G.week.copy<30?'You fill a page, then cross most of it out.':G.week.copy<70?'The copy is taking shape.':'It\'s good. You read it twice to make sure.')
+  narr(G,G.week.copy<30?'You draw a line, then erase most of it.':G.week.copy<70?'The drawings are taking shape.':'It\'s good. You step back from the table to make sure.')
   return
  }
- if(a.k==='layout'){G.week.art=clamp(G.week.art+6);changeYou(G,{energy:-8,stress:3});pass(G,60);narr(G,'Your layouts look like an engineer drew them. Because one did.');return}
+ if(a.k==='layout'){G.week.art=clamp(G.week.art+6);changeYou(G,{energy:-8,stress:3});pass(G,60);narr(G,'Your model looks like an engineer built it. Arthur would wince.');return}
  if(a.k==='coffee'){
   if(G.flags.no_coffee){narr(G,'The Silex is cold and has a note taped to it.');return}
   y.coffee++;changeYou(G,{energy:Math.max(2,14-y.coffee*4)});pass(G,10);narr(G,'Coffee, the colour of a filing cabinet.');return
@@ -959,6 +963,8 @@ function act(G,i){
  if(a.k==='dinner'){changeYou(G,{energy:10,home:6,stress:-4});pass(G,45);narr(G,'Eggs, toast, a tin of soup. A feast for one.');return}
  if(a.k==='radio'){changeYou(G,{stress:-8,home:3});pass(G,30);narr(G,'WQXR plays something by Brahms. Then a man tells you about cigarettes.');return}
  if(a.k==='sleep'){goToBed(G);return}
+ if(a.k==='calc'){G.week.calc=G.day;changeYou(G,{energy:-4});pass(G,20);narr(G,'The keypunch operators turn your figures into a tray of cards. The operator slots them into tonight\'s run, between a bridge for the Port Authority and somebody\'s payroll.');return}
+ if(a.k==='watch'){changeYou(G,{stress:-5});pass(G,15);narr(G,'The reels twitch, pause, spin, pause. The console lights flicker in patterns only the operator pretends to understand. It is oddly calming.');return}
  if(a.k==='fivespot'){
   G.flags.five_spot_went=true;changeYou(G,{money:-1.4,stress:-12,energy:-15,home:-6},'Cab to the Five Spot')
   change(G.npcs.arthur,{liking:12,trust:10,val:20})
@@ -995,11 +1001,11 @@ function view(G){
 function whereText(pl){
  const P=W.PLACES[pl]
  if(P.area==='ardmore')return pl==='lobby_ard'?'The Ardmore, West 86th Street · ground floor':'The Ardmore, West 86th Street · sixth floor'
- if(P.area==='agency')return 'Pruitt, Hensley & Dane, Lassiter Building · floor '+P.floor
- if(pl==='lobby_las')return 'The Lassiter Building, 480 Madison Avenue · ground floor'
+ if(P.area==='agency')return 'Pruitt, Hensley & Dane, Architects · the Lassiter Building, floor '+P.floor
+ if(pl==='lobby_las')return 'The Lassiter Building, 112 East 46th Street · ground floor'
  if(pl==='lift_las')return 'The Lassiter Building · in the lift'
  if(pl==='w86')return 'Upper West Side, outside your building'
- return 'Midtown, outside the office'
+ return 'Midtown, by Grand Central'
 }
 // Your notebook: impressions, not numbers. The less someone trusts you, the
 // less you can read them.
@@ -1009,11 +1015,11 @@ function notebook(G){
   const n=G.npcs[id],d=N.NPCS[id];if(!n.met)continue
   const noise=((hash(G.day*31+id.length*7+id.charCodeAt(0))%100)/100-.5)*(70-n.feel.trust*.5)
   const a=attitude(G,n)+noise
-  const word=G.flags['left_'+id]?'has left the agency':a>55?'thinks highly of you':a>20?'seems to like you':a>-20?'is hard to read':a>-50?'is cool towards you':'has something against you'
+  const word=G.flags['left_'+id]?'has left the firm':a>55?'thinks highly of you':a>20?'seems to like you':a>-20?'is hard to read':a>-50?'is cool towards you':'has something against you'
   lines.push(`${d.name}, ${d.role.toLowerCase()}: ${word}.`)
  }
  const notes=[]
- if(G.flags.promise_ruth!=null)notes.push('You promised Ruth her name on her copy.')
+ if(G.flags.promise_ruth!=null)notes.push('You promised Ruth her initials on her drawings.')
  if(G.flags.pact_frank!=null)notes.push('You shook hands with Frank on keeping it clean.')
  if(G.flags.sided_roy!=null)notes.push('You told Roy he should have the corner office.')
  if(G.flags.ally_hensley!=null)notes.push('You threw in with Roy Hensley.')
@@ -1023,8 +1029,8 @@ function notebook(G){
  if(G.flags.five_spot!=null)notes.push('Arthur is expecting you at the Five Spot on Thursday.')
  for(const p of G.plans)if(p.seen&&!p.done)notes.push(`Rumour: ${hintText(p,'any')}`)
  const w=G.week
- notes.push(`${w.acct}: copy ${w.copy<30?'thin':w.copy<70?'coming along':'strong'}, boards ${w.art<10?'none yet':w.art<40?'rough':'good'}.`)
- notes.push(`Pitches won ${G.you.wins}, lost ${G.you.losses}.`)
+ notes.push(`${cap(w.acct)}: drawings ${w.copy<30?'thin':w.copy<70?'coming along':'strong'}, model ${w.art<10?'none yet':w.art<40?'rough':'good'}.`)
+ notes.push(`Presentations won ${G.you.wins}, lost ${G.you.losses}.`)
  return {people:lines,notes}
 }
 // Everything hidden, for testing and for the curious.

@@ -1,9 +1,11 @@
 // Floor 22: places, the calendar, world events and work.
 (function(root){
 
-// The Lassiter Building, 480 Madison Avenue at 49th. Pruitt, Hensley & Dane
-// rent the 21st and 22nd floors. You live on the sixth floor of the Ardmore,
-// West 86th Street. The IRT runs between them.
+// The Lassiter Building, 112 East 46th Street, off Park Avenue, a block from
+// Grand Central. Pruitt, Hensley & Dane, Architects, rent floors 20 to 22:
+// the IBM 704 and its keypunches on 20, the drafting floor on 21, the
+// partners on 22. You live on the sixth floor of the Ardmore, West 86th
+// Street. The IRT and the shuttle run between them.
 const PLACES={
  // Home
  apt:{name:'Your apartment, 6C',area:'ardmore',exits:['hall6'],
@@ -17,34 +19,39 @@ const PLACES={
  w86:{name:'West 86th Street',area:'street',exits:['lobby_ard'],travel:'mad49',stand:true,
   desc:{morning:'Doormen hosing the pavement. The IRT entrance breathes warm air at Broadway.',day:'Prams, delivery boys and a man selling chestnuts.',evening:'Lit windows stacked up like ledgers. Someone is practising the trumpet.',night:'Quiet, wet, and amber under the streetlamps.'}},
  // Midtown
- mad49:{name:'Madison Avenue at 49th',area:'street',exits:['lobby_las','kerrigans'],travel:'w86',stand:true,
-  desc:{morning:'Hats, briefcases and taxis, all going the same direction at speed.',day:'The lunch crowd moves in waves between the delicatessens.',evening:'The office lights go out floor by floor. Kerrigan\'s has its door propped open.',night:'A few taxis and a man in a tuxedo looking for one of them.'}},
+ mad49:{name:'East 46th Street, off Park Avenue',area:'street',exits:['lobby_las','kerrigans'],travel:'w86',stand:true,
+  desc:{morning:'Hats, briefcases and taxis. At the end of the block, Grand Central breathes steam, and the new glass towers on Park Avenue catch the sun.',day:'The lunch crowd moves in waves between the delicatessens and the Biltmore. Somewhere a riveter is putting up another office building.',evening:'The office lights go out floor by floor. Kerrigan\'s has its door propped open.',night:'A few taxis and a man in a tuxedo looking for one of them.'}},
  kerrigans:{name:'Kerrigan\'s Bar & Grill',area:'midtown',exits:['mad49'],
   desc:{any:'Dark wood, a long mirror, a television nobody watches showing the fights. The barman knows everyone\'s drink, which is the problem.'}},
  lobby_las:{name:'The Lassiter Building lobby',area:'lassiter',exits:['mad49','lift_las'],
-  desc:{any:'Travertine, a gilded directory board, and a clock that is always exactly right. PRUITT, HENSLEY & DANE: 21-22.'}},
- lift_las:{name:'Car 3, Lassiter Building',area:'lassiter',lift:{floors:{G:'lobby_las','21':'recep21','22':'recep22'}},
+  desc:{any:'Travertine, a gilded directory board, and a clock that is always exactly right. PRUITT, HENSLEY & DANE, ARCHITECTS: 20-22.'}},
+ lift_las:{name:'Car 3, Lassiter Building',area:'lassiter',lift:{floors:{G:'lobby_las','20':'keypunch','21':'recep21','22':'recep22'}},
   desc:{any:'Walnut panels, a brass gate, a little folding seat for the operator, and a dial whose needle sweeps the floors like a slow clock.'}},
+ // 20: the computing floor
+ keypunch:{name:'The keypunch room',area:'agency',floor:20,exits:['lift_las','machine'],
+  desc:{any:'Eight IBM 026 keypunches clattering in a row, trays of cards, and a glass wall onto the machine room. The air already feels colder.'}},
+ machine:{name:'The 704 room',area:'agency',floor:20,exits:['keypunch'],machine:true,
+  desc:{any:'A raised floor, chilled air, the operator\'s console with its rows of lights, and eight tape units turning in jerks. The firm leases the IBM 704 for more than the partners admit, and sells its spare hours to engineers to help pay for it.'}},
  // 21: the working floor
  recep21:{name:'Reception, 21',area:'agency',floor:21,exits:['lift_las','typing','bullpen','pantry'],
-  desc:{any:'A teak counter, a receptionist\'s switchboard, two Saarinen chairs nobody sits in, and the agency name in brass: PRUITT, HENSLEY & DANE.'}},
+  desc:{any:'A teak counter, a receptionist\'s switchboard, two Saarinen chairs nobody sits in, and the firm\'s name in brass: PRUITT, HENSLEY & DANE, ARCHITECTS.'}},
  typing:{name:'The typing pool',area:'agency',floor:21,exits:['recep21'],
-  desc:{any:'Eighteen desks in three rows, eighteen Remingtons going at once. It sounds like rain on a tin roof.'}},
- bullpen:{name:'The copy bullpen',area:'agency',floor:21,exits:['recep21','outer','art'],
-  desc:{any:'Low partitions, overflowing ashtrays and a corkboard of rejected headlines. A sign: THINK. Someone has added: ABOUT WHAT?'}},
+  desc:{any:'Eighteen desks in three rows, eighteen Remingtons going at once: letters, specifications, contracts. It sounds like rain on a tin roof.'}},
+ bullpen:{name:'The drafting room',area:'agency',floor:21,exits:['recep21','outer','art'],
+  desc:{any:'Tilted drafting tables under fluorescent tubes, parallel rules, ashtrays, a stick file of blueprints that smell of ammonia. A sign: MEASURE TWICE. Someone has added: BILL THREE TIMES.'}},
  outer:{name:'Your outer office',area:'agency',floor:21,exits:['bullpen','office'],
   desc:{any:'Dee\'s desk, a spike of messages, a philodendron, and your door with your name on it, in letters slightly smaller than you\'d like.'}},
  office:{name:'Your office',area:'agency',floor:21,exits:['outer'],desk:true,
-  desc:{any:'A desk, a typewriter, a window onto the back of the Waldorf-Astoria. The account folder sits waiting.'}},
- art:{name:'The art department',area:'agency',floor:21,exits:['bullpen'],
-  desc:{any:'Drawing boards under north light, jars of brushes, the smell of rubber cement and turpentine.'}},
+  desc:{any:'A desk, a drafting table by the window, a view of the back of the Roosevelt Hotel. This week\'s roll of drawings sits waiting.'}},
+ art:{name:'The model shop',area:'agency',floor:21,exits:['bullpen'],
+  desc:{any:'Balsa, card, a bandsaw, jars of glue and brushes, and under the north light a half-finished model of a building no client has agreed to yet.'}},
  pantry:{name:'The pantry',area:'agency',floor:21,exits:['recep21'],coffee:true,
   desc:{any:'A Silex coffee maker, a water cooler, and a bulletin board with a softball sign-up sheet from June.'}},
  // 22: the partners' floor
  recep22:{name:'Reception, 22',area:'agency',floor:22,exits:['lift_las','conf','pruitt','hensley'],
-  desc:{any:'Deeper carpet. Quieter. A Calder print and an account man\'s desk by the window.'}},
+  desc:{any:'Deeper carpet. Quieter. A Calder print, framed photographs of the firm\'s buildings, and a client man\'s desk by the window.'}},
  conf:{name:'The conference room',area:'agency',floor:22,exits:['recep22'],
-  desc:{any:'A walnut table for fourteen, an easel, a silver water jug sweating on a tray, and a view of St Patrick\'s spires.'}},
+  desc:{any:'A walnut table for fourteen, an easel, a silver water jug sweating on a tray, and a view of the Chrysler Building. Every presentation in this room happens under its spire.'}},
  pruitt:{name:'Mr Pruitt\'s office',area:'agency',floor:22,exits:['recep22'],
   desc:{any:'The corner office. Leather, mahogany, a ship model, and a portrait of the founder who looks as though he is about to cut your salary.'}},
  hensley:{name:'Mr Hensley\'s office',area:'agency',floor:22,exits:['recep22'],
@@ -58,7 +65,7 @@ const SCHEDULE={
  dee:[[530,'outer'],[750,'pantry'],[795,'outer'],[1035,'gone']],
  margaret:[[510,'typing'],[720,'pantry'],[765,'typing'],[1065,'gone']],
  frank:[[560,'bullpen'],[660,'pantry'],[680,'bullpen'],[750,'kerrigans'],[840,'bullpen'],[960,'art'],[990,'bullpen'],[1050,'kerrigans'],[1200,'gone']],
- ruth:[[535,'bullpen'],[750,'pantry'],[780,'bullpen'],[1080,'gone']],
+ ruth:[[535,'bullpen'],[750,'pantry'],[780,'bullpen'],[960,'keypunch'],[990,'bullpen'],[1080,'gone']],
  arthur:[[585,'art'],[780,'kerrigans'],[840,'art'],[1110,'gone']],
  teddy:[[540,'recep22'],[630,'bullpen'],[660,'recep22'],[720,'gone'],[885,'recep22'],[960,'pantry'],[990,'recep22'],[1050,'kerrigans@134'],[1050,'gone@02'],[1140,'gone']],
  lou:[[450,'lift_las'],[1140,'gone']],
@@ -75,10 +82,11 @@ const TEAMS={
  princeton:{name:'Princeton',fans:['teddy'],days:[0],opps:['Penn','Harvard','Brown','Cornell','Colgate','Rutgers']},
  giants:{name:'the Giants',fans:['hensley','teddy'],days:[0],opps:['the Cardinals','the Eagles','the Browns','the Redskins','the Steelers','the Colts']},
  rangers:{name:'the Rangers',fans:['lou'],days:[0,3],opps:['Montreal','Toronto','Boston','Detroit','Chicago']},
- horses:{name:'Aqueduct',fans:['frank'],days:[0,1,2,3,4],opps:['Rosebud Lane','Sure Thing','Admiral Coffee','Little Duchess','Night Ledger','Copy Boy','Mister Pomade']}
+ horses:{name:'Aqueduct',fans:['frank'],days:[0,1,2,3,4],opps:['Rosebud Lane','Sure Thing','Admiral Coffee','Little Duchess','Night Ledger','Plumb Line','Mister Pomade']}
 }
 
-const ACCOUNTS=['Northway Airlines','Crestline Refrigerators','Belmont Soap','Paragon Hosiery','Atlas Tires','Bellwether Coffee','Monarch Typewriters','Harbor Savings Bank']
+// This week's job: one commission at a time, presented to the client on Friday.
+const ACCOUNTS=[['the Northway Airlines terminal','Northway Airlines'],['the Crestline headquarters','Crestline'],['the Harbor Savings Bank branch','Harbor Savings'],['the Westchester high school','the school board'],['the Bellwether Coffee plant','Bellwether Coffee'],['the Monarch Typewriter tower','Monarch Typewriter'],['the Atlas Tire showroom','Atlas Tire'],['the Riverside Houses','the Housing Authority']]
 
 // How each mood takes each tone. Added to the person's own taste.
 const MOODTONE={

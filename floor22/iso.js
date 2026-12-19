@@ -3,7 +3,7 @@
 (function(root){
 const M=root.F22MAPS
 const TW=16,TH=8 // half a tile, in pixels
-const LABEL={typing:'TYPING POOL',recep21:'RECEPTION',pantry:'PANTRY',office:'YOUR OFFICE',outer:'OUTER OFFICE',bullpen:'BULLPEN',art:'ART DEPT',pruitt:'MR PRUITT',recep22:'RECEPTION',hensley:'MR HENSLEY',conf:'CONFERENCE',hall6:'HALL',apt:'6C'}
+const LABEL={keypunch:'KEYPUNCH',machine:'IBM 704',typing:'TYPING POOL',recep21:'RECEPTION',pantry:'PANTRY',office:'YOUR OFFICE',outer:'OUTER OFFICE',bullpen:'DRAFTING ROOM',art:'MODEL SHOP',pruitt:'MR PRUITT',recep22:'RECEPTION',hensley:'MR HENSLEY',conf:'CONFERENCE',hall6:'HALL',apt:'6C'}
 const P=(x,y)=>[(x-y)*TW,(x+y)*TH]
 
 // --- walking -----------------------------------------------------------
@@ -36,7 +36,7 @@ function path(map,a,b){
  return [b]
 }
 function mapFor(G){
- if(G.place==='lift_las'){const f=G.liftAt.lift_las;return f==='21'?'f21':f==='22'?'f22':null}
+ if(G.place==='lift_las'){const f=G.liftAt.lift_las;return f==='20'?'f20':f==='21'?'f21':f==='22'?'f22':null}
  return M.PLACE_MAP[G.place]||null
 }
 // Where everyone should be on this map right now.
@@ -88,6 +88,12 @@ function box(c,f){
  if(f.thing==='switchboard'){c.fillStyle='#c9962d';for(let i=0;i<4;i++)c.fillRect(mx-6+i*4,t-2,2,2)}
  if(f.thing==='radio'){c.fillStyle='#c9962d';c.fillRect(mx-3,t-4,6,4)}
  if(f.thing==='barcart'){c.fillStyle='#e9e0c9';c.fillRect(mx-3,t-5,2,5);c.fillRect(mx+1,t-6,2,6)}
+ if(f.thing==='keypunch'){c.fillStyle='#e9e0c9';c.fillRect(mx-4,t-2,8,2);c.fillStyle='#2a2620';c.fillRect(mx-2,t-4,4,1)}
+ if(f.thing==='cards'){c.fillStyle='#f1e9d8';for(let i=0;i<3;i++)c.fillRect(mx-6+i*5,t-2,4,2)}
+ if(f.thing==='frame'){const [lx,ly]=P(f.x,f.y+f.h);for(let i=0;i<4;i++){c.fillStyle=(i+Math.floor(performance.now()/300))%3?'#c9962d':'#e8e0a0';c.fillRect(lx+4+i*4,ly-z+6,2,2)}}
+ if(f.thing==='tape'){const [lx,ly]=P(f.x,f.y+f.h),a=performance.now()/180*(f.x%3?1:-1);for(const oy of [5,11]){c.fillStyle='#2a2620';c.beginPath();c.arc(lx+8,ly-z+oy,3.4,0,7);c.fill();c.fillStyle='#e9e0c9';c.fillRect(lx+8+Math.round(Math.cos(a)*2)-1,ly-z+oy+Math.round(Math.sin(a)*2)-1,2,2)}}
+ if(f.thing==='console'){for(let i=0;i<10;i++){c.fillStyle=(i*7+Math.floor(performance.now()/120))%5?'#5a3a26':'#ffd76a';c.fillRect(mx-10+i*2,t-2,1,1)}}
+ if(f.thing==='printer'){c.fillStyle='#f1e9d8';c.fillRect(mx-3,t-4,6,4)}
  if(f.thing==='ship'){c.fillStyle='#efe6d2';c.fillRect(mx-1,t-9,2,8);c.fillStyle='#6e4527';c.fillRect(mx-4,t-2,8,2)}
 }
 function wallSeg(c,a,b,h,col,glass){

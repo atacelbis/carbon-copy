@@ -1,23 +1,25 @@
 # Floor 22
 
-A day-to-day life sim set in a Madison Avenue advertising agency in October 1958. It is text-first: you explore room by room and talk to people. The game is in the people. Each one has moods, hidden feelings about you and about each other, and schemes you are not told about. Later, the same engine will drive an isometric view built with Carbon Copy's tile pipeline.
+A day-to-day life sim set in a New York architecture firm in October 1958. It is text-first: you explore room by room and talk to people. The game is in the people. Each one has moods, hidden feelings about you and about each other, and schemes you are not told about. Later, the same engine will drive an isometric view built with Carbon Copy's tile pipeline.
 
 Play it by opening `index.html`. Every choice is numbered at the bottom of the page: press the number or click it. Talking takes two steps. First pick a subject, then pick how to say it, where each answer is tagged with its tone. **H** shows how to play, **N** opens your notebook, and **`** (backtick) shows the hidden state the game normally keeps from you.
 
 ## The setting
 
-You are Nick Hale, newly given an office of your own as a copywriter at **Pruitt, Hensley & Dane**. The agency rents the 21st and 22nd floors of the Lassiter Building, 480 Madison Avenue at 49th Street. You live in 6C at the Ardmore on West 86th Street. The IRT runs between the two. Every Friday at three there is a pitch on 22.
+You are Nick Hale, a project architect newly given an office of your own at **Pruitt, Hensley & Dane, Architects**. The firm rents floors 20 to 22 of the Lassiter Building, 112 East 46th Street, just off Park Avenue and a block from Grand Central. The address fits the time: in 1958 the Park Avenue corridor is filling with new glass towers (Lever House in 1952, the Seagram Building finished this year), and the firms that design them want to be near their clients. You live in 6C at the Ardmore on West 86th Street, and the IRT and the shuttle run between the two. Every Friday at three there is a client presentation on 22.
+
+Floor 20 is the computing floor. The firm leases an IBM 704, which was the machine big engineering and architecture offices were starting to use for structural calculations, and sells its spare hours to engineers to help pay for it. You can hand in your structural sums once a week, and the printout comes back next morning and strengthens your drawings.
 
 ### Office plan
 
 ```
-LASSITER BUILDING, 480 MADISON AVE
+LASSITER BUILDING, 112 EAST 46TH ST
 
  22  PARTNERS' FLOOR
      ┌──────────────┬──────────────┬───────────────┐
      │ Mr Pruitt's  │ Conference   │ Mr Hensley's  │
      │ corner office│ room         │ office        │
-     │ (Pruitt)     │ (Fri pitch)  │ (Roy)         │
+     │ (Pruitt)     │ (Fri client) │ (Roy)         │
      └──────┬───────┴──────┬───────┴───────┬───────┘
             └──────── Reception 22 ────────┘
                 (Teddy's desk) ── Car 3 (Lou)
@@ -29,15 +31,20 @@ LASSITER BUILDING, 480 MADISON AVE
      └────────────┘   └───────┬────────┘   │ cooler   │
                               │            └──────────┘
               ┌───────────────┴──┐
-              │  Copy bullpen    │───── Art department
+              │  Drafting room   │───── Model shop
               │  (Frank, Ruth)   │      (Arthur)
               └───────┬──────────┘
                       │
               Your outer office (Dee) ── Your office
 
-  G  Lobby ── Madison Ave at 49th ── Kerrigan's Bar & Grill
+ 20  THE COMPUTING FLOOR
+     Car 3 ── Keypunch room (IBM 026s) ── the 704 room
+              (Ruth takes cards down        (console, tape units,
+               late afternoon)               card reader, printer)
+
+  G  Lobby ── East 46th St, off Park ── Kerrigan's Bar & Grill
                      │
-                    IRT (30 min) / taxi (20 min)
+                    IRT + shuttle to Grand Central (30 min) / taxi (20 min)
                      │
   THE ARDMORE, W 86th ST
      Lobby ── automatic lift ── 6th-floor hall ── 6C (you)
@@ -51,13 +58,13 @@ People follow weekday schedules. Lunch empties the floor: the partners go out, F
 | | Who | What they're like | Hidden ranking (what matters most to them) |
 |---|---|---|---|
 | Walter Pruitt | Senior partner, 61 | Clipped, formal, Yale. Hides every bad day. | Respect, then trust |
-| Roy Hensley | Partner, accounts, 44 | A salesman at all hours. Wants the corner office. | Liking and gratitude; holds grudges hard |
+| Roy Hensley | Partner, clients and contracts, 44 | A salesman at all hours. Wants the corner office. | Liking and gratitude; holds grudges hard |
 | Dee Marchetti | Your secretary, 29 | Bensonhurst, sardonic, the office's news service. Mourning the Dodgers. | Liking, then gratitude |
 | Margaret Ashby | Office manager, 52 | Precise, proper, secretly reads romances. | Respect, then trust; disgust weighs heavily |
-| Frank Kowalski | Senior copywriter, 38 | Funny and bitter. Bets on horses. Your rival. Changes his mind often. | Respect; resentment weighs heavily |
-| Ruth Feldman | Junior copywriter, 26 | Earnest, brilliant, three credits from a degree. Rarely credited. | Respect, then trust |
-| Arthur Bell | Art director, 41 | Quiet, exact, easily hurt, slow to forgive. Jazz. | Liking and trust; disgust weighs heavily |
-| Teddy Vance | Junior account man, 25 | Princeton, eager, blurts. Roy's protégé. | Liking, then gratitude |
+| Frank Kowalski | Senior designer, 38 | Funny and bitter. Bets on horses. Your rival. Changes his mind often. | Respect; resentment weighs heavily |
+| Ruth Feldman | Junior draughtswoman, 26 | Earnest, brilliant, three credits from a degree. Rarely credited. | Respect, then trust |
+| Arthur Bell | Chief renderer and model maker, 41 | Quiet, exact, easily hurt, slow to forgive. Jazz. | Liking and trust; disgust weighs heavily |
+| Teddy Vance | Junior associate, client liaison, 25 | Princeton, eager, blurts. Roy's protégé. | Liking, then gratitude |
 | Lou Ortega | Lift operator, 50 | From Ponce. Twenty-two years on Car 3. Hears everything. | Liking and trust |
 | Harriet Greene | Your neighbour, 67 | Retired teacher, widowed, feeds you, notices when you come home. | Liking |
 
@@ -108,7 +115,7 @@ People start plans without telling you:
 
 | Scheme | Who | What happens |
 |---|---|---|
-| Steal credit | Frank or Roy, if they resent you | At Friday's pitch they claim your work. You can warn Pruitt beforehand, confront them, correct them in the room, or let it go. |
+| Steal credit | Frank or Roy, if they resent you | At Friday's presentation they claim your work. You can warn Pruitt beforehand, confront them, correct them in the room, or let it go. |
 | Run you down | Anyone who resents or is disgusted by you | Pruitt's respect for you sinks day by day. |
 | Praise you upstairs | Anyone grateful or fond | Pruitt's respect rises. |
 | Resign | Ruth, Arthur, Dee or Teddy, after days of gloom with no reason to stay | They leave at the end of the week. If they trust you, they may tell you first, and you can change their mind. |
@@ -129,14 +136,14 @@ There are also weather, the stock market, IRT delays, office notices (no heating
 Some events are **private** and never announced: someone had bad news from home, didn't sleep, or found ten dollars in a coat. You only see the mood. Ask how they *really* are and, if they trust you, they'll tell you why. Colleagues also feud among themselves, and may ask you to take a side.
 
 ### Work and home
-- **Work.** Your copy and Arthur's boards decide Friday's pitch. You can write the copy yourself at your desk, or ask favours of Ruth, Frank, Arthur, Teddy, Roy or Mrs Ashby. Who you thank at the pitch matters a great deal: the person you promised, the person you didn't, and the person whose work you took.
+- **Work.** Your drawings and Arthur's model decide Friday's presentation. You can work on the drawings yourself at your desk, hand your structural calculations to the 704 on floor 20, or ask favours of Ruth, Frank, Arthur, Teddy, Roy or Mrs Ashby. Each week is a different job: an airline terminal, a bank branch, a high school, a typewriter tower, public housing. Who you thank at the presentation matters a great deal: the person you promised, the person you didn't, and the person whose work you took.
 - **Home life.** This falls when you get home late, drink at Kerrigan's or go in on Saturday. It rises with an early night, dinner with Mrs Greene, or a weekend with the neighbours. Low home life raises your stress, and high stress makes you snap.
 
 ## The map view
 
-You don't steer. The left half of the screen is an isometric view of wherever Nick is, and the right half has the choices. Choose a place and Nick walks there along a real path, through doors and round desks. Choose a lift and he walks to the lift; the other floor comes up with him stepping out of it. Choose a person and he walks over and stands beside them. Everyone else walks their own timetable in the same view, so you see the typing pool fill at nine, the pantry at lunch, and Frank leave for Kerrigan's.
+You don't steer. The strip across the top of the screen is an isometric view of wherever Nick is, with the text and the choices below it. Choose a place and Nick walks there along a real path, through doors and round desks. Choose a lift and he walks to the lift; the other floor comes up with him stepping out of it. Choose a person and he walks over and stands beside them. Everyone else walks their own timetable in the same view, so you see the typing pool fill at nine, the pantry at lunch, and Frank leave for Kerrigan's.
 
-Floor 21, floor 22 and the Ardmore's sixth floor have maps (`maps.js`). The street, the lobbies and Kerrigan's show a stage card for now. The art is placeholder, drawn in code (`iso.js`), and the light changes with the time of day. Any key skips a walk.
+Floors 20, 21 and 22 and the Ardmore's sixth floor have maps (`maps.js`). The street, the lobbies and Kerrigan's show a stage card for now. The art is placeholder, drawn in code (`iso.js`), and the light changes with the time of day. Any key skips a walk.
 
 ## The dialogue screen
 
@@ -155,7 +162,7 @@ The Carbon Copy art is a research lab at night: steel, slate, cold blue light, c
 - **Palette.** Warm before cool: teak, walnut, mustard, olive, terracotta, cream plaster and tobacco brown. Use teal and turquoise as accents, not as the base. Avoid slate grey and console blue except in Lou's lift and the street at night.
 - **Light.** Daylight through windows during the day, and pools of warm lamplight in the evening. A different light at each time of day is the main way to show time passing.
 - **Materials.** Wood grain, patterned carpet, linoleum with a fleck, terrazzo in the lobby, venetian blinds and potted plants. Signs of use: ashtrays, coffee rings, coats on hooks, papers on desks.
-- **Furniture.** Lounge chairs with splayed legs, Saarinen-style pedestal tables, steel tanker desks in the bullpen, an executive walnut desk on 22, a bar cart, a water cooler and Remingtons.
+- **Furniture.** Lounge chairs with splayed legs, Saarinen-style pedestal tables, drawing boards and parallel rules in the drafting room, a model table under a lamp, an executive walnut desk on 22, a bar cart, a water cooler and Remingtons.
 - **People.** More variety in silhouette: hats, cardigans, pencil skirts, shirtsleeves rolled up, a doorman's coat, Mrs Greene's housecoat. Each person has a colour of their own, so you can pick them out across a room.
 - **The apartment.** The first version is a one-bedroom walk-up kitchen and living room. More types of apartment can come later.
 
@@ -173,7 +180,7 @@ The Carbon Copy art is a research lab at night: steel, slate, cold blue light, c
 
 ## Next steps
 
-1. Play it and tune: how fast feelings move, how often schemes start, how hard the pitch is.
+1. Play it and tune: how fast feelings move, how often schemes start, how hard the presentation is.
 2. Write more: a third storyline for each person, more events, more variety in small talk.
-3. Add the isometric view on top of the same engine, starting with floor 21 and the apartment.
-4. Add more apartment types, and a promotion path from copywriter to copy chief.
+3. Add more apartment types, and a promotion path from project architect to associate.
+4. Do the civilian art pass described above.

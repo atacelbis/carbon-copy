@@ -33,7 +33,7 @@ The desktop HTML version also accepts standard Gamepad API controllers with Nint
 
 ## Floor 22 (new, in progress)
 
-A separate game in [floor22/](floor22/): a text-first life sim set in a Madison Avenue advertising agency in October 1958. Ten people have moods, hidden feelings, gossip and schemes, and there is a home life to balance against the office. Open `floor22/index.html` to play. The design and the office plan are in [floor22/DESIGN.md](floor22/DESIGN.md).
+A separate game in [floor22/](floor22/): a text-first life sim set in a New York architecture firm in October 1958, on East 46th Street off Park Avenue, with an IBM 704 on its computing floor. Ten people have moods, hidden feelings, gossip and schemes, and there is a home life to balance against the office. Open `floor22/index.html` to play. The design and the office plan are in [floor22/DESIGN.md](floor22/DESIGN.md).
 
 ## Play on iPhone
 

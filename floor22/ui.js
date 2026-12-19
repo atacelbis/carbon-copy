@@ -40,7 +40,7 @@ function ledger(N2){
  h+=`<tr class="total"><td>Tonight</td><td class="n">${money(N2.end)}</td></tr></table>`
  h+='<h3>People</h3>'
  h+=N2.talks.length?N2.talks.map(x=>`<p>${esc(x.name)}: <span class="${x.tone}">${esc(x.verdict)}</span>${x.count>1?` <span class="ok">(${x.count} exchanges)</span>`:''}</p>`).join(''):'<p class="ok">You didn\'t really talk to anyone.</p>'
- h+=`<h3>Work</h3><p>${esc(N2.work.acct)} copy: ${arrow(N2.work.copy[0],N2.work.copy[1],true)}. Boards: ${arrow(N2.work.art[0],N2.work.art[1],true)}.</p>`
+ h+=`<h3>Work</h3><p>Drawings for ${esc(N2.work.acct)}: ${arrow(N2.work.copy[0],N2.work.copy[1],true)}. Model: ${arrow(N2.work.art[0],N2.work.art[1],true)}.</p>`
  h+=`<h3>You</h3><p>Energy ${arrow(N2.you.energy[0],N2.you.energy[1],true)} · Stress ${arrow(N2.you.stress[0],N2.you.stress[1],false)} · Home life ${arrow(N2.you.home[0],N2.you.home[1],true)}</p>`
  if(N2.notes.length)h+='<h3>Notes</h3>'+N2.notes.map(n=>`<p>${esc(n)}</p>`).join('')
  return h+'</div>'
@@ -138,7 +138,7 @@ function help(){sheet(`<h2>HOW TO PLAY</h2>
 <p><b>Talking takes two steps.</b> First pick a subject card: small talk, work, gossip, a favour. Gold cards are personal subjects they'll only raise with people they like or trust. Then pick an answer. Each answer is tagged with its tone, and the tone matters as much as the words. The same line goes down well with one person and badly with another, or with the same person on a bad day. Watch the portrait and the line under it.</p>
 <p>After each answer you'll see how it landed: pleased, cooler, stiff. Proud people like Mr Pruitt may give nothing away. Choose <b>Say goodbye</b> to finish, or <b>Back</b> to change the subject.</p>
 <p><b>Sometimes people come to you.</b> Then you just answer.</p>
-<p><b>Your week.</b> Write the copy at your desk and get Arthur to do the boards. The pitch is Friday at three, in the conference room on 22. Go home at a decent hour now and then.</p>
+<p><b>Your week.</b> Work on the drawings at your desk and get Arthur to build the model. Hand your structural sums to the 704 on floor 20 and the printout is back next morning. The client presentation is Friday at three, in the conference room on 22. Go home at a decent hour now and then.</p>
 <p><b>N</b> opens your notebook: impressions of people, promises, rumours. <b>H</b> shows this page again.</p>`)}
 $('nb').onclick=notebook
 $('hp').onclick=help
