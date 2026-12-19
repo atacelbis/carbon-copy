@@ -79,8 +79,9 @@ function change(n,fx,scale=1){
  }
 }
 function changeTie(n,other,fx,scale=1){const t=n.ties[other];if(!t)return;for(const k in fx)if(FEELS.includes(k))t[k]=clamp(t[k]+fx[k]*scale)}
-function changeYou(G,fx){
+function changeYou(G,fx,why){
  const y=G.you
+ if(fx.money&&G.today)G.today.ledger.push([why||'Sundries',fx.money])
  for(const k in fx){
   if(k==='money')y.money=Math.round((y.money+fx[k])*100)/100
   else if(k in y)y[k]=clamp(y[k]+fx[k])
@@ -309,6 +310,8 @@ function startDay(G){
  G.t=420;G.place='apt';G.liftAt.lift_ard='6';G.talk=null
  G.you.coffee=0;G.you.paper=-1
  G.flags.no_coffee=false
+ const y0=G.you
+ G.today={day:G.day,money:y0.money,energy:y0.energy,stress:y0.stress,home:y0.home,copy:G.week.copy,art:G.week.art,ledger:[],talks:{}}
  if(G.you.hangover){G.you.energy=clamp(G.you.energy-20);G.you.hangover=0}
  for(const id in G.npcs){const n=G.npcs[id];n.absent=false;n.away=0;n.why=null;n.favorDay=-1}
  G.results={};G.events=[]
@@ -357,7 +360,7 @@ function applyEvent(G,e){
  }
  for(const [who,fx] of e.fx||[]){
   let ids=who==='all'?Object.keys(G.npcs):who==='office'?OFFICE:who==='random'?[pick(G,OFFICE.concat(['lou','hattie']))]:[who]
-  if(who==='you'){changeYou(G,fx);continue}
+  if(who==='you'){changeYou(G,fx,e.id==='payday'?'Pay envelope':'');continue}
   for(const id of ids){
    const n=G.npcs[id]
    if(fx.absent)n.absent=true
@@ -394,11 +397,40 @@ function goToBed(G,collapsed=false){
  y.energy=clamp(25+hours*9-(collapsed?20:0))
  if(y.drinks>=3)y.hangover=1
  y.drinks=0
+ const homeAt=y.homeAt,drank=y.hangover
  y.home=clamp(y.home-3+(y.homeAt<1110?6:y.homeAt<1260?0:-8)+(bed<1290?3:bed>1380?-4:0))
  y.stress=clamp(y.stress-8-y.home/12)
  y.homeAt=1440
- if(G.weekday===4){G.mode='weekend';G.talk=null;G.log=[];weekSummary(G);return}
- G.day++
+ if(G.weekday===4)changeYou(G,{money:-22},'Rent for 6C, weekly')
+ G.night=nightSummary(G,{collapsed,bed,homeAt,drank})
+ G.mode='night';G.talk=null
+}
+// The evening ledger: what the day cost, who you talked to, how you're holding up.
+function nightSummary(G,o){
+ const T=G.today||{ledger:[],talks:{},money:G.you.money,energy:G.you.energy,stress:G.you.stress,home:G.you.home,copy:G.week.copy,art:G.week.art},y=G.you
+ const score={delighted:5,pleased:4,neutral:3,hidden:3,cool:2,offended:1,furious:0}
+ const talks=Object.entries(T.talks).map(([id,outs])=>{
+  const avg=outs.reduce((s,x)=>s+score[x],0)/outs.length
+  return {id,name:N.NPCS[id].name,count:outs.length,verdict:avg>=4.5?'went very well':avg>=3.5?'went well':avg>=2.5?'went all right':avg>=1.5?'went a little sour':'went badly',tone:avg>=3.5?'good':avg>=2.5?'ok':'bad'}
+ })
+ const notes=[]
+ if(o.collapsed)notes.push('You fell asleep on the last train and woke at the end of the line.')
+ else if(o.bed>1380)notes.push('You got in late. Mrs Greene\'s light was still on.')
+ else if(o.homeAt<1110)notes.push('You were home before dark.')
+ if(o.drank)notes.push('You\'ll feel those drinks in the morning.')
+ if(G.weekday===4&&G.week.result)notes.push(`${G.week.acct}: the account was ${G.week.result}.`)
+ if(G.flags.missedPitch===G.day)notes.push('You missed the pitch.')
+ if(G.weekday===4)notes.push('Rent is due on Fridays.')
+ const ledger=T.ledger.reduce((m,[k,v])=>{const e=m.find(x=>x[0]===k);if(e){e[1]+=v;e[2]++}else m.push([k,v,1]);return m},[])
+ return {date:dateText(G),bedtime:clock(o.bed),ledger,start:T.money,end:y.money,talks,
+  work:{acct:G.week.acct,copy:[T.copy,G.week.copy],art:[T.art,G.week.art]},
+  you:{energy:[Math.round(T.energy),Math.round(y.energy)],stress:[Math.round(T.stress),Math.round(y.stress)],home:[Math.round(T.home),Math.round(y.home)]},
+  notes,next:G.weekday===4?'The weekend':W.DAYS[(G.weekday+1)%7]}
+}
+function nextMorning(G){
+ G.night=null;G.log=[]
+ if(G.weekday===4){G.mode='weekend';G.talk=null;weekSummary(G);return}
+ G.mode='play';G.day++
  startDay(G)
 }
 function weekSummary(G){
@@ -486,7 +518,8 @@ function judge(G,n,tone,base){
 }
 const outcomeOf=s=>s>=2.6?'delighted':s>=1.2?'pleased':s>=-.4?'neutral':s>=-1.6?'cool':s>=-3?'offended':'furious'
 const rank=o=>OUTS.indexOf(o)
-const REACT_CUE={delighted:'{n} lights up.',pleased:'{n} looks pleased.',neutral:'{n} takes it in.',cool:'{n} cools a little.',offended:'{n} stiffens.',furious:'{n} goes white.'}
+const REACT_CUE={delighted:'{n} lights up.',pleased:'{n} looks pleased.',neutral:'{n} doesn\'t react much either way.',cool:'{n} cools a little.',offended:'{n} stiffens.',furious:'{n} goes white.'}
+const VERDICT={delighted:'Went down very well',pleased:'Went down well',neutral:'No harm done, no points either',cool:'Went down a little badly',offended:'Went down badly',furious:'Went down very badly',hidden:'You can\'t tell how that went'}
 const OUT_FX={delighted:{liking:7,val:8,anger:-10},pleased:{liking:3,val:3,anger:-4},neutral:{},
  cool:{liking:-2,anger:6},offended:{liking:-5,resentment:5,anger:18,val:-5},furious:{liking:-8,resentment:10,disgust:4,anger:30,val:-10}}
 function applyOutcome(G,n,out,tone){
@@ -617,7 +650,8 @@ function resolve(G,o){
  applyOutcome(G,n,out,tone)
  // What you can read in their face. Guarded people give little away.
  const guarded=d.traits.mask>.55&&n.feel.trust<50&&out!=='delighted'&&out!=='furious'
- T.last={out:guarded?'hidden':out,tone,cue:guarded?`${short(id)}'s face gives nothing away.`:fmt(REACT_CUE[out],{n:short(id)})}
+ T.last={out:guarded?'hidden':out,tone,verdict:VERDICT[guarded?'hidden':out],cue:guarded?`${short(id)}'s face gives nothing away.`:fmt(REACT_CUE[out],{n:short(id)})}
+ if(G.today)(G.today.talks[id]=G.today.talks[id]||[]).push(T.last.out)
  const react=()=>say(G,fmt(pick(G,d.react[out]),v),id)
  const scripted=T.kind==='approach'||tp.k==='personal'
  if(scripted){
@@ -642,10 +676,19 @@ function resolve(G,o){
    if(ap.kind==='confront'&&good)n.mem=n.mem.filter(m=>m.kind!=='badmouthed'||m.target!==id)
   }
  }else{
-  react()
-  if(tp.k==='sports'&&d.team&&G.results[d.team])say(G,fmt(d.sports[G.results[d.team].res],v),id)
-  else if(tp.k==='sports'&&!d.team)say(G,d.sports.none,id)
-  if(tp.k==='work'&&good)say(G,fmt(n.val>=0?d.work.good:d.work.bad,v),id)
+  // A question gets an answer. The stock reactions are for compliments and
+  // for strong feelings; offended or furious people don't answer at all.
+  const strong=out==='delighted'||out==='offended'||out==='furious',sulk=rank(out)<=1
+  if(strong||tp.k==='praise')react()
+  if(!sulk){
+   const m=mood(n),feel=['elated','happy'].includes(m)?'good':['content','bored'].includes(m)?'ok':'bad'
+   if(tp.k==='small')say(G,fmt(d.small[feel],v),id)
+   if(tp.k==='sports'&&d.team&&G.results[d.team])say(G,fmt(d.sports[G.results[d.team].res],v),id)
+   else if(tp.k==='sports'&&d.team)say(G,fmt(d.small[feel],v),id)
+   else if(tp.k==='sports')say(G,d.sports.none,id)
+   if(tp.k==='work')say(G,fmt(n.val>=0?d.work.good:d.work.bad,v),id)
+   if(tp.k==='vent')narr(G,good?(attitude(G,n,T.ventTarget)<0?`${short(id)} nods. No fan of ${short(T.ventTarget)} either.`:`${short(id)} listens, and doesn't take the bait.`):`${short(id)} looks uncomfortable.`)
+  }
   if(tp.k==='how'&&good){
    if(n.feel.trust>=35||rank(out)>=4){
     const m=mood(n);narr(G,`You gather ${short(id)} is ${m==='content'?'all right, really':m}.`+(n.why?` ${short(id)} ${n.why}.`:''))
@@ -735,7 +778,7 @@ function pitchStart(G){
  narr(G,w.result==='won'?'The client\'s man puts his pen down. "Gentlemen, I think we have an agency."':'The client\'s man thanks everyone very much for their time. Everyone knows what that means.')
  const mood=w.result==='won'?{val:18}:{val:-15}
  for(const id of OFFICE)change(G.npcs[id],mood)
- if(w.result==='won'){G.you.wins++;changeYou(G,{money:25,stress:-10});change(G.npcs.hensley,{val:15});change(G.npcs.pruitt,{respect:4})}
+ if(w.result==='won'){G.you.wins++;changeYou(G,{money:25,stress:-10},'Bonus: account won');change(G.npcs.hensley,{val:15});change(G.npcs.pruitt,{respect:4})}
  else{G.you.losses++;changeYou(G,{stress:12});change(G.npcs.pruitt,{anger:20});if(attitude(G,G.npcs.hensley)<0)record(G,'blamed',null,1,true)}
  const steal=G.plans.find(p=>!p.done&&p.type==='steal_credit')
  G.talk={id:'pruitt',stage:'pitch',kind:'pitch'}
@@ -807,6 +850,7 @@ function pitchAbsent(G){
 
 // --- doing things ----------------------------------------------------------
 function actions(G){
+ if(G.mode==='night')return [{k:'morning',label:G.weekday===4?'On to the weekend':'Go to sleep. Next: '+W.DAYS[(G.weekday+1)%7]+' morning'}]
  if(G.mode==='weekend')return [{k:'wk',label:'Rest at home'},{k:'wk',label:'Go into the office on Saturday'},{k:'wk',label:'Spend Saturday with Mrs Greene and the neighbours'}]
  if(G.talk){
   const T=G.talk
@@ -855,6 +899,7 @@ function actions(G){
 }
 function act(G,i){
  const a=actions(G)[i];if(!a)return
+ if(a.k==='morning'){nextMorning(G);return}
  if(a.k==='wk'){weekend(G,['rest','office','neighbours'][i]);return}
  if(a.k==='back'){G.talk.stage='menu';G.talk.topic=null;G.talk.ventTarget=null;return}
  if(a.k==='say'){choose(G,i);return}
@@ -881,11 +926,11 @@ function act(G,i){
   if(a.k==='taxi'&&y.money<1.4){narr(G,'You haven\'t the fare.');return}
   const rush=(G.t>=480&&G.t<570)||(G.t>=1020&&G.t<1110)
   if(G.place==='mad49'&&G.weekday<5&&G.t<1005&&G.t>600)for(const id of ['margaret','dee']){const n=G.npcs[id];if(n.loc!=='gone'){const m={id:++G.memId,kind:'late',target:null,w:1,day:G.day};n.mem.push(m);applyMem(G,n,m,.6)}}
-  if(a.k==='subway'){changeYou(G,{money:-.15,stress:rush?5:1});pass(G,30);narr(G,rush?'The IRT is packed. Someone\'s umbrella spends the journey in your ribs.':'The IRT rattles under Broadway. You read other people\'s newspapers.')}
-  else{changeYou(G,{money:-1.4});pass(G,20);narr(G,'The cabbie has opinions about Eisenhower. You let him have them.')}
+  if(a.k==='subway'){changeYou(G,{money:-.15,stress:rush?5:1},'IRT fare');pass(G,30);narr(G,rush?'The IRT is packed. Someone\'s umbrella spends the journey in your ribs.':'The IRT rattles under Broadway. You read other people\'s newspapers.')}
+  else{changeYou(G,{money:-1.4},'Taxi');pass(G,20);narr(G,'The cabbie has opinions about Eisenhower. You let him have them.')}
   G.place=a.to;placeAll(G);arriveCheck(G);return
  }
- if(a.k==='paper'){changeYou(G,{money:-.05});y.paper=G.day;narr(G,'You fold the Times under your arm.');pass(G,1);return}
+ if(a.k==='paper'){changeYou(G,{money:-.05},'The Times');y.paper=G.day;narr(G,'You fold the Times under your arm.');pass(G,1);return}
  if(a.k==='read'){
   narr(G,'You read the paper.')
   for(const k in G.results){const r=G.results[k],T=W.TEAMS[k];narr(G,k==='horses'?`Aqueduct, fourth race: ${r.opp} ${r.res==='win'?'wins at 8 to 1':'finishes out of the money'}.`:`${T.name[0].toUpperCase()+T.name.slice(1)} ${r.res==='win'?'beat':'lost to'} ${r.opp}.`)}
@@ -904,18 +949,18 @@ function act(G,i){
   y.coffee++;changeYou(G,{energy:Math.max(2,14-y.coffee*4)});pass(G,10);narr(G,'Coffee, the colour of a filing cabinet.');return
  }
  if(a.k==='drink'){
-  y.drinks++;changeYou(G,{money:-.6,stress:-10,energy:-3,home:-3})
+  y.drinks++;changeYou(G,{money:-.6,stress:-10,energy:-3,home:-3},'Rye at Kerrigan\'s')
   for(const id in G.npcs){const n=G.npcs[id];if(n.loc==='kerrigans'&&N.NPCS[id].traits.drinker>.5)change(n,{liking:3})}
   if(y.drinks===3)record(G,'drunk',null,1,true)
   pass(G,30);narr(G,y.drinks>=3?'The mirror behind the bar has started to sway.':'Rye, with a splash.');return
  }
- if(a.k==='eat'){changeYou(G,{money:-.95,energy:12,stress:-4});pass(G,40);narr(G,'The chop is better than it has any right to be.');return}
+ if(a.k==='eat'){changeYou(G,{money:-.95,energy:12,stress:-4},'Chop and a beer');pass(G,40);narr(G,'The chop is better than it has any right to be.');return}
  if(a.k==='breakfast'){G.flags['ate'+G.day]=true;changeYou(G,{energy:8,stress:-2});pass(G,20);narr(G,'Toast, coffee, and the radio news from Washington.');return}
  if(a.k==='dinner'){changeYou(G,{energy:10,home:6,stress:-4});pass(G,45);narr(G,'Eggs, toast, a tin of soup. A feast for one.');return}
  if(a.k==='radio'){changeYou(G,{stress:-8,home:3});pass(G,30);narr(G,'WQXR plays something by Brahms. Then a man tells you about cigarettes.');return}
  if(a.k==='sleep'){goToBed(G);return}
  if(a.k==='fivespot'){
-  G.flags.five_spot_went=true;changeYou(G,{money:-1.4,stress:-12,energy:-15,home:-6})
+  G.flags.five_spot_went=true;changeYou(G,{money:-1.4,stress:-12,energy:-15,home:-6},'Cab to the Five Spot')
   change(G.npcs.arthur,{liking:12,trust:10,val:20})
   narr(G,'Cooper Square. Smoke, a low ceiling, and a man at the piano who seems to be arguing with it and winning. Arthur doesn\'t say a word for an hour, then says, "You see?" You do.')
   pass(G,150);G.place='w86';narr(G,'A cab home. Your ears ring all the way up Broadway.');placeAll(G);arriveCheck(G);return
@@ -935,14 +980,14 @@ function view(G){
  }
  const y=G.you
  const T=G.talk,who=T&&short(T.id)
- const prompt=G.mode==='weekend'?'How will you spend the weekend?':!T?'What do you do?':
+ const prompt=G.mode==='night'?'The day is done.':G.mode==='weekend'?'How will you spend the weekend?':!T?'What do you do?':
   T.stage==='menu'?`Talking to ${who}. Step 1 of 2: what do you want to talk about?`:
   T.stage==='vent'?'Who do you want to complain about?':
   T.stage==='pitch'?'What do you say?':
   T.kind==='approach'?`${who} is waiting for an answer. How do you respond?`:
   `Step 2 of 2: how do you say it? The tone matters as much as the words.`
  const conv=T?{id:T.id,name:N.NPCS[T.id].name,role:N.NPCS[T.id].role,mood:surface(G,G.npcs[T.id]),cue:fmt(N.CUES[surface(G,G.npcs[T.id])],{n:short(T.id)}),lines:G.log.slice(T.logStart||0),last:T.last}:null
- return {conv,prompt,where:whereText(G.place),stage:T?T.stage:null,date:dateText(G),time:clock(G.t),place:P.name,desc,people,log:G.log,actions:actions(G),
+ return {night:G.mode==='night'?G.night:null,conv,prompt,where:whereText(G.place),stage:T?T.stage:null,date:dateText(G),time:clock(G.t),place:P.name,desc,people,log:G.log,actions:actions(G),
   talking:G.talk?N.NPCS[G.talk.id].name:null,mode:G.mode,
   you:{energy:Math.round(y.energy),stress:Math.round(y.stress),home:Math.round(y.home),money:y.money.toFixed(2)},
   week:{acct:G.week.acct,copy:G.week.copy,art:G.week.art}}

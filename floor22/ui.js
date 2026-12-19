@@ -29,6 +29,22 @@ function split(lines,conv){
  h+=`<div class="now">`+now.map(l=>lineHTML(l,false,conv)).join('')+'</div>'
  return h
 }
+const money=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(2)
+function arrow(a,b,goodUp){if(Math.abs(a-b)<2)return `<span class="ok">${b} (same)</span>`;const up=b>a,good=up===goodUp;return `<span class="${good?'good':'bad'}">${a} → ${b}</span>`}
+function ledger(N2){
+ let h=`<div class="ledger"><h2>END OF THE DAY</h2><p class="sub">${esc(N2.date)} · in bed at ${esc(N2.bedtime)}</p>`
+ h+='<h3>Money</h3><table>'
+ h+=`<tr><td>In your pocket this morning</td><td class="n">${money(N2.start)}</td></tr>`
+ for(const [k,v,c] of N2.ledger)h+=`<tr><td>${esc(k)}${c>1?' ×'+c:''}</td><td class="n ${v<0?'bad':'good'}">${v<0?'−':'+'}$${Math.abs(v).toFixed(2)}</td></tr>`
+ if(!N2.ledger.length)h+='<tr><td class="ok">Nothing spent.</td><td></td></tr>'
+ h+=`<tr class="total"><td>Tonight</td><td class="n">${money(N2.end)}</td></tr></table>`
+ h+='<h3>People</h3>'
+ h+=N2.talks.length?N2.talks.map(x=>`<p>${esc(x.name)}: <span class="${x.tone}">${esc(x.verdict)}</span>${x.count>1?` <span class="ok">(${x.count} exchanges)</span>`:''}</p>`).join(''):'<p class="ok">You didn\'t really talk to anyone.</p>'
+ h+=`<h3>Work</h3><p>${esc(N2.work.acct)} copy: ${arrow(N2.work.copy[0],N2.work.copy[1],true)}. Boards: ${arrow(N2.work.art[0],N2.work.art[1],true)}.</p>`
+ h+=`<h3>You</h3><p>Energy ${arrow(N2.you.energy[0],N2.you.energy[1],true)} · Stress ${arrow(N2.you.stress[0],N2.you.stress[1],false)} · Home life ${arrow(N2.you.home[0],N2.you.home[1],true)}</p>`
+ if(N2.notes.length)h+='<h3>Notes</h3>'+N2.notes.map(n=>`<p>${esc(n)}</p>`).join('')
+ return h+'</div>'
+}
 function draw(){
  const V2=E.view(G)
  $('when').textContent=V2.date+' · '+V2.time
@@ -39,7 +55,12 @@ function draw(){
   const C=V2.conv
   h+=`<div class="who"><canvas id="face" width="96" height="96"></canvas><div><h2>${esc(C.name)}</h2><p class="role">${esc(C.role)}</p><p class="cue">${esc(C.cue)}</p></div></div><div class="lines">`
   h+=split(C.lines,true)+'</div>'
-  if(C.last)h+=`<p class="reaction r-${C.last.out}">${esc(C.last.cue)}</p>`
+  if(C.last){
+   const pips={delighted:'●●●●●',pleased:'●●●●○',neutral:'●●●○○',cool:'●●○○○',offended:'●○○○○',furious:'○○○○○',hidden:'? ? ?'}[C.last.out]
+   h+=`<p class="reaction r-${C.last.out}"><span class="pips">${pips}</span><b>${esc(C.last.verdict)}</b>${esc(C.last.cue)}</p>`
+  }
+ }else if(V2.night){
+  h+=ledger(V2.night)
  }else if(V2.mode==='weekend'){
   h+=`<p class="place">The weekend</p><div id="log">`+V2.log.map(l=>lineHTML(l,false)).join('')+'</div>'
  }else{
@@ -124,6 +145,7 @@ $('hp').onclick=help
 $('newg').onclick=async()=>{if(confirm('Start a new game? This week will be lost.')){G=E.newGame(Date.now()&0xffffffff);seen=0;await view.show(G,{animate:false});draw()}}
 window.F22G=()=>G
 window.F22Busy=()=>busy
+window.F22Draw=()=>draw()
 seen=Math.max(0,(G.logN||0)-3)
 view.show(G,{animate:false}).then(draw)
 draw()

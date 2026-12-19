@@ -36,3 +36,20 @@ Asked for after getting lost looking for your own office.
 - A floor directory in the notebook (or on a key), like the brass board in the Lassiter lobby: which room is on which floor, and who sits where.
 - A "Go to…" shortcut for places you've already been: "Go to your office" from anywhere in the building, and Nick walks the whole route, lift included, while the clock runs.
 - On the map, a small marker on your next obvious goal: your desk in the morning, the conference room before the Friday pitch, home in the evening.
+
+## More to explore
+
+The game is simple underneath, so each of these is mostly data and writing.
+- **Things to look at.** Every room gets two or three things you can inspect: the bulletin board in the pantry (softball sign-up, a lost glove, a notice that changes weekly), the drawer in Mrs Ashby's desk, Frank's racing form, the corkboard of rejected headlines, the founder's portrait, the brass directory in the Lassiter lobby. Some carry clues about schemes or people's private lives.
+- **Your desk.** Memos and letters arrive in your in-tray: a note from Pruitt, an invitation, a complaint from a client, a letter from home. Dee buzzes through with phone calls.
+- **More places.** The Lassiter lobby and Kerrigan's as real maps. A newsstand with a vendor who talks. An Automat for a cheap lunch. A bench in Central Park. The other tenants of the Lassiter Building, met in Lou's car: a dentist on 14, a radio station on 30, a lawyer who never smiles.
+- **More at home.** The mailbox in the Ardmore lobby, the super, the neighbour in 6A Mrs Greene complains about, a telephone in the hall.
+- **Weekends you can play.** Saturday as a short day: a ball game, a gallery with Arthur, dinner at Mrs Greene's, or the office.
+- **Overheard lines.** Walking through a room with two people in it sometimes catches a line of their conversation, which is how you notice a feud or a scheme first-hand.
+
+## End of day
+
+Built: a ledger screen between days (money, people, work, how you're holding up). Later:
+- Tomorrow's headline at the bottom, as a teaser.
+- A line about anyone whose feelings changed a lot today, phrased as an impression ("Ruth seemed to avoid you after lunch").
+- Weekly bills that add pressure: rent, laundry, a suit that needs replacing.
