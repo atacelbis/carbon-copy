@@ -101,9 +101,9 @@ class Canvas:
         s.floor(x, y, x + w, y + d, t(top), z + hh)
         if EDGES and hh >= 3:
             # dark inner edges, as the reference art draws them, with a light line just inside the top
-            s.edge(s.S(x, y + d, z + hh), s.S(x + w, y + d, z + hh), .55)
-            s.edge(s.S(x + w, y + d, z + hh), s.S(x + w, y, z + hh), .55)
-            s.edge(s.S(x + w, y + d, z + hh - 1), s.S(x + w, y + d, z), .58)
+            s.edge(s.S(x, y + d, z + hh), s.S(x + w, y + d, z + hh), .32)
+            s.edge(s.S(x + w, y + d, z + hh), s.S(x + w, y, z + hh), .32)
+            s.edge(s.S(x + w, y + d, z + hh - 1), s.S(x + w, y + d, z), .34)
             if w > .3 and d > .3: s.edge(s.S(x + .06, y + d - .06, z + hh), s.S(x + w - .06, y + d - .06, z + hh), 1.15)
     def edge(s, a, b, f):
         n = max(abs(b[0] - a[0]), abs(b[1] - a[1]), 1)
@@ -125,22 +125,22 @@ class Canvas:
                 f = k + (1 - k) * dith(dd / m, sx, sy, 3)
                 r, g, bb, al = px[sx, sy]
                 if al: px[sx, sy] = (int(r * f), int(g * f), int(bb * f), al)
-    def obj(s, fn, *a, shadow=None, drop=0):
+    def obj(s, fn, *a, shadow=None, drop=0, edge=True):
         s.oy += drop  # drop: draw on a lower floor, this many px down
         if shadow: s.shadow(*shadow)
         L = Canvas(s.w, s.h, s.ox, s.oy, s)
         r = fn(L, *a)
         s.oy -= drop
-        outline(L.im)
+        if edge: outline(L.im)
         s.im.alpha_composite(L.im); s.cover.paste(255, mask=L.im.split()[3])
         return r
 
-def outline(im):
+def outline(im, ink=False):
     a = np.array(im); A = a[..., 3] > 0; out = a.copy()
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         src = np.roll(np.roll(a, dy, 0), dx, 1); sA = src[..., 3] > 0
         m = (~A) & sA & (out[..., 3] == 0)
-        out[m, :3] = (src[m, :3] * .22 + np.array(C['ink']) * .5).astype(np.uint8); out[m, 3] = 255
+        out[m, :3] = np.array(C['ink']) if ink else (src[m, :3] * .22 + np.array(C['ink']) * .5).astype(np.uint8); out[m, 3] = 255
     im.paste(Image.fromarray(out))
 
 # --- floors: tiles cover 2x2 cells, few pixels of texture ---------------------------
@@ -150,7 +150,7 @@ def parquet(x, y):  # basketweave, four strips per 2x2 square
     if seam(x / 2) or seam(y / 2, 2): return 'teak'
     a = u if (tx + ty) % 2 else v
     if fr(a * 4) < PX() * 4: return 'teak_l'
-    return 'oak' if h(tx, ty, math.floor(a * 4)) < .55 else 'oak_l'
+    return 'oak' if math.floor(a * 4) % 2 else 'oak_l'
 def rug(x0, y0, x1, y1):
     def t(x, y):
         e = min(x - x0, x1 - x, y - y0, y1 - y)
@@ -160,7 +160,23 @@ def rug(x0, y0, x1, y1):
         r = abs(u) + abs(v)
         if r < .22: return 'mustard'
         if .5 < r < .62: return 'rose'
-        return 'terracotta'
+        px, py = scr(x, y)
+        return 'terracotta' if (px + py) % 2 else sh('terracotta', .9)
+    return t
+def scr(x, y): return round((x - y) * TW), round((x + y) * TH)
+def dotgrid(base, dot):
+    """Single-pixel dots on a fixed 2:1 lattice: every 16 px along a row, rows 8 px apart,
+    and a small diamond of four dots in the middle of every 32x16 repeat."""
+    def t(x, y):
+        px, py = scr(x, y)
+        if px % 16 == 0 and py % 8 == 0: return dot
+        cx, cy = (px - 16) % 32, (py - 8) % 16
+        if (cx, cy) in ((4, 0), (28, 0), (0, 2), (0, 14)): return dot
+        return base
+    return t
+def checker(a, b):
+    def t(x, y):
+        px, py = scr(x, y); return a if (px + py) % 2 else b
     return t
 def lino(base, fl):
     def t(x, y):
@@ -232,6 +248,73 @@ LOOK = {
  'hattie':  dict(suit='c98a9a', skirt='c98a9a', skin='f0ccb0', hair='d6d0c6', style='bun'),
 }
 def person(s, cx, fy, L):
+    return person_h(s, cx, fy, L)
+def person_h(s, cx, fy, L):
+    """Chunky three-quarter figure, facing down and to the left. Each part (legs, back arm,
+    torso, front arm, head) is drawn on its own layer and outlined in black, so the lines
+    run between the parts as well as round the outside. Flat colour, one shade per part."""
+    Hh = round(46 * K)
+    u = lambda f: max(1, round(Hh * f))
+    skin, hair, suit = col(L['skin']), col(L['hair']), col(L['suit'])
+    sd, kd = sh(suit, .72), sh(skin, .82)
+    shoe, leg, tor, hd, hr = u(.05), u(.27), u(.33), u(.26), u(.08)
+    bw, hw = u(.28), u(.25); bw += bw % 2
+    x0 = cx - bw // 2; hx = cx - hw // 2 - u(.03)
+    yl = fy - shoe - leg; yt = yl - tor; yh = yt - hd + 1
+    def part(draw):
+        p = Canvas(s.w, s.h, s.ox, s.oy, s.main); draw(p.rect, p.put); outline(p.im, ink=True); s.im.alpha_composite(p.im)
+    def legs(R, Pt):
+        if 'skirt' in L:
+            sk = col(L['skirt']); ks = leg * 6 // 10
+            R(x0 + 1, yl + ks, bw // 2 - 2, leg - ks, skin); R(x0 + bw // 2 + 1, yl + ks, bw // 2 - 2, leg - ks, kd)
+            R(x0, yl, bw, ks, sk); R(x0 + bw * 2 // 3, yl, bw - bw * 2 // 3, ks, sh(sk, .78))
+        else:
+            tr = col(L.get('trousers', L['suit']))
+            R(x0, yl, bw // 2 - 1, leg + 1, tr); R(x0 + bw // 2, yl, bw - bw // 2, leg, sh(tr, .76))
+        R(x0 - u(.05), fy - shoe + 1, bw // 2 + u(.04), shoe, 'ink'); R(x0 + bw // 2 - u(.03), fy - shoe, bw // 2 + u(.02), shoe, 'ink')
+        R(x0 - u(.05), fy - shoe + 1, u(.06), 1, 'charcoal')
+    def back_arm(R, Pt):
+        R(x0 + bw - 1, yt + 2, u(.07), tor - u(.08), sd); R(x0 + bw - 1, yt + tor - u(.06), u(.07), u(.05), kd)
+    def torso(R, Pt):
+        R(x0, yt, bw, tor, suit); R(x0 + bw * 2 // 3, yt, bw - bw * 2 // 3, tor, sd)
+        R(x0, yl - 2, bw, 2, sh(suit, .8))
+        m = x0 + bw // 2 - 2
+        if L.get('turtle'): R(m, yt, u(.08), tor - 2, col(L['turtle']))
+        elif 'tie' in L:
+            R(m - 1, yt, u(.1), u(.1), 'linen'); R(m, yt + 1, max(1, u(.04)), tor * 2 // 3, col(L['tie']))
+            Pt(m - 2, yt + u(.12), sh(suit, .7))
+        elif 'skirt' in L: R(m, yt, u(.08), u(.05), 'linen')
+        elif L.get('style') == 'cap':
+            for k in range(3): Pt(m, yt + 3 + k * u(.08), 'brass'); Pt(m + u(.08), yt + 3 + k * u(.08), 'brass')
+        else: R(m, yt, u(.08), u(.06), sh(suit, 1.15))
+    def front_arm(R, Pt):
+        aw = u(.08)
+        R(x0 - aw + 1, yt + 2, aw, tor - u(.07), sh(suit, 1.06)); R(x0 - aw + 2, yt + 2, aw - 1, tor - u(.07), suit) if aw > 2 else None
+        R(x0 - aw + 1, yt + tor - u(.05), aw, u(.06), skin)
+    def head(R, Pt):
+        R(hx, yh, hw, hd, skin); R(hx + hw - u(.07), yh + 1, u(.07), hd - 1, kd)
+        Pt(hx, yh + hd - 1, None); R(hx - 1, yh + hd // 2, 1, u(.05), skin)            # nose, facing left
+        R(hx + hw, yh + hd // 3, 1, u(.07), kd)                                        # ear
+        ey = yh + hd // 2 - 1; eh = 2 if Hh >= 36 else 1
+        R(hx + 1, ey, 1, eh, 'ink'); R(hx + hw // 2, ey, 1, eh, 'ink')
+        if L.get('glasses'): R(hx, ey - 1, hw // 2 + 2, 1, 'ink')
+        R(hx + 1, yh + hd - u(.06), u(.06), 1, sh(skin, .66))                          # mouth
+        st = L['style']; hd2 = sh(hair, .76); top = yh - hr
+        if st == 'bald':
+            R(hx + hw - u(.1), yh + 1, u(.1), hd // 2, hair); R(hx + 1, yh, hw - 2, 1, sh(skin, 1.06))
+        elif st == 'cap':
+            R(hx - 1, top - 1, hw + 2, hr + 2, suit); R(hx + hw // 2, top - 1, hw - hw // 2 + 1, hr + 2, sd)
+            R(hx - 1, yh + 1, hw + 2, 1, 'brass'); R(hx - u(.06), yh + 2, hw // 2 + u(.06), 1, 'ink')
+        else:
+            R(hx - 1, top, hw + 2, hr + 2, hair); R(hx + hw // 2 + 1, top, hw - hw // 2, hr + 2, hd2)
+            R(hx + hw - u(.09), yh + 1, u(.1), hd // 2, hair)                           # hair at the back of the head
+            R(hx + 1, top + 1, u(.08), 1, sh(hair, 1.5))                                 # a shine
+            if st == 'bun': R(hx + hw - u(.08), top - u(.06), u(.1), u(.08), hair)
+            if st == 'bouffant': R(hx - 1, top - u(.05), hw + 3, u(.05), hair); R(hx + hw - 1, yh, u(.07), hd * 3 // 4, hd2); R(hx - 1, yh + 1, 1, hd // 3, hair)
+            if st == 'bob': R(hx + hw - u(.08), yh, u(.1), hd * 3 // 4, hd2); R(hx - 1, yh, 2, hd // 3, hair)
+            if st == 'short': R(hx, yh + 1, u(.06), 1, hair)
+    for f in (legs, back_arm, torso, front_arm, head): part(f)
+def _person_r_call(s, cx, fy, L):
     return person_r(s, cx, fy, L)
 def person_r(s, cx, fy, L):
     """Proportions measured off a 1:1 classic hotel-game banner: head (with hair) about a third,
@@ -497,7 +580,7 @@ def office(evening=False):
             if fn is desk: lights.append((c.S(i + .2, j + .3, P(32)), 125 * K, (1.0, .82, .5), .95))
         else:
             x, y, who = it
-            c.obj(lambda L: person(L, *L.S(x, y), LOOK[who]), shadow=(x - .18, y - .18, .36, .36))
+            c.obj(lambda L: person(L, *L.S(x, y), LOOK[who]), shadow=(x - .18, y - .18, .36, .36), edge=False)
     return light(c, lights)
 
 def light(c, lights, bg='cream'):
@@ -536,7 +619,7 @@ def tiles(x, y):  # warm reception tile, 2x2 cells, dark grout
     if seam(x / 2, 1.5) or seam(y / 2, 3): return 'walnut_l'
     return 'oak' if (math.floor(x / 2) + math.floor(y / 2)) % 2 else 'teak_l'
 def counter(c, i, j, prop=None):
-    hgt = P(30)
+    hgt = P(22)
     c.box(i, j + .2, 1, .6, 0, hgt, 'walnut', lambda a, z: 'tobacco' if seam(a * 3, 1.5) or z < 2 else 'walnut', 'tobacco')
     c.box(i, j + .14, 1, .72, hgt, max(2, P(4)), 'teak_l', 'teak', 'walnut')
     z = hgt + max(2, P(4)); x, y = c.S(i + .5, j + .45, z)
@@ -604,7 +687,7 @@ def floor21(evening=False):
     c.faceX(AH, AH + BH, 0, -step, WALL, lambda t, z: lounge_wall(t + AH, z - step) if z >= step else 'walnut', .88)
     sunlit = lambda x, y: (not NIGHT) and x > 6 and y < 3 and .14 < fr(x - y * .45) < .86
     c.floor(0, 0, 6, AH, tiles, ao=True)
-    c.floor(6, 0, AW, AH, lino('plaster', ['teal', 'terracotta', 'tobacco']), ao=True, sun=sunlit)
+    c.floor(6, 0, AW, AH, dotgrid('plaster', 'plaster_d'), ao=True, sun=sunlit)
     c.floor(0, AH, BW, AH + BH, parquet, z=-step, ao=True)
     c.floor(.6, AH + .5, 5.4, AH + 2.6, rug(.6, AH + .5, 5.4, AH + 2.6), z=-step)
     c.faceY(0, BW, AH, -step, 0, lambda a, z: 'teak' if z < step - 2 else 'teak_l', .9)  # the step down
@@ -643,7 +726,7 @@ def floor21(evening=False):
             if fn is drafting: lights.append((r, 70 * K, (1.0, .82, .5), .7))
         else:
             x, y, who, dr = it
-            c.obj(lambda L: person(L, *L.S(x, y), LOOK[who]), shadow=(x - .18, y - .18, .36, .36), drop=dr)
+            c.obj(lambda L: person(L, *L.S(x, y), LOOK[who]), shadow=(x - .18, y - .18, .36, .36), drop=dr, edge=False)
     for y in (AH + .6, AH + 2.4):
         r = c.obj(sconce, y, WALL * .62 - step); lights.append((r, 90 * K, (1.0, .8, .45), .8))
     r = c.obj(sconce, 4.0, WALL * .62); lights.append((r, 80 * K, (1.0, .8, .45), .7))
@@ -673,7 +756,6 @@ def lineup(scale):
         c.obj(fn, 0, 0, shadow=(.1, .1, .8, .8))
     p = Canvas(len(LOOK) * (cw // 2 + 4), round(46 * K) + 16, 0, 0)
     for n, L in enumerate(LOOK.values()): person(p, n * (cw // 2 + 4) + cw // 4 + 2, round(46 * K) + 12, L)
-    outline(p.im)
     out = Image.new('RGB', (max(c.w, p.w), c.h + p.h + 4), col('cream'))
     out.paste(c.im, (0, 0), c.im); out.paste(p.im, (0, c.h + 4), p.im)
     return out
